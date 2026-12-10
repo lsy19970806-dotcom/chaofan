@@ -307,6 +307,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
 .api-result.err{border-color:var(--accent-blood);color:#ff9e9e;background:rgba(201,68,68,.12)}
 .api-result.busy{border-color:var(--border-bright);color:#cfe6db}
 
+.api-diag{display:none;white-space:pre-wrap;word-break:break-word;background:#0a0f0d;border:1px solid var(--line);
+  border-radius:9px;padding:10px;margin:8px 0 0;font-size:11.5px;line-height:1.55;color:#9fb4aa;
+  max-height:210px;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace}
+
 </style>
 </head>
 <body>
@@ -429,11 +433,18 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
       <input id="apiModel" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
       <label>代理地址（可选 · 专治跨域）</label>
       <input id="apiProxy" placeholder="https://你的服务器地址/llm" autocomplete="off" spellcheck="false">
+      <label>超时（秒 · 生成一次通常要 10~40 秒，建议 90）</label>
+      <input id="apiTimeout" type="number" min="10" max="180" step="5" value="90" inputmode="numeric">
       <div class="api-hint" id="apiHint"></div>
       <div class="api-result" id="apiTestResult"></div>
+      <pre class="api-diag" id="apiDiag"></pre>
       <div class="btn-grid" style="margin:8px 0 0">
         <button class="btn" onclick="testApiConnection(false)">🔌 测试连接</button>
+        <button class="btn" onclick="testFullGeneration()">🧪 真实生成测试</button>
+      </div>
+      <div class="btn-grid" style="margin:8px 0 0">
         <button class="btn" onclick="toggleKeyVisible()">👁 显示 / 隐藏 Key</button>
+        <button class="btn" onclick="copyDiag()">📋 复制诊断</button>
       </div>
     </div>
     <div class="modal-footer">
@@ -457,7 +468,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
       </div>
       <div class="card" style="margin-top:10px;margin-bottom:0">
         <div class="row"><span class="lbl">生成引擎：</span><span id="engineInfo">内置诡秘语义引擎 · 完全离线可玩</span></div>
-        <div class="row"><span class="lbl">版本：</span>1.0.0 · 移动端离线版</div>
+        <div class="row"><span class="lbl">版本：</span>1.1.0 · 联网诊断版</div>
       </div>
     </div>
   </div>
@@ -589,13 +600,13 @@ let apiConfig = {
   key: "",
   model: "deepseek-chat",
   proxy: "",
-  timeout: 30
+  timeout: 90
 };
 try {
   const saved = JSON.parse(localStorage.getItem(API_KEY) || "null");
   if (saved) apiConfig = Object.assign(apiConfig, saved);
 } catch (e) {}
-let apiStats = { calls: 0, ok: 0, fail: 0, lastError: "", lastMs: 0 };
+let apiStats = { calls: 0, ok: 0, fail: 0, lastError: "", lastMs: 0, lastStatus: 0, lastUrl: "", lastRaw: "" };
 
 /* ---------- 数值计算 ---------- */
 function calcMaxRing(height) {
@@ -754,38 +765,80 @@ function apiHeaders() {
   }
   return h;
 }
-function rawLLMRequest(messages, opts) {
-  opts = opts || {};
-  const url = apiEndpoint();
-  if (!url) return Promise.reject(new Error("未填写接口地址"));
+function apiTimeoutMs(opts) {
+  const sec = Number((opts && opts.timeout) || apiConfig.timeout || 90);
+  return Math.max(10, sec) * 1000;
+}
+function buildReqBody(messages, opts, withJsonMode) {
+  const body = {
+    model: (apiConfig.model || "").trim() || "deepseek-chat",
+    temperature: opts.temperature === undefined ? 0.9 : opts.temperature,
+    max_tokens: opts.maxTokens || 1400,
+    stream: false,
+    messages: messages
+  };
+  if (withJsonMode) body.response_format = { type: "json_object" };
+  return body;
+}
+function oneLLMRequest(url, bodyObj, timeoutMs) {
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
-  const timeoutMs = Math.max(5, Number(opts.timeout || apiConfig.timeout || 30)) * 1000;
-  const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs) : null;
-  return fetch(url, {
+  let timer = null, timedOut = false;
+  const t0 = Date.now();
+  const timeoutPromise = new Promise(function (resolve, reject) {
+    timer = setTimeout(function () {
+      timedOut = true;
+      try { if (ctrl) ctrl.abort(); } catch (e) {}
+      const err = new Error("请求超时（" + Math.round(timeoutMs / 1000) + " 秒）");
+      err.name = "AbortError";
+      reject(err);
+    }, timeoutMs);
+  });
+  const reqPromise = fetch(url, {
     method: "POST",
     headers: apiHeaders(),
-    body: JSON.stringify({
-      model: (apiConfig.model || "").trim() || "deepseek-chat",
-      temperature: opts.temperature === undefined ? 0.9 : opts.temperature,
-      max_tokens: opts.maxTokens || 1400,
-      stream: false,
-      messages: messages
-    }),
+    body: JSON.stringify(bodyObj),
     signal: ctrl ? ctrl.signal : undefined
   }).then(function (res) {
     return res.text().then(function (text) {
+      apiStats.lastStatus = res.status;
+      apiStats.lastMs = Date.now() - t0;
+      apiStats.lastRaw = String(text || "");
       let data = null;
       try { data = JSON.parse(text); } catch (e) {}
       if (!res.ok) {
         const em = (data && data.error && (data.error.message || data.error.type)) || (data && data.message) || String(text || "").slice(0, 180) || ("HTTP " + res.status);
         const err = new Error("HTTP " + res.status + "：" + em);
         err.status = res.status;
+        err.body = String(text || "").slice(0, 600);
         throw err;
       }
       if (!data) throw new Error("接口返回的不是 JSON，可能被网关或登录页拦截");
       return data;
     });
-  }).then(function (d) { if (timer) clearTimeout(timer); return d; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+  });
+  return Promise.race([reqPromise, timeoutPromise]).then(function (d) {
+    if (timer) clearTimeout(timer);
+    return d;
+  }, function (e) {
+    if (timer) clearTimeout(timer);
+    throw e;
+  });
+}
+function rawLLMRequest(messages, opts) {
+  opts = opts || {};
+  const url = apiEndpoint();
+  if (!url) return Promise.reject(new Error("未填写接口地址"));
+  apiStats.lastUrl = url;
+  const ms = apiTimeoutMs(opts);
+  const wantJson = opts.json !== false;
+  return oneLLMRequest(url, buildReqBody(messages, opts, wantJson), ms).catch(function (e) {
+    const blob = String((e && e.message) || "") + " " + String((e && e.body) || "");
+    if (e && e.status === 400 && /response_format|json_object|json mode|response format/i.test(blob)) {
+      apiStats.lastError = "该接口不支持 JSON 模式，已自动改用普通模式重试";
+      return oneLLMRequest(url, buildReqBody(messages, opts, false), ms);
+    }
+    throw e;
+  });
 }
 function pickContent(data) {
   if (!data) return "";
@@ -814,18 +867,47 @@ function explainApiError(e) {
   if (/^HTTP 404/.test(msg)) return "接口地址或模型名不存在";
   return msg;
 }
+function extractJsonLoose(content) {
+  let s = String(content || "").replace(/```json/gi, "").replace(/```/g, "").trim();
+  const a = s.indexOf("{");
+  if (a > 0) s = s.slice(a);
+  const b = s.lastIndexOf("}");
+  if (b >= 0) s = s.slice(0, b + 1);
+  try { return JSON.parse(s); } catch (e) {}
+  let t = s.replace(/,\s*$/, "").replace(/,\s*"[^"]*"\s*:?\s*$/, "");
+  let inStr = false, esc = false, curly = 0, square = 0;
+  for (let i = 0; i < t.length; i++) {
+    const ch = t.charAt(i);
+    if (esc) { esc = false; continue; }
+    if (ch === "\\") { esc = true; continue; }
+    if (ch === "\"") { inStr = !inStr; continue; }
+    if (inStr) continue;
+    if (ch === "{") curly++; else if (ch === "}") curly--;
+    else if (ch === "[") square++; else if (ch === "]") square--;
+  }
+  if (inStr) t += "\"";
+  while (square-- > 0) t += "]";
+  while (curly-- > 0) t += "}";
+  t = t.replace(/,\s*([}\]])/g, "$1");
+  try { return JSON.parse(t); } catch (e) { return null; }
+}
 function callLLMJson(systemPrompt, userPrompt, opts) {
   if (!isNetworkMode()) return Promise.resolve(null);
   apiStats.calls++;
   const t0 = Date.now();
   return rawLLMRequest([
-    { role: "system", content: systemPrompt + "\n请严格只输出合法的 JSON 对象，不要附加任何 markdown 代码块或解释。" },
+    { role: "system", content: systemPrompt + "\n请严格只输出合法的 JSON 对象，不要附加任何 markdown 代码块或解释，也不要输出多余内容。每个字段都必须写完整。" },
     { role: "user", content: userPrompt }
   ], opts).then(function (data) {
-    let content = String(pickContent(data)).replace(/```json/gi, "").replace(/```/g, "").trim();
-    const a = content.indexOf("{"), b = content.lastIndexOf("}");
-    if (a !== -1 && b !== -1) content = content.slice(a, b + 1);
-    const parsed = JSON.parse(content);
+    const raw = String(pickContent(data));
+    if (raw) apiStats.lastRaw = raw;
+    const parsed = extractJsonLoose(raw);
+    if (!parsed) {
+      apiStats.fail++;
+      apiStats.lastError = "模型返回的内容不是合法 JSON（常见原因：内容被 max_tokens 截断，或模型多写了说明文字）。原始返回见下方诊断框。";
+      addLog("🌐 联网返回无法解析为 JSON，本次已回退内置引擎。可在「联网 / LLM 设置 → 🧪 真实生成测试」查看原始返回。", "normal");
+      return null;
+    }
     apiStats.ok++;
     apiStats.lastMs = Date.now() - t0;
     apiStats.lastError = "";
@@ -834,7 +916,7 @@ function callLLMJson(systemPrompt, userPrompt, opts) {
     apiStats.fail++;
     apiStats.lastError = explainApiError(e);
     console.warn("LLM 回退本地引擎:", e);
-    addLog("🌐 联网生成失败（" + apiStats.lastError.slice(0, 70) + "），本次已自动改用内置诡秘语义引擎，可在「☰ → 联网 / LLM 设置」里测试连接排查。", "normal");
+    addLog("🌐 联网生成失败（" + apiStats.lastError.slice(0, 70) + "），本次已自动改用内置诡秘语义引擎。可在「联网 / LLM 设置」点『🧪 真实生成测试』看具体原因。", "normal");
     return null;
   });
 }
@@ -845,6 +927,74 @@ function setApiResult(busy, text) {
   el.className = "api-result " + (busy ? "busy" : (text.indexOf("✅") === 0 ? "ok" : text.indexOf("❌") === 0 ? "err" : ""));
   el.textContent = text;
 }
+function updateApiDiag() {
+  const el = qs("apiDiag");
+  if (!el) return;
+  el.style.display = "block";
+  const raw = String(apiStats.lastRaw || "").slice(0, 600);
+  el.textContent =
+    "最近一次请求\n" +
+    "　地址：" + (apiStats.lastUrl || "—") + "\n" +
+    "　状态：" + (apiStats.lastStatus || "—") + "　耗时：" + (apiStats.lastMs || 0) + " ms\n" +
+    "　错误：" + (apiStats.lastError || "无") + "\n" +
+    "　返回原文（前 600 字）：\n" + (raw || "—");
+}
+function diagText() {
+  return "超凡母树 联网诊断\n" +
+    "接口：" + (apiConfig.url || "") + "\n" +
+    "代理：" + (apiConfig.proxy || "无") + "\n" +
+    "模型：" + (apiConfig.model || "") + "\n" +
+    "超时：" + (apiConfig.timeout || 90) + " 秒\n" +
+    "最近状态：HTTP " + (apiStats.lastStatus || "-") + " / 耗时 " + (apiStats.lastMs || 0) + "ms\n" +
+    "最近错误：" + (apiStats.lastError || "无") + "\n" +
+    "返回前 600 字：\n" + String(apiStats.lastRaw || "").slice(0, 600);
+}
+function copyDiag() {
+  const txt = diagText();
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt);
+      toast("诊断信息已复制，可直接发给我");
+      return;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    toast("诊断信息已复制");
+  } catch (e) { toast("复制失败，请直接截图这一块"); }
+}
+async function testFullGeneration() {
+  const backup = Object.assign({}, apiConfig);
+  const form = readApiForm();
+  Object.assign(apiConfig, form);
+  if (!isNetworkMode()) {
+    setApiResult(false, "⚠️ 还没填 API Key，当前是本地引擎，不需要联网。");
+    apiConfig = backup;
+    return;
+  }
+  setApiResult(true, "正在用真实剧本生成一次，最长等 " + (apiConfig.timeout || 90) + " 秒……");
+  const t0 = Date.now();
+  try {
+    const data = await callLLMJson(SYS_SEED, "测试关键词：骨瓷、烛火、回声");
+    updateApiDiag();
+    if (data) {
+      setApiResult(false, "✅ 真实生成成功 · " + (Date.now() - t0) + "ms · 姓名「" + (data.name || "?") + "」· 主干「" + (data.trunkName || "?") + "」");
+    } else {
+      setApiResult(false, "❌ 真实生成失败：" + (apiStats.lastError || "未知原因") + "（下方诊断框有原始返回）");
+    }
+  } catch (e) {
+    apiStats.lastError = explainApiError(e);
+    updateApiDiag();
+    setApiResult(false, "❌ " + apiStats.lastError);
+  } finally {
+    apiConfig = backup;
+  }
+}
 /* 读取弹层里当前填写的值（未保存也能直接测试） */
 function readApiForm() {
   return {
@@ -853,7 +1003,7 @@ function readApiForm() {
     key: qs("apiKey") ? qs("apiKey").value.trim() : apiConfig.key,
     model: qs("apiModel") ? qs("apiModel").value.trim() : apiConfig.model,
     proxy: qs("apiProxy") ? qs("apiProxy").value.trim() : apiConfig.proxy,
-    timeout: apiConfig.timeout
+    timeout: qs("apiTimeout") ? (Number(qs("apiTimeout").value) || apiConfig.timeout || 90) : (apiConfig.timeout || 90)
   };
 }
 async function testApiConnection(silent) {
@@ -903,13 +1053,15 @@ function updateEngineBadge() {
 }
 
 /* ---------- 3.1 播种：超凡者生成 ---------- */
-async function generateTranscendentData(k1, k2, k3) {
-  const sys = `你是《超凡母树》的核心设定生成器。
+const SYS_SEED = `你是《超凡母树》的核心设定生成器。
 规则：
 1. 严禁将三个关键词分别拆解对应根、主干、枝条！必须将三个词的概念深度揉碎融合为单一统一的超凡现象。
 2. 所有描述严禁包含括号，严禁出现“正在逐渐”、“高阶时”、“未来将”等趋势预测词汇，只做纯粹客观的当下切面描述。
 3. 返回 JSON 字段：
 {"name":"两到三字中文姓名","soil":"纯粹当下心理状态描述，不关联超凡能力，无括号","ritual":"带有邪典诡异风格的完整播种仪式描述，融合三词意象，无括号","rootSource":"与母树延伸未知维度相连的扎根源头名称，无括号","rootCost":"汲取力量时伴随的当下精神或感官代价，无括号","trunkName":"融合三词概念的主干象征名称，无括号","trunkDesc":"当前阶段主干核心能力的客观表现描述，无括号","branchName":"初始α1枝条能力名称，无括号","branchDesc":"初始α1枝条具体用法效果描述，无括号"}`;
+
+async function generateTranscendentData(k1, k2, k3) {
+  const sys = SYS_SEED;
   const usr = `玩家输入的三个融合关键词为：${k1}、${k2}、${k3}。请生成超凡者初始设定 JSON。`;
   setLoading(true, "正在将「" + k1 + " · " + k2 + " · " + k3 + "」揉碎融合为超凡概念……");
   let llm = await callLLMJson(sys, usr);
@@ -2477,6 +2629,8 @@ function openModal(id) {
     if (qs("apiProxy")) qs("apiProxy").value = apiConfig.proxy || "";
     if (qs("apiKey")) qs("apiKey").type = "password";
     if (qs("apiTestResult")) qs("apiTestResult").style.display = "none";
+    if (qs("apiTimeout")) qs("apiTimeout").value = apiConfig.timeout || 90;
+    if (apiStats.lastUrl) updateApiDiag();
     updateApiHint(apiConfig.provider || "custom");
   }
   if (id === "menuModal") updateEngineBadge();
@@ -2548,6 +2702,7 @@ function saveApiConfig() {
   apiConfig.key = qs("apiKey").value.trim();
   apiConfig.model = qs("apiModel").value.trim() || "deepseek-chat";
   apiConfig.proxy = qs("apiProxy") ? qs("apiProxy").value.trim() : "";
+  apiConfig.timeout = qs("apiTimeout") ? (Number(qs("apiTimeout").value) || 90) : (apiConfig.timeout || 90);
   try { localStorage.setItem(API_KEY, JSON.stringify(apiConfig)); } catch (e) {}
   updateEngineBadge();
   closeModal("apiModal");
