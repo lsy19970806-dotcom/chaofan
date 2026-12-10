@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>超凡母树 V2.0：无尽纪元（千圈无缝沙盒）</title>
+<title>黄金圣树 1.0：无尽纪元（千圈无缝沙盒）</title>
 <style>
   :root {
     --bg-deep: #070a09;
@@ -354,8 +354,8 @@
 
 <header>
   <div class="brand">
-    <span>🌳 超凡母树 V2.0</span>
-    <span class="badge">千圈无缝星球 · 无尽模式 · V2.1 小队远征</span>
+    <span>🌳 黄金圣树</span>
+    <span class="badge">1.0 · 千圈无缝星球 · 小队远征</span>
     <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局 AI Token 消耗详情">
       🪙 本局 Token: <strong id="topTokens">0</strong>
     </div>
@@ -363,7 +363,7 @@
   <div class="top-controls">
     <div class="day-box">纪元第 <span id="dayNum">1</span> 天</div>
     <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">推进下一天 (Space)</button>
-    <button onclick="focusHex(0,0)">定位母树(0,0)</button>
+    <button onclick="focusHex(0,0)">定位圣树(0,0)</button>
     <button onclick="openModal('apiModal')">API 设置</button>
     <button onclick="saveGame(true)">保存</button>
     <button class="btn-danger" onclick="reopenNewWorldWizard()">新建世界</button>
@@ -373,7 +373,7 @@
 <main>
   <section class="panel panel-left">
     <div class="tabs">
-      <div class="tab active" onclick="switchLeftTab('tree', this)">母树状态</div>
+      <div class="tab active" onclick="switchLeftTab('tree', this)">圣树状态</div>
       <div class="tab" onclick="switchLeftTab('alchemy', this)">混沌炼金锅</div>
       <div class="tab" onclick="switchLeftTab('log', this)">纪元编年史</div>
     </div>
@@ -395,7 +395,7 @@
       <div style="color:var(--text-muted);margin-top:2px;">仅在超凡者视野（高亮区）内可侦测怪物与灾厄；向东南西北远航越过极界将环绕地球回到城邦。</div>
     </div>
     <div class="map-bottom">
-      <div class="hex-inspector" id="hexInspector">正在凝视母树圣域 (0, 0)。</div>
+      <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div>
       <div class="minimap-box">
         <div style="font-size:11px;color:var(--text-muted);">全球环面微缩图 (点击跳转)</div>
         <canvas id="miniCanvas" width="168" height="112"></canvas>
@@ -567,7 +567,7 @@
 
 <div class="m-tabbar" id="mTabbar">
   <button data-mv="map" class="active" onclick="mSwitch('map')"><span class="ic">🗺️</span>沙盒</button>
-  <button data-mv="tree" onclick="mSwitch('tree')"><span class="ic">🌳</span>母树</button>
+  <button data-mv="tree" onclick="mSwitch('tree')"><span class="ic">🌳</span>圣树</button>
   <button data-mv="char" onclick="mSwitch('char')"><span class="ic">📜</span>档案</button>
   <button onclick="openModal('apiModal')"><span class="ic">🔌</span>API</button>
 </div>
@@ -951,7 +951,7 @@ function applyAiPreset(id) {
 
 /* ==================== 文明6式地形计算（支持 AI 绘制配色与纹理特征） ==================== */
 const DEFAULT_PALETTE = {
-  sanctuary: { name: "母树圣域", fill: "#1e4a35", accent: "#6ee0a6", pattern: "tree", passable: true },
+  sanctuary: { name: "圣树圣域", fill: "#1e4a35", accent: "#6ee0a6", pattern: "tree", passable: true },
   ocean:     { name: "无垠深海", fill: "#0e2238", accent: "#1e4266", pattern: "wave", passable: true },
   coast:     { name: "迷雾浅海", fill: "#183954", accent: "#396e96", pattern: "wave", passable: true },
   grassland: { name: "丰饶草原", fill: "#233d24", accent: "#467347", pattern: "grass", passable: true },
@@ -1101,7 +1101,7 @@ function renderWizardStep() {
 
   if (wizardStep === 1) {
     body.innerHTML = `
-      <p style="color:#a7c4b8;margin-bottom:12px;">欢迎来到<strong>《超凡母树 V2.0》</strong>。本游戏中的世界美术光谱、地貌生态、怪物与掉落素材、随机三关键词、魔药品质概率、超凡者适配度及战斗四结局均由 AI 实时驱动。请先配置并测试你的大模型接口：</p>
+      <p style="color:#a7c4b8;margin-bottom:12px;">欢迎来到<strong>《黄金圣树》1.0</strong>。本游戏中的世界美术光谱、地貌生态、怪物与掉落素材、随机三关键词、魔药品质概率、超凡者适配度及战斗四结局均由 AI 实时驱动。请先配置并测试你的大模型接口：</p>
       <label>API 接口地址 (OpenAI 兼容 Chat Completions URL)</label>
       <input id="wApiUrl" value="${esc(apiConfig.url)}" placeholder="https://api.deepseek.com/chat/completions">
       <label>API Key</label>
@@ -1120,7 +1120,7 @@ function renderWizardStep() {
   } else if (wizardStep === 2) {
     const s = pendingMapSettings;
     body.innerHTML = `
-      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 环面无缝星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到城邦母树 (0, 0)。</p>
+      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 环面无缝星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到城邦圣树 (0, 0)。</p>
       <div class="grid-2">
         <div>
           <label>大陆形态</label>
@@ -1260,7 +1260,7 @@ async function wizardStartGenesis() {
       logs: []
     };
 
-    const sys = `你是《超凡母树》的星球创世美术与生态设计师。请根据玩家的地图设置，绘制各个地形的独特暗黑文明风配色与名称，并创造 3 种母树根部伴生的初始炼金素材。
+    const sys = `你是《黄金圣树》的星球创世美术与生态设计师。请根据玩家的地图设置，绘制各个地形的独特暗黑文明风配色与名称，并创造 3 种圣树根部伴生的初始炼金素材。
 返回严格 JSON：
 {
   "worldLore": "一句话客观描述这颗环形星球的诡秘地理风貌（无括号）",
@@ -1299,7 +1299,7 @@ async function wizardStartGenesis() {
         }
       }
     }
-    G.worldLore = cleanNoBracket(artRes?.worldLore || "苍白母树扎根于环形大地中心，未知生态在迷雾深处潜伏。");
+    G.worldLore = cleanNoBracket(artRes?.worldLore || "苍白圣树扎根于环形大地中心，未知生态在迷雾深处潜伏。");
     if (Array.isArray(artRes?.starterMaterials)) {
       G.mother.materials = artRes.starterMaterials.map(m => ({
         name: cleanNoBracket(m.name),
@@ -1313,7 +1313,7 @@ async function wizardStartGenesis() {
     await populateMonstersNear(0, 0, 5);
 
     addLog(`🌍 星球创世完成：${G.worldLore}`, "mystic");
-    addLog(`🌳 母树枝头垂落着 2 颗初始果实。点击左侧【赐果播种】，让 AI 生成关键词开启无尽超凡纪元！`, "good");
+    addLog(`🌳 圣树枝头垂落着 2 颗初始果实。点击左侧【赐果播种】，让 AI 生成关键词开启无尽超凡纪元！`, "good");
 
     document.getElementById("wizardScreen").classList.remove("show");
     centerMap();
@@ -1327,6 +1327,52 @@ async function wizardStartGenesis() {
 }
 
 /* ==================== AI 动态生成各地形怪物与随机危险度（需求 2, 3, 5, 11） ==================== */
+/* ==================== 难度曲线：按距城邦圈数硬性限制怪物战力 ==================== */
+function baseCharCP() {
+  if (G && G.baseCP && G.baseCP > 0) return G.baseCP;
+  if (!G || !G.chars || !G.chars.length) return 12.5;
+  var mn = Infinity;
+  for (var i = 0; i < G.chars.length; i++) mn = Math.min(mn, calcTotalCP(G.chars[i]));
+  return isFinite(mn) && mn > 0 ? mn : 12.5;
+}
+function monsterPowerCap(q, r) {
+  var d = torusHexDist(q, r, 0, 0);
+  var c1 = baseCharCP();
+  var cap;
+  if (d <= 10) {
+    cap = c1 * 0.98;                       // 城邦 10 格内：不超过一名初始超凡者
+  } else if (d <= 30) {
+    cap = c1 * 1.95;                       // 30 格内：不超过两名初始超凡者之和
+  } else {
+    var t = Math.min(1, (d - 30) / 470);   // 30~500 格平缓抬升
+    cap = c1 * 1.95 * (1 + 9.5 * Math.pow(t, 1.15));
+    if (d > 500) cap = c1 * 1.95 * 10.5 * (1 + Math.min(1.5, (d - 500) / 900));
+  }
+  return Math.max(4, Number(cap.toFixed(2)));
+}
+function rebalanceMonsters() {
+  if (!G || !G.monsters) return;
+  for (var k in G.monsters) {
+    var m = G.monsters[k];
+    if (!m || typeof m.q !== "number") continue;
+    var cap = monsterPowerCap(m.q, m.r);
+    if (m.power > cap) {
+      m.power = Number(Math.max(3.15, cap * rand(0.82, 0.98)).toFixed(2));
+      m.corpseValue = Number((Math.sqrt(m.power) * rand(5.2, 8.8) + 12).toFixed(2));
+    }
+  }
+}
+function ensureDifficulty() {
+  if (!G) return;
+  if (!G.baseCP) {
+    var mn = Infinity;
+    for (var i = 0; i < (G.chars || []).length; i++) mn = Math.min(mn, calcTotalCP(G.chars[i]));
+    /* 初始战力基准固定锚定在「初生超凡者」量级：老存档也不会因为角色变强而抬高近城难度 */
+    G.baseCP = Math.min((isFinite(mn) && mn > 0) ? Number(mn.toFixed(2)) : 12.5, 25);
+  }
+  rebalanceMonsters();
+}
+
 async function populateMonstersNear(cq, cr, radius) {
   const candidates = [];
   for (let dq = -radius; dq <= radius; dq++) {
@@ -1358,11 +1404,11 @@ async function aiSpawnMonsterBatch(tileList) {
     ? "诡谲随机：整体趋势近处相对温和、远处相对凶险，但必须打破机械递增，允许显著随机起伏与异常"
     : "温和起伏：距离越近整体越安全，但带有明显随机波动";
 
-  const sys = `你是《超凡母树》的生态怪物与炼金素材生成器。
+  const sys = `你是《黄金圣树》的生态怪物与炼金素材生成器。
 根据每个格子的【地形名称】与【距中心城邦距离（0~1000圈）】，生成完全符合该地形生态风格的独特怪物与专属掉落炼金素材。
 规则：
 1. 严禁使用套路化重复词，名称需富有诡秘奇幻质感，符合地形（例如海洋生成深海畸变体，雪原生成凛冬诡物，雨林生成毒瘴菌兽等）。
-2. 危险度判定遵循：${chaosDesc}。参考标尺：初生超凡者战力约 12，百米主干约 120，千米主干约 1500，半神级约 8000~25000。距离 1~5 格建议大多在 6~35 之间但允许小概率异变。
+2. 危险度必须严格遵守每个格子给出的 maxPower 硬上限：power 只能落在 maxPower 的 35%~100% 之间，绝对不得超过 maxPower。整体基调偏温和，近处怪物必须明显弱于超凡者，给玩家留出成长空间。${chaosDesc}
 3. 怪物视野 vision 范围 1~15（感知敏锐或高阶怪物视野更大）。
 返回 JSON：
 {
@@ -1381,7 +1427,8 @@ async function aiSpawnMonsterBatch(tileList) {
   const usr = JSON.stringify(tileList.map((t, idx) => ({
     index: idx,
     terrain: t.terrainName,
-    distanceFromCity: t.dist
+    distanceFromCity: t.dist,
+    maxPower: monsterPowerCap(t.q, t.r)
   })));
 
   try {
@@ -1390,7 +1437,9 @@ async function aiSpawnMonsterBatch(tileList) {
       for (const sp of res.spawns) {
         const t = tileList[sp.index];
         if (!t) continue;
-        const pwr = Math.max(3.15, Number(Number(sp.power || 12.34).toFixed(2)));
+        const cap = monsterPowerCap(t.q, t.r);
+        let pwr = Math.max(3.15, Number(Number(sp.power || 12.34).toFixed(2)));
+        if (pwr > cap) pwr = Number(Math.max(3.15, cap * rand(0.85, 1)).toFixed(2));
         G.monsters[`${t.q},${t.r}`] = {
           q: t.q,
           r: t.r,
@@ -1446,7 +1495,7 @@ async function confirmSeed() {
   setBusy(true, `AI 正在将「${k1} · ${k2} · ${k3}」深度揉碎融合为超凡生命……`);
 
   try {
-    const sys = `你是《超凡母树》核心角色创生器。
+    const sys = `你是《黄金圣树》核心角色创生器。
 规则：
 1. 必须将玩家提供的三个关键词彻底揉碎融合为单一统一的超凡能力体系，严禁拆成三个部位！
 2. 所有输出文本严禁使用任何括号，严禁出现“正在逐渐”、“高阶时”、“未来”等趋势预测词汇，仅客观陈述当下事实。
@@ -1456,7 +1505,7 @@ async function confirmSeed() {
   "name": "两到三字中文姓名",
   "soil": "当下纯粹心理与精神状态客观描写，不关联能力",
   "ritual": "诡异邪典风格的完整播种仪式过程描写",
-  "rootSource": "与母树延伸未知维度相连的扎根源头名称",
+  "rootSource": "与圣树延伸未知维度相连的扎根源头名称",
   "rootCost": "汲取力量时伴随的当下感官或精神代价",
   "trunkName": "主干象征名称",
   "trunkDesc": "当前阶段主干核心能力的客观表现",
@@ -1521,6 +1570,7 @@ async function confirmSeed() {
       pastPotions: []
     };
     G.chars.push(ch);
+    if (!G.baseCP) G.baseCP = Number(calcTotalCP(ch).toFixed(2));
     G.selectedCharId = ch.id;
     rebuildVision();
     addLog(`🌱 凡人「${ch.name}」完成播种仪式，融合【${k1}·${k2}·${k3}】觉醒主干【${ch.trunk.name}】（初始移速 ${calcCharSpeed(ch)}，视野 ${calcCharVision(ch)}）。`, "good");
@@ -1601,7 +1651,7 @@ async function handleBrewPotion() {
 
   setBusy(true, `成药判定为【${rolledGrade} 级】！AI 正在生成魔药配方与隐性药力法则……`);
   try {
-    const sys = `你是《超凡母树》混沌魔药生成器。本次成药品质已抽中为【${rolledGrade}】级！
+    const sys = `你是《黄金圣树》混沌魔药生成器。本次成药品质已抽中为【${rolledGrade}】级！
 等级铁律：
 - UR：极品神药，大幅度增长主干高度与直径，高概率催生新枝条或催熟花果，副作用极微。
 - SSR：上乘灵药，显著增长能力，附带可控的诡异异变。
@@ -1753,7 +1803,7 @@ async function confirmFeedExecution(potId, charId) {
 async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
   setBusy(true, `AI 正在推演「${c.name}」服用魔药【${pot.name}】后的天赋树异变……`);
   try {
-    const sys = `你是《超凡母树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
+    const sys = `你是《黄金圣树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
 规则：
 1. 严禁任何括号，严禁趋势预测词（如“正在逐渐”），只写当下客观切面状态。
 2. 如果是 N 级魔药或适配度低于 35%，变化必须偏向负面侵蚀、精神土壤恶化、或催生未掌握的异种 β 杂质枝条！
@@ -1848,7 +1898,7 @@ async function resolveCombatByAI(c, enemy, isBoss = false) {
 
   setBusy(true, `⚔️ AI 正在裁定「${c.name}」与「${enemy.name}」在${biome.name}的遭遇战……`);
   try {
-    const sys = `你是《超凡母树》冷酷客观的战斗裁判。超凡者在野外遭遇了怪物（或失控灾厄），请综合双方战力、能力特性、是否有盛开花朵爆发、地形环境与移速，从以下【四种结局】中裁定唯一结果：
+    const sys = `你是《黄金圣树》冷酷客观的战斗裁判。超凡者在野外遭遇了怪物（或失控灾厄），请综合双方战力、能力特性、是否有盛开花朵爆发、地形环境与移速，从以下【四种结局】中裁定唯一结果：
 1. "kill"：超凡者成功击杀目标。
 2. "monster_flee"：目标不敌或狡猾脱身逃往邻近区域，超凡者未能收获尸骸（仅小概率刮落少量素材）。
 3. "char_flee"：超凡者不敌，重伤溃逃（叶片大幅损耗或清零，主干稳定度受损，若使用了花朵可保命逼退强敌）。
@@ -2112,6 +2162,7 @@ async function advanceDay() {
     if (dueRespawns.length > 0) {
       await aiSpawnMonsterBatch(dueRespawns.slice(0, 6));
     }
+    rebalanceMonsters();
 
     // 2. Transcendent Daily Loop
     const charSnap = [...G.chars];
@@ -2238,7 +2289,7 @@ async function advanceDay() {
       // 仅对超凡者附近活跃圈内的怪物执行趋利避害结算，保证千圈地图流畅度
       let nearestChar = null, minDist = 999999;
       for (const c of G.chars) {
-        if (c.q === 0 && c.r === 0) continue; // 城邦中心受母树庇护，野生怪物不敢踏入
+        if (c.q === 0 && c.r === 0) continue; // 城邦中心受圣树庇护，野生怪物不敢踏入
         const d = torusHexDist(m.q, m.r, c.q, c.r);
         if (d <= m.vision && d < minDist) {
           minDist = d;
@@ -2303,7 +2354,7 @@ async function advanceDay() {
       bs.r = step.r;
 
       if (bs.q === 0 && bs.r === 0) {
-        addLog(`🚨 【城邦警报】失控灾厄「${bs.name}」循着母树根系感应杀入了中心城邦 (0, 0)！`, "danger");
+        addLog(`🚨 【城邦警报】失控灾厄「${bs.name}」循着圣树根系感应杀入了中心城邦 (0, 0)！`, "danger");
         const defenders = G.chars.filter(c => c.q === 0 && c.r === 0);
         let killed = false;
         for (const def of defenders) {
@@ -2313,11 +2364,11 @@ async function advanceDay() {
         if (!killed && G.bosses.find(x => x.id === bs.id)) {
           const dmg = Number((bs.trunk.height * 2.2 + 40).toFixed(2));
           G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
-          addLog(`💥 城邦防线失守！母树遭受「${bs.name}」重创（-${fmt(dmg)} 耐久）！`, "danger");
+          addLog(`💥 城邦防线失守！圣树遭受「${bs.name}」重创（-${fmt(dmg)} 耐久）！`, "danger");
           if (G.mother.hp <= 0) {
             G.gameOver = true;
-            document.getElementById("endTitle").textContent = "🩸 母树枯朽 · 城邦覆灭";
-            document.getElementById("endContent").innerHTML = `<p>在第 ${G.day} 天，失控灾厄「${esc(bs.name)}」彻底摧毁了位于 (0, 0) 的城邦母树。本局累计消耗 ${G.tokenStats.total.toLocaleString()} Tokens。</p>`;
+            document.getElementById("endTitle").textContent = "🩸 圣树枯朽 · 城邦覆灭";
+            document.getElementById("endContent").innerHTML = `<p>在第 ${G.day} 天，失控灾厄「${esc(bs.name)}」彻底摧毁了位于 (0, 0) 的城邦圣树。本局累计消耗 ${G.tokenStats.total.toLocaleString()} Tokens。</p>`;
             openModal("endModal");
             break;
           }
@@ -2344,7 +2395,7 @@ async function advanceDay() {
 async function aiGenerateGammaBranch(learner, teacher) {
   setBusy(true, `AI 正在推演「${learner.name}」与「${teacher.name}」同格交流催生的 γ 枝条……`);
   try {
-    const sys = `你是《超凡母树》能力推演器。两名超凡者在同一地点共同驻扎冥想，其中一人窥探并参悟了另一人的道路，自身主干衍生出异种领悟枝条（γ）。
+    const sys = `你是《黄金圣树》能力推演器。两名超凡者在同一地点共同驻扎冥想，其中一人窥探并参悟了另一人的道路，自身主干衍生出异种领悟枝条（γ）。
 严禁包含任何括号或未来趋势预测词。返回 JSON：
 {
   "name": "γ枝条能力名称",
@@ -2387,7 +2438,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
   }
 }
 
-/* ==================== 母树操作、传承果实 AI 觉醒/嫁接与手动派遣 ==================== */
+/* ==================== 圣树操作、传承果实 AI 觉醒/嫁接与手动派遣 ==================== */
 function absorbCorpses() {
   if (G.mother.corpses <= 0) return;
   const gain = G.mother.corpseNutrientsPool;
@@ -2399,7 +2450,7 @@ function absorbCorpses() {
     G.mother.nextFruitCost = Number((G.mother.nextFruitCost * 1.30).toFixed(2));
     made++;
   }
-  addLog(`🌳 母树吞噬了 ${G.mother.corpses} 具怪物尸骸，汲取 ${fmt(gain)} 养分${made > 0 ? `，新结出 ${made} 颗【初始果实】` : ""}！`, "good");
+  addLog(`🌳 圣树吞噬了 ${G.mother.corpses} 具怪物尸骸，汲取 ${fmt(gain)} 养分${made > 0 ? `，新结出 ${made} 颗【初始果实】` : ""}！`, "good");
   G.mother.corpses = 0;
   G.mother.corpseNutrientsPool = 0;
   saveGame(false);
@@ -2419,7 +2470,7 @@ function harvestBranchFruit(charId, branchCode) {
     desc: b.desc,
     refLength: Number((b.length * 0.55).toFixed(2))
   });
-  addLog(`🍎 「${c.name}」主动采摘了枝条 ${b.code} 的成熟果实呈献母树。`, "good");
+  addLog(`🍎 「${c.name}」主动采摘了枝条 ${b.code} 的成熟果实呈献圣树。`, "good");
   saveGame(false);
   renderAll();
 }
@@ -2585,10 +2636,10 @@ function buildMotherMarkdown() {
     : G.mother.inheritedFruits.map(f => `${f.name}：${f.desc}`).join("；");
   const mats = G.mother.materials.length === 0 ? "无"
     : G.mother.materials.map(m => `${m.name} ×${m.count}`).join("，");
-  return `# 城邦母树状态
+  return `# 城邦圣树状态
 
 **所在坐标：** 0, 0
-**母树耐久：** ${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}
+**圣树耐久：** ${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}
 **尸骸养分：** ${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}
 **库存初始果实：** ${G.mother.initialFruits}
 **库存传承果实：** ${inh}
@@ -2638,7 +2689,7 @@ ${flw}
   return `# 个人信息
 
 **姓名：** ${c.name}
-**当前坐标：** ${c.q}, ${c.r} 距母树第${d}圈
+**当前坐标：** ${c.q}, ${c.r} 距圣树第${d}圈
 **精神土壤：** ${c.soil}
 **播种仪式：** ${c.ritual}
 
@@ -2675,7 +2726,7 @@ ${pastPot}`;
 function showMarkdownModal(type) {
   const ta = document.getElementById("mdTextarea");
   if (type === "mother") {
-    document.getElementById("mdModalTitle").textContent = "5.1 城邦母树状态标准模板";
+    document.getElementById("mdModalTitle").textContent = "5.1 城邦圣树状态标准模板";
     ta.value = buildMotherMarkdown();
   } else {
     const c = G.chars.find(x => x.id === G.selectedCharId);
@@ -2708,15 +2759,15 @@ function renderLeft() {
         <button class="btn-gold" onclick="absorbCorpses()" ${G.mother.corpses<=0?'disabled':''}>🦴 吸收尸骸 (${G.mother.corpses})</button>
       </div>
       <div class="doc-box">
-        <h1># 城邦母树状态</h1>
+        <h1># 城邦圣树状态</h1>
         <div class="doc-row"><span class="doc-label">所在坐标：</span>0, 0</div>
-        <div class="doc-row"><span class="doc-label">母树耐久：</span>${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}</div>
+        <div class="doc-row"><span class="doc-label">圣树耐久：</span>${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}</div>
         <div class="doc-row"><span class="doc-label">尸骸养分：</span>${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}</div>
         <div class="doc-row"><span class="doc-label">库存初始果实：</span>${G.mother.initialFruits}</div>
         <div class="doc-row"><span class="doc-label">库存传承果实：</span>${inhHtml}</div>
         <div class="doc-row"><span class="doc-label">库存炼金素材：</span><div style="margin-top:4px;">${matHtml}</div></div>
       </div>
-      <button style="width:100%" onclick="showMarkdownModal('mother')">📋 导出母树标准 Markdown</button>
+      <button style="width:100%" onclick="showMarkdownModal('mother')">📋 导出圣树标准 Markdown</button>
     `;
   } else if (leftTab === "alchemy") {
     const mats = G.mother.materials.map(m => {
@@ -2777,14 +2828,14 @@ function renderRight() {
   if (rightTab === "bosses") {
     const visibleBosses = G.bosses.filter(b => visibleSet.has(`${b.q},${b.r}`));
     const hiddenCount = G.bosses.length - visibleBosses.length;
-    let html = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">仅显示处于麾下超凡者或母树<strong>当前视野内</strong>的失控灾厄${hiddenCount > 0 ? `（另有 ${hiddenCount} 尊灾厄潜伏于战争迷雾中）` : ""}。</div>`;
+    let html = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">仅显示处于麾下超凡者或圣树<strong>当前视野内</strong>的失控灾厄${hiddenCount > 0 ? `（另有 ${hiddenCount} 尊灾厄潜伏于战争迷雾中）` : ""}。</div>`;
     if (visibleBosses.length === 0) {
       html += `<div class="doc-box">当前视野范围内未侦测到失控灾厄。</div>`;
     } else {
       html += visibleBosses.map(bs => `
         <div class="doc-box" style="border-color:var(--accent-blood);">
           <h1 style="color:#ff8787;">☠️ ${esc(bs.name)}</h1>
-          <div class="doc-row"><span class="doc-label">坐标：</span>(${bs.q}, ${bs.r}) · 距母树 ${torusHexDist(bs.q,bs.r,0,0)} 格</div>
+          <div class="doc-row"><span class="doc-label">坐标：</span>(${bs.q}, ${bs.r}) · 距圣树 ${torusHexDist(bs.q,bs.r,0,0)} 格</div>
           <div class="doc-row"><span class="doc-label">战力估值：</span>${fmt(calcTotalCP(bs))}</div>
           <div class="doc-row"><span class="doc-label">主干：</span>${esc(bs.trunk.name)} · 高度 ${fmt(bs.trunk.height)}</div>
           <button style="margin-top:6px;" onclick="focusHex(${bs.q},${bs.r})">定位视野目标</button>
@@ -2876,7 +2927,7 @@ function renderRight() {
     <div class="doc-box">
       <h1># 个人信息</h1>
       <div class="doc-row"><span class="doc-label">姓名：</span>${esc(c.name)} ${c.trunk.height>=10000?'<span class="tag tag-gold">半神之躯</span>':''}</div>
-      <div class="doc-row"><span class="doc-label">当前坐标：</span>${c.q}, ${c.r} 距母树 ${dist0} 格</div>
+      <div class="doc-row"><span class="doc-label">当前坐标：</span>${c.q}, ${c.r} 距圣树 ${dist0} 格</div>
       <div class="doc-row"><span class="doc-label">精神土壤：</span>${esc(c.soil)}</div>
       <div class="doc-row"><span class="doc-label">播种仪式：</span>${esc(c.ritual)}</div>
       <hr class="hr-sep">
@@ -3350,6 +3401,7 @@ function saveGame(notify = false) {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.version === 2) {
         G = parsed;
+        ensureDifficulty();
         rebuildVision();
         centerMap();
         renderAll();
@@ -3522,7 +3574,7 @@ async function aiEvaluateSquad(sq) {
   if (!mem.length) return;
   setBusy(true, "AI 正在评估小队「" + sq.name + "」的能力互补度……");
   try {
-    var sys = "你是《超凡母树》的小队协同裁判。给定若干超凡者的主干与枝条能力，判断他们并肩作战时是互相补强还是互相拖累。\n判定标准：能力能互相放大、覆盖短板、形成连携则互补；能力同质内耗、相互压制、逻辑冲突则相斥。\n严禁括号与趋势预测词。只返回 JSON：\n{\"verdict\":\"互补|中性|相斥\",\"synergy\":1.25,\"note\":\"一句话说明协同或相斥的具体原因\"}\nsynergy 取值 0.6 到 1.8 之间：1.0 表示毫无配合，大于 1 为 1+1>2，小于 1 为 1+1<2。";
+    var sys = "你是《黄金圣树》的小队协同裁判。给定若干超凡者的主干与枝条能力，判断他们并肩作战时是互相补强还是互相拖累。\n判定标准：能力能互相放大、覆盖短板、形成连携则互补；能力同质内耗、相互压制、逻辑冲突则相斥。\n严禁括号与趋势预测词。只返回 JSON：\n{\"verdict\":\"互补|中性|相斥\",\"synergy\":1.25,\"note\":\"一句话说明协同或相斥的具体原因\"}\nsynergy 取值 0.6 到 1.8 之间：1.0 表示毫无配合，大于 1 为 1+1>2，小于 1 为 1+1<2。";
     var usr = "小队成员：\n" + mem.map(function (c, i) {
       var bl = c.branches.slice(0, 4).map(function (b) { return b.code + " " + b.name + "（" + b.desc + "）"; }).join("；");
       return (i + 1) + ". " + c.name + "：主干【" + c.trunk.name + "】（" + c.trunk.desc + "）；枝条：" + bl;
@@ -3764,7 +3816,7 @@ async function squadCombat(sq, enemy, isBoss) {
   });
   setBusy(true, "⚔️ AI 正在裁定小队「" + sq.name + "」与「" + enemy.name + "」的战斗……");
   try {
-    var sys = "你是《超凡母树》冷酷客观的战斗裁判。一支超凡者小队在野外遭遇了怪物或失控灾厄。请综合小队整体战力、成员能力互补程度、盛开花朵、地形与移速，从四种结局中裁定唯一结果：\n1. kill 成功击杀；2. monster_flee 目标脱身逃走；3. char_flee 小队重伤溃逃；4. char_dead 有成员当场战死。\n若小队协同互补则明显偏向有利结局，若协同相斥则更容易崩盘。\n返回严格 JSON：\n{\"outcome\":\"kill|monster_flee|char_flee|char_dead\",\"usedFlower\":false,\"leafCost\":20,\"diameterPenaltyRatio\":0.06,\"droppedMaterialOnFlee\":false,\"battleNarrative\":\"一句客观凌厉的战斗经过\"}";
+    var sys = "你是《黄金圣树》冷酷客观的战斗裁判。一支超凡者小队在野外遭遇了怪物或失控灾厄。请综合小队整体战力、成员能力互补程度、盛开花朵、地形与移速，从四种结局中裁定唯一结果：\n1. kill 成功击杀；2. monster_flee 目标脱身逃走；3. char_flee 小队重伤溃逃；4. char_dead 有成员当场战死。\n若小队协同互补则明显偏向有利结局，若协同相斥则更容易崩盘。\n返回严格 JSON：\n{\"outcome\":\"kill|monster_flee|char_flee|char_dead\",\"usedFlower\":false,\"leafCost\":20,\"diameterPenaltyRatio\":0.06,\"droppedMaterialOnFlee\":false,\"battleNarrative\":\"一句客观凌厉的战斗经过\"}";
     var usr = "地形：" + biome.name + "；\n小队「" + sq.name + "」共 " + mem.length + " 人，协同判定=" + (sq.ai ? sq.ai.verdict + "（倍率×" + sq.ai.synergy.toFixed(2) + "）" : "未鉴定") + "，综合战力 CP=" + fmt(cp) + "，均速=" + squadSpeed(sq) + "，视野=" + squadVision(sq) + "；\n" +
       mem.map(function (m, i) { return (i + 1) + ". " + m.name + "：主干【" + m.trunk.name + "】（" + m.trunk.desc + "），CP=" + fmt(calcTotalCP(m)) + "，叶片=" + totalLeaves(m).cur + "/" + totalLeaves(m).max; }).join("\n") +
       "；\n可用花朵极意=" + (bloom ? bloom.flowerName : "无") + "；\n对手：「" + enemy.name + "」（" + (isBoss ? "失控灾厄Boss" : enemy.desc) + "），强度=" + fmt(enemyPower) + "。";
