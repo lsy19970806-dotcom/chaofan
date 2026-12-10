@@ -1,0 +1,88 @@
+name: 打包安卓 APK
+
+# 你可以手动点 Run workflow，或每次往 main 分支提交代码时自动打包。
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+# 用来把打好的 APK 发布到 Releases 页面（手机点一下就能下载）
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1/9 取回仓库里的 index.html
+        uses: actions/checkout@v4
+
+      - name: 2/9 安装 Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: 3/9 安装 JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: 4/9 生成 Capacitor 安卓工程
+        run: |
+          mkdir -p app/www
+          cp index.html app/www/index.html
+          cd app
+          printf '%s' '{"name":"chaofan-mother-tree","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/android":"^6.2.0"}}' > package.json
+          printf '%s' '{"appId":"com.mothertree.chaofan","appName":"超凡母树","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}},"server":{"androidScheme":"https"},"android":{"allowMixedContent":true,"backgroundColor":"#070a09"}}' > capacitor.config.json
+          npm install --no-audit --no-fund
+          npx cap add android
+
+      - name: 5/9 补丁：竖屏 / 允许 http / 应用名
+        run: |
+          cd app
+          node <<'JS'
+          const fs = require('fs');
+          const mp = 'android/app/src/main/AndroidManifest.xml';
+          let s = fs.readFileSync(mp, 'utf8');
+          if (!s.includes('usesCleartextTraffic')) {
+            s = s.replace('<application', '<application android:usesCleartextTraffic="true"');
+          }
+          if (!s.includes('screenOrientation')) {
+            s = s.replace(/<activity\s/, '<activity android:screenOrientation="portrait" ');
+          }
+          fs.writeFileSync(mp, s);
+          const sp = 'android/app/src/main/res/values/strings.xml';
+          let t = fs.readFileSync(sp, 'utf8');
+          t = t.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">超凡母树</string>');
+          t = t.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">超凡母树</string>');
+          fs.writeFileSync(sp, t);
+          console.log('补丁完成');
+          JS
+
+      - name: 6/9 编译 APK
+        run: |
+          cd app/android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: 7/9 把 APK 改名
+        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk chaofan-mother-tree.apk
+
+      - name: 8/9 上传到 Actions 产物
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaofan-mother-tree-apk
+          path: chaofan-mother-tree.apk
+          if-no-files-found: error
+
+      - name: 9/9 发布到 Releases（手机可直接下载）
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: 超凡母树 APK v1.0.${{ github.run_number }}
+          body: 下载下面的 chaofan-mother-tree.apk，传到手机点击安装即可。
+          files: chaofan-mother-tree.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
