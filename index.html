@@ -1,0 +1,2626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#070a09">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="超凡母树：六边形沙盒养成游戏 · 离线可玩的移动端版本">
+<title>超凡母树 · 单文件离线/联网版</title>
+<meta name="apple-mobile-web-app-title" content="超凡母树">
+<style>
+/* ============================================================
+   超凡母树 · 移动端样式表 (Android / PWA)
+   ============================================================ */
+:root{
+  --bg-deep:#070a09;
+  --bg-panel:#0e1412;
+  --bg-card:#141d1a;
+  --bg-hover:#1c2924;
+  --border:#263831;
+  --border-bright:#3d5c4f;
+  --text-main:#d8e4de;
+  --text-muted:#7f968c;
+  --accent-tree:#3ca370;
+  --accent-gold:#c99a49;
+  --accent-blood:#c94444;
+  --accent-purple:#8e5cc9;
+  --accent-cyan:#479bb8;
+  --serif:"Songti SC","SimSun","Noto Serif SC",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{
+  background:var(--bg-deep);color:var(--text-main);
+  font-family:var(--sans);font-size:14px;line-height:1.5;
+  overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+  -webkit-font-smoothing:antialiased;
+}
+#app{display:flex;flex-direction:column;height:100%;height:100dvh;overflow:hidden}
+
+/* ---------- 顶栏 ---------- */
+header{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(6px + var(--safe-t)) 10px 6px;
+  background:linear-gradient(90deg,#090e0c,#121c18,#090e0c);
+  border-bottom:1px solid var(--border);
+  min-height:52px;
+}
+.brand{display:flex;align-items:center;gap:6px;font-family:var(--serif);font-weight:700;font-size:16px;color:#e6f2ec;white-space:nowrap;flex-shrink:1;min-width:0}
+.brand .em{font-size:17px;flex-shrink:0}
+.brand .tx{overflow:hidden;text-overflow:ellipsis}
+.hdr-right{display:flex;align-items:center;gap:6px;min-width:0}
+.day-chip{
+  font-family:var(--serif);font-size:12px;padding:5px 8px;border-radius:8px;
+  background:var(--bg-card);border:1px solid var(--border-bright);color:var(--accent-gold);
+  white-space:nowrap;flex-shrink:0;
+}
+.day-chip b{font-size:15px;font-weight:700}
+.hbtn{
+  background:var(--bg-card);border:1px solid var(--border-bright);color:var(--text-main);
+  border-radius:9px;font-size:13px;font-family:inherit;padding:7px 10px;line-height:1.2;
+  white-space:nowrap;flex-shrink:0;
+}
+.hbtn:active{background:var(--bg-hover)}
+.hbtn.primary{background:#1d4d35;border-color:var(--accent-tree);color:#ebfff4;font-weight:700;padding:7px 11px}
+.hbtn.primary:active{background:#2a7350}
+.hbtn.on{background:#4a3616;border-color:var(--accent-gold);color:#ffdf9e}
+.hbtn.icon{padding:7px 10px;font-size:15px}
+
+/* ---------- 视图容器 ---------- */
+main{flex:1 1 auto;position:relative;min-height:0}
+.view{
+  position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  padding:10px 10px calc(20px + var(--safe-b));
+}
+.view.active{display:block}
+#view-map{padding:0;overflow:hidden;touch-action:none}
+
+/* ---------- 底部导航 ---------- */
+nav.tabbar{
+  flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);
+  background:#0a0f0d;border-top:1px solid var(--border);
+  padding-bottom:var(--safe-b);
+}
+.tab{
+  background:none;border:0;color:var(--text-muted);font-family:inherit;font-size:11px;
+  padding:8px 2px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;
+  position:relative;transition:color .15s;
+}
+.tab .ic{font-size:18px;line-height:1;filter:grayscale(.45);opacity:.85}
+.tab.active{color:#7fe6b4}
+.tab.active .ic{filter:none;opacity:1}
+.tab.active::before{
+  content:"";position:absolute;top:0;left:24%;right:24%;height:2px;
+  background:var(--accent-tree);border-radius:0 0 3px 3px;
+}
+.tab .nbadge{
+  position:absolute;top:4px;right:50%;margin-right:-22px;background:var(--accent-blood);
+  color:#fff;font-size:9px;min-width:15px;height:15px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;padding:0 3px;
+}
+
+/* ---------- 通用元件 ---------- */
+.card{
+  background:var(--bg-card);border:1px solid var(--border);border-radius:12px;
+  padding:12px;margin-bottom:10px;font-size:13px;line-height:1.65;
+  user-select:text;-webkit-user-select:text;
+}
+.card h1{font-family:var(--serif);font-size:15px;color:#8be8b9;margin:2px 0 9px;padding-bottom:6px;border-bottom:1px solid var(--border);font-weight:700}
+.card h2{font-family:var(--serif);font-size:13.5px;color:var(--accent-gold);margin:11px 0 5px;font-weight:700}
+.row{margin-bottom:4px;word-break:break-word}
+.lbl{color:#9cb5aa;font-weight:600}
+.muted{color:var(--text-muted)}
+.small{font-size:12px}
+.hr{border:0;border-top:1px dashed var(--border);margin:11px 0}
+.tag{
+  display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:5px;
+  background:#23332c;color:#9ec4b3;margin:2px 4px 2px 0;line-height:1.6;
+}
+.tag-warn{background:#4a1c1c;color:#ff9e9e}
+.tag-gold{background:#473614;color:#ffd479}
+.tag-cyan{background:#143642;color:#84dcf5}
+.tag-purple{background:#2a2140;color:#c9a9ff}
+
+.btn{
+  background:var(--bg-card);border:1px solid var(--border-bright);color:var(--text-main);
+  border-radius:10px;padding:10px 12px;font-size:13px;font-family:inherit;line-height:1.35;
+  transition:transform .1s,background .15s;
+}
+.btn:active{transform:scale(.975);background:var(--bg-hover)}
+.btn:disabled{opacity:.42}
+.btn-primary{background:#1d4d35;border-color:var(--accent-tree);color:#eafff2;font-weight:700}
+.btn-primary:active{background:#2a7350}
+.btn-gold{background:#423114;border-color:var(--accent-gold);color:#ffdf9e;font-weight:600}
+.btn-danger{background:#471919;border-color:var(--accent-blood);color:#ffdada}
+.btn-sm{padding:6px 9px;font-size:12px;border-radius:8px}
+.btn-block{width:100%}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.btn-grid-4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+.seg{
+  display:flex;gap:4px;margin-bottom:10px;background:#0a0f0d;
+  border:1px solid var(--border);border-radius:11px;padding:4px;
+}
+.seg button{
+  flex:1;background:none;border:0;color:var(--text-muted);font-family:inherit;
+  font-size:13px;padding:7px;border-radius:8px;
+}
+.seg button.active{background:var(--bg-card);color:#7fe6b4;font-weight:600;box-shadow:inset 0 0 0 1px var(--border-bright)}
+
+.roster{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;margin-bottom:2px;scrollbar-width:none}
+.roster::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:7px 12px;border-radius:999px;
+  background:var(--bg-card);border:1px solid var(--border);font-size:13px;white-space:nowrap;
+}
+.chip.active{border-color:var(--accent-tree);background:#193328;color:#fff;font-weight:600}
+.chip.stiff{border-color:#5b6560;color:#9aa8a2}
+
+.mat-check{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:10px 11px;background:rgba(8,12,10,.5);border:1px solid var(--border);
+  border-radius:9px;margin-bottom:6px;font-size:13px;
+}
+.mat-check.selected{border-color:var(--accent-purple);background:#231830}
+
+.branch{
+  background:rgba(8,12,10,.55);border-left:3px solid var(--accent-tree);
+  padding:9px 11px;margin:8px 0;border-radius:0 8px 8px 0;font-size:12.5px;
+}
+.branch.beta{border-left-color:var(--accent-purple)}
+.branch.gamma{border-left-color:var(--accent-cyan)}
+.branch.delta{border-left-color:var(--accent-gold)}
+
+.log-item{font-size:12.5px;padding:7px 9px;border-bottom:1px solid rgba(38,56,49,.55);line-height:1.55}
+.log-day{color:var(--accent-gold);font-weight:700;margin-right:6px}
+.log-danger{color:#ff8787}
+.log-good{color:#79e2b0}
+.log-mystic{color:#c79eff}
+
+.empty{color:var(--text-muted);font-size:12.5px;text-align:center;padding:18px 10px}
+
+/* ---------- 地图视图 ---------- */
+#hexCanvas{
+  display:block;width:100%;height:100%;touch-action:none;
+  background:radial-gradient(circle at 50% 45%,#101916 0%,#060807 100%);
+}
+.map-top{position:absolute;top:8px;left:8px;right:56px;display:flex;gap:6px;pointer-events:none}
+.hud-pill{
+  background:rgba(10,15,13,.9);border:1px solid var(--border);border-radius:9px;
+  padding:6px 10px;font-size:11.5px;line-height:1.45;color:var(--text-main);
+  backdrop-filter:blur(4px);max-width:100%;
+}
+.hud-pill .sub{color:var(--text-muted);font-size:11px}
+.map-tools{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px}
+.map-tools button{
+  width:38px;height:38px;border-radius:10px;background:rgba(16,24,21,.92);
+  border:1px solid var(--border-bright);color:#cfe6db;font-size:16px;font-family:inherit;
+  display:flex;align-items:center;justify-content:center;padding:0;
+}
+.map-tools button:active{background:#25352e}
+.inspector{
+  position:absolute;left:8px;right:8px;bottom:8px;max-height:42%;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  background:rgba(14,20,18,.96);border:1px solid var(--border-bright);
+  border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.6;
+  backdrop-filter:blur(6px);box-shadow:0 -6px 24px rgba(0,0,0,.5);
+  user-select:text;-webkit-user-select:text;
+}
+.inspector .ihead{font-size:13px;color:#dff3ea;margin-bottom:2px}
+.inspector .ibtn{width:100%;margin-top:8px}
+.legend{
+  position:absolute;left:8px;bottom:8px;display:flex;gap:8px;flex-wrap:wrap;
+  font-size:10.5px;color:var(--text-muted);pointer-events:none;
+}
+.legend.hide{display:none}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:3px;vertical-align:middle}
+
+/* ---------- 弹层 ---------- */
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;
+  align-items:flex-end;justify-content:center;z-index:100;
+}
+.modal-backdrop.show{display:flex}
+.modal{
+  background:var(--bg-panel);border:1px solid var(--border-bright);
+  border-radius:18px 18px 0 0;width:100%;max-width:600px;max-height:92vh;
+  display:flex;flex-direction:column;padding-bottom:var(--safe-b);
+  box-shadow:0 -12px 40px rgba(0,0,0,.8);
+  animation:sheetUp .22s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.5}to{transform:translateY(0);opacity:1}}
+.modal-header{
+  padding:14px 16px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font-family:var(--serif);font-size:15px;color:#8be8b9;font-weight:700;flex-shrink:0;
+}
+.xbtn{background:none;border:0;color:var(--text-muted);font-size:17px;padding:2px 6px;font-family:inherit}
+.modal-content{padding:14px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:13px;line-height:1.65;user-select:text;-webkit-user-select:text}
+.modal-footer{padding:10px 16px 14px;border-top:1px solid var(--border);display:flex;gap:8px;flex-shrink:0}
+.modal-footer .btn{flex:1}
+.modal label{display:block;font-size:12px;color:var(--text-muted);margin-top:8px}
+
+input,select,textarea{
+  width:100%;background:#090d0b;border:1px solid var(--border-bright);color:var(--text-main);
+  padding:10px 11px;border-radius:10px;font-size:16px;font-family:inherit;
+  margin:4px 0 10px;-webkit-appearance:none;appearance:none;
+}
+textarea{font-size:13px;line-height:1.5;font-family:ui-monospace,Menlo,Consolas,monospace}
+input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
+
+.loading-mask{
+  position:fixed;inset:0;background:rgba(5,8,7,.86);z-index:200;display:none;
+  flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  color:#8be8b9;font-family:var(--serif);font-size:14px;padding:24px;text-align:center;
+}
+.loading-mask.show{display:flex}
+.spinner{
+  width:36px;height:36px;border:3px solid #263831;border-top-color:var(--accent-tree);
+  border-radius:50%;animation:spin .9s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#toast{
+  position:fixed;left:50%;bottom:calc(86px + var(--safe-b));transform:translate(-50%,12px);
+  background:rgba(22,32,28,.98);border:1px solid var(--border-bright);color:#d6efe2;
+  padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;pointer-events:none;
+  transition:opacity .22s,transform .22s;z-index:300;max-width:88vw;text-align:center;
+  box-shadow:0 6px 20px rgba(0,0,0,.5);
+}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* 窄屏适配 */
+@media (max-width:400px){
+  .brand .tx{display:none}
+}
+@media (max-width:360px){
+  .brand{font-size:14px}
+  .hbtn{padding:6px 8px;font-size:12px}
+  .day-chip{font-size:11px;padding:4px 6px}
+  header{padding-left:8px;padding-right:8px}
+}
+@media (max-height:640px){
+  .hud-pill{font-size:10.5px;padding:5px 8px}
+  .inspector{max-height:46%;font-size:12px}
+}
+
+/* ---------- 联网状态与 API 设置 ---------- */
+.net-chip{
+  font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.5px;
+  padding:3px 7px;border-radius:999px;background:#141d1a;border:1px solid var(--border-bright);
+  color:var(--text-muted);flex-shrink:0;line-height:1.5;
+}
+.net-chip.on{background:rgba(60,163,112,.2);border-color:var(--accent-tree);color:#7fe6b4}
+.net-chip:active{opacity:.7}
+.api-hint{font-size:11.5px;line-height:1.55;color:var(--text-muted);margin:-4px 0 10px;padding:8px 10px;border-left:2px solid var(--border-bright);background:rgba(8,12,10,.45);border-radius:0 6px 6px 0}
+.api-result{display:none;margin:2px 0 8px;padding:9px 11px;border-radius:9px;font-size:12px;line-height:1.55;
+  border:1px solid var(--border);background:rgba(8,12,10,.6);color:var(--text-muted);word-break:break-word}
+.api-result.ok{border-color:var(--accent-tree);color:#8be8b9;background:rgba(60,163,112,.12)}
+.api-result.err{border-color:var(--accent-blood);color:#ff9e9e;background:rgba(201,68,68,.12)}
+.api-result.busy{border-color:var(--border-bright);color:#cfe6db}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <div class="brand"><span class="em">🌳</span><span class="tx">超凡母树</span><span class="net-chip" id="netChip" onclick="openModal('apiModal')">本地</span></div>
+    <div class="hdr-right">
+      <div class="day-chip">第 <b id="dayNum">1</b> 天</div>
+      <button class="hbtn" id="autoBtn" onclick="toggleAuto()">自动</button>
+      <button class="hbtn primary" onclick="advanceDay()">下一天 ▶</button>
+      <button class="hbtn icon" onclick="openModal('menuModal')">☰</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 沙盒地图 -->
+    <section class="view active" id="view-map">
+      <canvas id="hexCanvas"></canvas>
+      <div class="map-top">
+        <div class="hud-pill" id="hudPill">
+          <div><b>城邦中心 (0,0)</b> · 单指拖拽平移 · 双指缩放 · 双击放大</div>
+          <div class="sub" id="hudSub">点击任意六边形查看地块情报，或派遣当前超凡者移动一格</div>
+        </div>
+      </div>
+      <div class="map-tools">
+        <button onclick="zoomBy(1.28)" title="放大">＋</button>
+        <button onclick="zoomBy(0.78)" title="缩小">－</button>
+        <button onclick="fitMap()" title="全览">⤢</button>
+        <button onclick="focusHex(0,0)" title="回到母树">◎</button>
+      </div>
+      <div class="inspector" id="hexInspector">正在凝视母树根脉所在的中心城邦 (0, 0)。</div>
+    </section>
+
+    <!-- 母树 -->
+    <section class="view" id="view-tree"></section>
+    <!-- 炼金 -->
+    <section class="view" id="view-alchemy"></section>
+    <!-- 档案 -->
+    <section class="view" id="view-archive"></section>
+    <!-- 编年史 -->
+    <section class="view" id="view-log"></section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-v="map" onclick="switchView('map')"><span class="ic">🗺️</span>沙盒</button>
+    <button class="tab" data-v="tree" onclick="switchView('tree')"><span class="ic">🌳</span>母树</button>
+    <button class="tab" data-v="alchemy" onclick="switchView('alchemy')"><span class="ic">⚗️</span>炼金</button>
+    <button class="tab" data-v="archive" onclick="switchView('archive')"><span class="ic">📜</span>档案<span class="nbadge" id="bossBadge" style="display:none">0</span></button>
+    <button class="tab" data-v="log" onclick="switchView('log')"><span class="ic">📖</span>史记</button>
+  </nav>
+</div>
+
+<!-- ============ 播种仪式 ============ -->
+<div class="modal-backdrop" id="seedModal">
+  <div class="modal">
+    <div class="modal-header"><span>赐予初始果实 · 播种仪式</span><button class="xbtn" onclick="closeModal('seedModal')">✕</button></div>
+    <div class="modal-content">
+      <p class="muted small">输入三个任意关键词。母树会把三者概念彻底揉碎融合为单一超凡体系，并降下诡秘播种仪式（消耗 1 颗库存初始果实）。</p>
+      <label>关键词一</label>
+      <input id="kw1" maxlength="12" value="骨瓷" placeholder="骨瓷 / 钟表 / 镜面">
+      <label>关键词二</label>
+      <input id="kw2" maxlength="12" value="烛火" placeholder="烛火 / 潮汐 / 飞蛾">
+      <label>关键词三</label>
+      <input id="kw3" maxlength="12" value="回声" placeholder="回声 / 倒影 / 丝线">
+      <button class="btn btn-block" onclick="randomKeywords()">🎲 随机生成诡秘三词</button>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('seedModal')">取消</button>
+      <button class="btn btn-primary" onclick="confirmSeed()">降下果实 · 开启超凡</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 传承果实 ============ -->
+<div class="modal-backdrop" id="fruitModal">
+  <div class="modal">
+    <div class="modal-header"><span>施用传承果实 · 新生或嫁接 δ</span><button class="xbtn" onclick="closeModal('fruitModal')">✕</button></div>
+    <div class="modal-content" id="fruitModalBody"></div>
+    <div class="modal-footer"><button class="btn" onclick="closeModal('fruitModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- ============ Markdown ============ -->
+<div class="modal-backdrop" id="mdModal">
+  <div class="modal">
+    <div class="modal-header"><span id="mdModalTitle">标准档案</span><button class="xbtn" onclick="closeModal('mdModal')">✕</button></div>
+    <div class="modal-content"><textarea id="mdTextarea" rows="16" readonly></textarea></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('mdModal')">关闭</button>
+      <button class="btn btn-primary" onclick="copyMarkdown()">复制 Markdown</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 联网 / LLM API ============ -->
+<div class="modal-backdrop" id="apiModal">
+  <div class="modal">
+    <div class="modal-header"><span>联网 · LLM API 设置</span><button class="xbtn" onclick="closeModal('apiModal')">✕</button></div>
+    <div class="modal-content">
+      <p class="muted small">不填 Key 时使用内置引擎，完全离线可玩。填入任意兼容 <b>OpenAI Chat Completions</b> 的接口后，<b>播种仪式</b>与<b>混沌魔药</b>的文案改由模型实时生成；请求失败会自动回退，不会卡住游戏。</p>
+      <label>服务商预设</label>
+      <select id="apiPreset" onchange="applyApiPreset(this.value)">
+        <option value="deepseek">DeepSeek · 需代理</option>
+        <option value="openrouter">OpenRouter · 允许浏览器直连</option>
+        <option value="gemini">Google Gemini · 允许直连</option>
+        <option value="openai">OpenAI · 需代理</option>
+        <option value="moonshot">Moonshot Kimi · 需代理</option>
+        <option value="zhipu">智谱 GLM · 需代理</option>
+        <option value="siliconflow">硅基流动 SiliconFlow</option>
+        <option value="ollama">本地 / 局域网 Ollama</option>
+        <option value="proxy">自建代理（本包 server）</option>
+        <option value="custom">自定义接口 / 中转站</option>
+      </select>
+      <label>接口地址 Endpoint</label>
+      <input id="apiUrl" placeholder="https://api.deepseek.com/v1/chat/completions" autocomplete="off" spellcheck="false">
+      <label>API Key</label>
+      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+      <label>模型 Model</label>
+      <input id="apiModel" placeholder="deepseek-chat" autocomplete="off" spellcheck="false">
+      <label>代理地址（可选 · 专治跨域）</label>
+      <input id="apiProxy" placeholder="https://你的服务器地址/llm" autocomplete="off" spellcheck="false">
+      <div class="api-hint" id="apiHint"></div>
+      <div class="api-result" id="apiTestResult"></div>
+      <div class="btn-grid" style="margin:8px 0 0">
+        <button class="btn" onclick="testApiConnection(false)">🔌 测试连接</button>
+        <button class="btn" onclick="toggleKeyVisible()">👁 显示 / 隐藏 Key</button>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="clearApiConfig()">改用本地引擎</button>
+      <button class="btn btn-primary" onclick="saveApiConfig()">保存并启用</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 菜单 ============ -->
+<div class="modal-backdrop" id="menuModal">
+  <div class="modal">
+    <div class="modal-header"><span>菜单</span><button class="xbtn" onclick="closeModal('menuModal')">✕</button></div>
+    <div class="modal-content">
+      <div class="btn-grid">
+        <button class="btn" onclick="toggleAuto();closeModal('menuModal')">⏩ 自动推演开关</button>
+        <button class="btn" onclick="saveGame(true)">💾 保存进度</button>
+        <button class="btn" onclick="openModal('apiModal')">🔌 联网 / LLM 设置</button>
+        <button class="btn" onclick="openModal('helpModal')">📖 玩法说明</button>
+        <button class="btn btn-danger" style="grid-column:1 / -1" onclick="resetGame()">♻️ 重置沙盒 · 开启新纪元</button>
+      </div>
+      <div class="card" style="margin-top:10px;margin-bottom:0">
+        <div class="row"><span class="lbl">生成引擎：</span><span id="engineInfo">内置诡秘语义引擎 · 完全离线可玩</span></div>
+        <div class="row"><span class="lbl">版本：</span>1.0.0 · 移动端离线版</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 玩法说明 ============ -->
+<div class="modal-backdrop" id="helpModal">
+  <div class="modal">
+    <div class="modal-header"><span>玩法说明</span><button class="xbtn" onclick="closeModal('helpModal')">✕</button></div>
+    <div class="modal-content">
+      <div class="card" style="margin-bottom:8px">
+        <h1>核心循环</h1>
+        <div class="row">1. 点【🌳 母树】→【赐果播种】，输入三个关键词，孕育第一位超凡者。</div>
+        <div class="row">2. 在【📜 档案】把行动指令设为「自动探索狩猎」，然后点右上角【下一天】或开启【自动】推演。</div>
+        <div class="row">3. 超凡者击杀怪物 → 回【🌳 母树】点【吸收尸骸】，养分满则结出新的初始果实。</div>
+        <div class="row">4. 用怪物素材在【⚗️ 炼金】熬制魔药，喂给超凡者，主干/枝条会按隐藏药效生长。</div>
+      </div>
+      <div class="card" style="margin-bottom:8px">
+        <h1>三条死亡红线</h1>
+        <div class="row"><span class="tag tag-warn">稳定度 &lt; 1.00</span>主干当场异化为【失控灾厄 Boss】，会自行向母树推进。</div>
+        <div class="row"><span class="tag tag-gold">稳定度 &gt; 3.00</span>木质僵化，终身无法再用魔药生长。</div>
+        <div class="row"><span class="tag tag-cyan">越圈层</span>进入超出生命层次的圈层，主干直径暴跌。</div>
+      </div>
+      <div class="card" style="margin-bottom:0">
+        <h1>胜利条件</h1>
+        <div class="row">任一超凡者主干高度达到 10000.00，登临半神。</div>
+      </div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-primary" onclick="closeModal('helpModal')">开始游戏</button></div>
+  </div>
+</div>
+
+<!-- ============ 终局 ============ -->
+<div class="modal-backdrop" id="endModal">
+  <div class="modal">
+    <div class="modal-header"><span id="endTitle">终局宣告</span></div>
+    <div class="modal-content" id="endContent"></div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('endModal')">继续观察</button>
+      <button class="btn btn-primary" onclick="resetGame()">开启新纪元</button>
+    </div>
+  </div>
+</div>
+
+<div class="loading-mask" id="loadingMask">
+  <div class="spinner"></div>
+  <div id="loadingText">母树根须正在未知维度编织概念……</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   超凡母树 · 六边形沙盒养成游戏   —— 移动端离线版核心逻辑
+   ============================================================ */
+
+/* ---------- 工具 ---------- */
+const rand = (a, b) => a + Math.random() * (b - a);
+const randInt = (a, b) => Math.floor(rand(a, b + 1));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+function randNonRound(min, max) {
+  let v = rand(min, max);
+  if (Math.round((v % 1) * 100) % 10 === 0) v += randInt(1, 9) * 0.01;
+  return Number(v.toFixed(2));
+}
+const fmt = n => Number(n).toFixed(2);
+const hexKey = (q, r) => q + "," + r;
+const hexDist = (q1, r1, q2 = 0, r2 = 0) => (Math.abs(q1 - q2) + Math.abs(q1 + r1 - q2 - r2) + Math.abs(r1 - r2)) / 2;
+const HEX_DIRS = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];
+const esc = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const qs = id => document.getElementById(id);
+
+/* ---------- 世界词库 ---------- */
+const BIOMES = [
+  { name: "母树圣域", color: "#1a3b2b", desc: "苍白根须交织的中心城邦，弥漫着微甜的腐殖气息" },
+  { name: "灰雾荒原", color: "#17201d", desc: "低垂灰雾笼罩的碎石苔原，游荡着低阶畸变兽" },
+  { name: "腐殖菌林", color: "#19241f", desc: "巨型发光肉质菌伞构成的森林，孢子带有轻微致幻性" },
+  { name: "骨瓷裂谷", color: "#1e2126", desc: "如同惨白瓷器般开裂的峡谷，风声似无数细碎耳语" },
+  { name: "倒悬血沼", color: "#27191d", desc: "泥浆偶尔违背重力向上滴落的暗红沼泽" },
+  { name: "呓语晶窟", color: "#1f1a2b", desc: "折射出不存在色彩的棱镜矿脉，直视过久会遗忘姓名" },
+  { name: "折光盐海", color: "#18262b", desc: "凝固如镜面的苦盐荒海，倒映着陌生维度的星空" },
+  { name: "无相胎膜", color: "#2b1c14", desc: "大地如同活物脏器般缓慢搏动的高危禁区" },
+  { name: "虚数深渊", color: "#2b1222", desc: "现实边界濒临溶解的终末圈层，盘踞着近神级古怪存在" }
+];
+const MONSTER_PRE = ["裂口", "倒生", "多目", "蜡融", "衔尾", "无肤", "钟鸣", "灰蜕", "盲眼", "缝合", "盐化", "空壳"];
+const MONSTER_SUF = ["巡礼虫", "啼哭鹿", "骨灯蛾", "泥沼犬", "镜面蛛", "苦修鸦", "纺线水母", "脊椎蛇", "窃影兽", "守墓巨像"];
+const MAT_PARTS = ["结晶髓", "浑浊泪腺", "逆生鳞片", "搏动腺体", "灰白粉末", "残响声带", "凝脂蜡块", "螺旋软骨", "褪色瞳仁"];
+const NAMES_SUR = ["温", "沈", "陆", "裴", "顾", "林", "苏", "叶", "纪", "白", "谢", "莫", "言", "宁", "秦", "商"];
+const NAMES_GIV = ["烬", "默", "微", "澈", "栖", "寒", "弦", "朔", "离", "渊", "尘", "槐", "寂", "川", "知", "渡", "鸦", "眠"];
+const SOILS = [
+  "神情冷淡克制，对周遭声响保持着高度警觉，睡眠极浅",
+  "情绪平缓如死水，习惯在独处时反复清点随身旧物",
+  "目光专注而偏执，面对陌生事物时表现出反常的平静",
+  "寡言少语，精神长期处于紧绷后的麻木状态，厌恶肢体接触",
+  "思维敏锐却疏离，对自身痛觉反应迟钝，行事果决孤僻",
+  "内心潜藏着隐秘的焦躁，表面依旧维持着温和守序的举止"
+];
+const KW_POOL = ["骨瓷", "烛火", "回声", "钟表", "锈铁", "飞蛾", "盐霜", "倒影", "丝线", "灰烬", "潮汐", "玻璃", "鸦羽", "水银", "残页", "盲眼", "琥珀", "裂隙"];
+
+/* ---------- 全局状态 ---------- */
+const MAP_RADIUS = 8;
+const SAVE_KEY = "mother_tree_save_v2";
+const API_KEY = "mother_tree_api_v2";
+let G = null;
+let activeView = "map";
+let archiveTab = "char";
+let selectedHex = { q: 0, r: 0 };
+let selectedMats = [];
+let autoTimer = null;
+
+/* 联网 LLM 服务商预设：标注是否允许浏览器直连（其余需要代理） */
+const API_PRESETS = [
+  { id: "deepseek", label: "DeepSeek（官方接口禁止浏览器直连，需代理）", url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat" },
+  { id: "openrouter", label: "OpenRouter（允许浏览器直连 · 推荐免代理）", url: "https://openrouter.ai/api/v1/chat/completions", model: "deepseek/deepseek-chat" },
+  { id: "gemini", label: "Google Gemini（官方兼容端点 · 允许直连）", url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", model: "gemini-2.0-flash" },
+  { id: "openai", label: "OpenAI（禁止浏览器直连，需代理）", url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" },
+  { id: "moonshot", label: "Moonshot Kimi（需代理）", url: "https://api.moonshot.cn/v1/chat/completions", model: "moonshot-v1-8k" },
+  { id: "zhipu", label: "智谱 GLM（需代理）", url: "https://open.bigmodel.cn/api/paas/v4/chat/completions", model: "glm-4-flash" },
+  { id: "siliconflow", label: "硅基流动 SiliconFlow（视网关而定）", url: "https://api.siliconflow.cn/v1/chat/completions", model: "Qwen/Qwen2.5-7B-Instruct" },
+  { id: "ollama", label: "本地 / 局域网 Ollama（无需 Key）", url: "http://127.0.0.1:11434/v1/chat/completions", model: "qwen2.5:7b" },
+  { id: "proxy", label: "自建代理（本包 server/server.js）", url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat" },
+  { id: "custom", label: "自定义接口 / 中转站", url: "", model: "" }
+];
+
+let apiConfig = {
+  provider: "deepseek",
+  url: "https://api.deepseek.com/v1/chat/completions",
+  key: "",
+  model: "deepseek-chat",
+  proxy: "",
+  timeout: 30
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(API_KEY) || "null");
+  if (saved) apiConfig = Object.assign(apiConfig, saved);
+} catch (e) {}
+let apiStats = { calls: 0, ok: 0, fail: 0, lastError: "", lastMs: 0 };
+
+/* ---------- 数值计算 ---------- */
+function calcMaxRing(height) {
+  return Math.max(1, Math.floor(Math.log2(Math.max(5, height) / 5)) + 1);
+}
+function calcStability(diam, len) {
+  if (len <= 0.0001) return 0;
+  return (diam / len) * 100;
+}
+function calcBranchCP(b) {
+  if (b.leaves <= 0) return 0;
+  const effLen = (b.type === "β" && !b.parsed) ? b.length * 0.30 : b.length;
+  const stab = calcStability(b.diameter, b.length);
+  let mod = 1.0;
+  if (stab < 1.0) mod = 0.65;
+  else if (stab <= 2.5) mod = 1.0 + (stab - 1.0) * 0.15;
+  else mod = 1.25;
+  return effLen * mod;
+}
+function calcTotalCP(c) {
+  let sum = c.trunk.height * 0.5;
+  for (const b of c.branches) sum += calcBranchCP(b);
+  return Number(sum.toFixed(2));
+}
+function totalLeaves(c) {
+  let cur = 0, max = 0;
+  for (const b of c.branches) { cur += b.leaves; max += b.maxLeaves; }
+  return { cur, max };
+}
+
+function spawnMonsterAt(q, r) {
+  const d = hexDist(q, r);
+  if (d === 0) return null;
+  const baseScale = [0, 9, 22, 56, 145, 390, 1050, 2700, 6200][d] || 7500;
+  const power = randNonRound(baseScale * 0.82, baseScale * 1.28);
+  const mName = pick(MONSTER_PRE) + pick(MONSTER_SUF);
+  const matName = `${d}阶·${mName.slice(0, 2)}${pick(MAT_PARTS)}`;
+  return {
+    name: mName,
+    power,
+    ring: d,
+    corpseValue: randNonRound(d * d * 14 + 18, d * d * 22 + 32),
+    dropMat: matName
+  };
+}
+
+/* ---------- 新游戏 ---------- */
+function initNewGame() {
+  const hexes = {};
+  for (let q = -MAP_RADIUS; q <= MAP_RADIUS; q++) {
+    const r1 = Math.max(-MAP_RADIUS, -q - MAP_RADIUS);
+    const r2 = Math.min(MAP_RADIUS, -q + MAP_RADIUS);
+    for (let r = r1; r <= r2; r++) {
+      const d = hexDist(q, r);
+      hexes[hexKey(q, r)] = {
+        q, r, d,
+        biome: BIOMES[Math.min(d, BIOMES.length - 1)],
+        explored: d <= 1,
+        monster: (d > 0 && Math.random() < 0.72) ? spawnMonsterAt(q, r) : null
+      };
+    }
+  }
+  G = {
+    day: 1,
+    gameOver: false,
+    victory: false,
+    hexes: hexes,
+    mother: {
+      hp: 100.00,
+      maxHp: 100.00,
+      nutrients: 32.45,
+      nextFruitCost: 60.00,
+      corpses: 0,
+      corpseNutrientsPool: 0,
+      initialFruits: 2,
+      inheritedFruits: [],
+      materials: [
+        { name: "1阶·灰蜕结晶髓", count: 2, ring: 1 },
+        { name: "1阶·裂口浑浊泪腺", count: 1, ring: 1 }
+      ],
+      potions: []
+    },
+    chars: [],
+    bosses: [],
+    selectedCharId: null,
+    logs: [
+      { day: 1, type: "mystic", text: "城邦中心的神秘母树苏醒，枝头垂落着 2 颗搏动的初始果实。赐予凡人果实，开启超凡纪元吧。" }
+    ]
+  };
+  saveGame(false);
+  updateEngineBadge();
+  renderAll();
+}
+
+function addLog(text, type) {
+  G.logs.unshift({ day: G.day, type: type || "normal", text });
+  if (G.logs.length > 180) G.logs.pop();
+}
+
+/* ---------- 存档 ---------- */
+function saveGame(notify) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(G));
+    if (notify) toast("沙盒存档已写入本机");
+  } catch (e) {
+    if (notify) toast("存档失败：存储空间不足");
+  }
+}
+function resetGame() {
+  if (!confirm("确定要重置当前沙盒并开启新纪元吗？")) return;
+  if (autoTimer) toggleAuto();
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  closeModal("endModal");
+  closeModal("menuModal");
+  initNewGame();
+  centerMap();
+}
+
+/* ---------- LLM 双引擎 ---------- */
+/* ---------- 联网请求层：直连 / 自建代理 两种模式 ---------- */
+function apiEndpoint() {
+  const proxy = (apiConfig.proxy || "").trim();
+  return proxy ? proxy : (apiConfig.url || "").trim();
+}
+function isNativeShell() {
+  try {
+    if (window.Capacitor && typeof window.Capacitor.isNativePlatform === "function") return !!window.Capacitor.isNativePlatform();
+  } catch (e) {}
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  if (/Capacitor/i.test(ua)) return true;
+  /* Capacitor 安卓壳默认把页面跑在 https://localhost，且 WebView 的 UA 带 "; wv)" */
+  if (/; wv\)/i.test(ua)) {
+    const h = (typeof location !== "undefined" && location.hostname) || "";
+    if (h === "localhost" || h === "127.0.0.1") return true;
+  }
+  return false;
+}
+function isLocalEndpoint(url) {
+  return /^https?:\/\/(127\.0\.0\.1|localhost|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(url || "");
+}
+function isNetworkMode() {
+  if (!apiConfig || !apiConfig.url) return false;
+  /* 走自建代理时，Key 可以只放在服务器端（LLM_KEY / Worker Secret），手机不填也能用 */
+  if ((apiConfig.proxy || "").trim()) return true;
+  return !!(apiConfig.key || isLocalEndpoint(apiConfig.url));
+}
+function apiHeaders() {
+  const h = { "Content-Type": "application/json" };
+  if (apiConfig.proxy) {
+    /* 走自建代理：由代理服务器转发到真实上游并带上密钥 */
+    h["x-llm-target"] = (apiConfig.url || "").trim();
+    if (apiConfig.key) h["x-llm-key"] = apiConfig.key;
+    h["Authorization"] = "Bearer " + (apiConfig.key || "proxy");
+  } else if (apiConfig.key) {
+    h["Authorization"] = "Bearer " + apiConfig.key;
+  }
+  return h;
+}
+function rawLLMRequest(messages, opts) {
+  opts = opts || {};
+  const url = apiEndpoint();
+  if (!url) return Promise.reject(new Error("未填写接口地址"));
+  const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  const timeoutMs = Math.max(5, Number(opts.timeout || apiConfig.timeout || 30)) * 1000;
+  const timer = ctrl ? setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, timeoutMs) : null;
+  return fetch(url, {
+    method: "POST",
+    headers: apiHeaders(),
+    body: JSON.stringify({
+      model: (apiConfig.model || "").trim() || "deepseek-chat",
+      temperature: opts.temperature === undefined ? 0.9 : opts.temperature,
+      max_tokens: opts.maxTokens || 1400,
+      stream: false,
+      messages: messages
+    }),
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function (res) {
+    return res.text().then(function (text) {
+      let data = null;
+      try { data = JSON.parse(text); } catch (e) {}
+      if (!res.ok) {
+        const em = (data && data.error && (data.error.message || data.error.type)) || (data && data.message) || String(text || "").slice(0, 180) || ("HTTP " + res.status);
+        const err = new Error("HTTP " + res.status + "：" + em);
+        err.status = res.status;
+        throw err;
+      }
+      if (!data) throw new Error("接口返回的不是 JSON，可能被网关或登录页拦截");
+      return data;
+    });
+  }).then(function (d) { if (timer) clearTimeout(timer); return d; }, function (e) { if (timer) clearTimeout(timer); throw e; });
+}
+function pickContent(data) {
+  if (!data) return "";
+  if (data.choices && data.choices[0]) {
+    const m = data.choices[0].message || data.choices[0].delta || {};
+    if (typeof m.content === "string") return m.content;
+    if (Array.isArray(m.content)) return m.content.map(function (p) { return (p && p.text) || ""; }).join("");
+  }
+  if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+    const parts = data.candidates[0].content.parts;
+    if (Array.isArray(parts)) return parts.map(function (p) { return p.text || ""; }).join("");
+  }
+  if (typeof data.output_text === "string") return data.output_text;
+  return "";
+}
+function explainApiError(e) {
+  const msg = (e && e.message) || String(e);
+  if (e && e.name === "AbortError") return "请求超时，接口没有在限时内返回";
+  if (/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg)) {
+    return isNativeShell()
+      ? "网络请求失败：请检查手机网络、是否开了飞行模式，以及接口地址是否写对（例如 https://api.deepseek.com/v1/chat/completions）"
+      : "浏览器拦截了跨域请求或网络不可达：请填写下方「代理地址」，或改用允许直连的 OpenRouter / Gemini，或安装本包的 APK 版直连";
+  }
+  if (/^HTTP 401|^HTTP 403/.test(msg)) return "API Key 无效或没有该模型权限";
+  if (/^HTTP 402|^HTTP 429/.test(msg)) return "额度不足或触发限流";
+  if (/^HTTP 404/.test(msg)) return "接口地址或模型名不存在";
+  return msg;
+}
+function callLLMJson(systemPrompt, userPrompt, opts) {
+  if (!isNetworkMode()) return Promise.resolve(null);
+  apiStats.calls++;
+  const t0 = Date.now();
+  return rawLLMRequest([
+    { role: "system", content: systemPrompt + "\n请严格只输出合法的 JSON 对象，不要附加任何 markdown 代码块或解释。" },
+    { role: "user", content: userPrompt }
+  ], opts).then(function (data) {
+    let content = String(pickContent(data)).replace(/```json/gi, "").replace(/```/g, "").trim();
+    const a = content.indexOf("{"), b = content.lastIndexOf("}");
+    if (a !== -1 && b !== -1) content = content.slice(a, b + 1);
+    const parsed = JSON.parse(content);
+    apiStats.ok++;
+    apiStats.lastMs = Date.now() - t0;
+    apiStats.lastError = "";
+    return parsed;
+  }).catch(function (e) {
+    apiStats.fail++;
+    apiStats.lastError = explainApiError(e);
+    console.warn("LLM 回退本地引擎:", e);
+    addLog("🌐 联网生成失败（" + apiStats.lastError.slice(0, 70) + "），本次已自动改用内置诡秘语义引擎，可在「☰ → 联网 / LLM 设置」里测试连接排查。", "normal");
+    return null;
+  });
+}
+function setApiResult(busy, text) {
+  const el = qs("apiTestResult");
+  if (!el) return;
+  el.style.display = "block";
+  el.className = "api-result " + (busy ? "busy" : (text.indexOf("✅") === 0 ? "ok" : text.indexOf("❌") === 0 ? "err" : ""));
+  el.textContent = text;
+}
+/* 读取弹层里当前填写的值（未保存也能直接测试） */
+function readApiForm() {
+  return {
+    provider: qs("apiPreset") ? qs("apiPreset").value : apiConfig.provider,
+    url: qs("apiUrl") ? qs("apiUrl").value.trim() : apiConfig.url,
+    key: qs("apiKey") ? qs("apiKey").value.trim() : apiConfig.key,
+    model: qs("apiModel") ? qs("apiModel").value.trim() : apiConfig.model,
+    proxy: qs("apiProxy") ? qs("apiProxy").value.trim() : apiConfig.proxy,
+    timeout: apiConfig.timeout
+  };
+}
+async function testApiConnection(silent) {
+  const backup = Object.assign({}, apiConfig);
+  if (!silent) Object.assign(apiConfig, readApiForm());
+  try {
+    if (!isNetworkMode()) {
+      if (!silent) setApiResult(false, "⚠️ 还没填 API Key：当前用内置引擎，游戏完全离线可玩。");
+      return { ok: false, msg: "未配置 Key" };
+    }
+    if (!silent) setApiResult(true, "正在连接 " + (apiConfig.proxy ? "自建代理 → " : "") + String(apiConfig.url || "").replace(/^https?:\/\//, "").slice(0, 48) + " ……");
+    const t0 = Date.now();
+    try {
+      const data = await rawLLMRequest([{ role: "user", content: "只回复一个 JSON：{\"ok\":true}" }], { temperature: 0, maxTokens: 32, timeout: 20 });
+      const ms = Date.now() - t0;
+      const sample = String(pickContent(data)).replace(/\s+/g, " ").slice(0, 50);
+      setApiResult(false, "✅ 连接成功 · " + (apiConfig.model || "默认模型") + " · " + ms + "ms" + (sample ? " · 返回 " + sample : ""));
+      apiStats.calls++; apiStats.ok++; apiStats.lastMs = ms; apiStats.lastError = "";
+      return { ok: true, ms: ms };
+    } catch (e) {
+      const why = explainApiError(e);
+      apiStats.fail++; apiStats.lastError = why;
+      setApiResult(false, "❌ 连接失败：" + why);
+      return { ok: false, msg: why };
+    }
+  } finally {
+    if (!silent) apiConfig = backup;
+  }
+}
+function setLoading(show, msg) {
+  qs("loadingText").textContent = msg || "母树根须正在未知维度编织概念……";
+  qs("loadingMask").classList.toggle("show", !!show);
+}
+function updateEngineBadge() {
+  const on = isNetworkMode();
+  const info = qs("engineInfo");
+  if (info) {
+    info.textContent = on
+      ? ("联网生成 · " + (apiConfig.model || "API") + (apiConfig.proxy ? " · 经自建代理" : " · 直连") + (apiStats.calls ? (" · 成功 " + apiStats.ok + "/" + apiStats.calls) : ""))
+      : "内置诡秘语义引擎 · 完全离线可玩";
+  }
+  const chip = qs("netChip");
+  if (chip) {
+    chip.textContent = on ? "联网" : "本地";
+    chip.classList.toggle("on", on);
+  }
+}
+
+/* ---------- 3.1 播种：超凡者生成 ---------- */
+async function generateTranscendentData(k1, k2, k3) {
+  const sys = `你是《超凡母树》的核心设定生成器。
+规则：
+1. 严禁将三个关键词分别拆解对应根、主干、枝条！必须将三个词的概念深度揉碎融合为单一统一的超凡现象。
+2. 所有描述严禁包含括号，严禁出现“正在逐渐”、“高阶时”、“未来将”等趋势预测词汇，只做纯粹客观的当下切面描述。
+3. 返回 JSON 字段：
+{"name":"两到三字中文姓名","soil":"纯粹当下心理状态描述，不关联超凡能力，无括号","ritual":"带有邪典诡异风格的完整播种仪式描述，融合三词意象，无括号","rootSource":"与母树延伸未知维度相连的扎根源头名称，无括号","rootCost":"汲取力量时伴随的当下精神或感官代价，无括号","trunkName":"融合三词概念的主干象征名称，无括号","trunkDesc":"当前阶段主干核心能力的客观表现描述，无括号","branchName":"初始α1枝条能力名称，无括号","branchDesc":"初始α1枝条具体用法效果描述，无括号"}`;
+  const usr = `玩家输入的三个融合关键词为：${k1}、${k2}、${k3}。请生成超凡者初始设定 JSON。`;
+  setLoading(true, "正在将「" + k1 + " · " + k2 + " · " + k3 + "」揉碎融合为超凡概念……");
+  let llm = await callLLMJson(sys, usr);
+  setLoading(false);
+
+  const sanitize = s => String(s || "").replace(/[（）()\[\]【】]/g, "").replace(/正在逐渐|逐渐|未来将|高阶时/g, "");
+  const fusedCore = `${k1}${k2}与${k3}`;
+  const name = llm && llm.name ? sanitize(llm.name) : (pick(NAMES_SUR) + pick(NAMES_GIV));
+  const height = randNonRound(10.12, 13.86);
+  const initStab = randNonRound(1.32, 2.38);
+  const diameter = Number((height * initStab / 100).toFixed(4));
+  const bLen = randNonRound(6.45, 9.85);
+  const bStab = randNonRound(1.38, 2.35);
+  const bDiam = Number((bLen * bStab / 100).toFixed(4));
+  const maxLeaves = randInt(28, 48);
+
+  return {
+    id: "c_" + Date.now() + "_" + randInt(100, 999),
+    name,
+    q: 0, r: 0,
+    mode: "idle",
+    coMeditateDays: 0,
+    lignified: false,
+    soil: llm && llm.soil ? sanitize(llm.soil) : pick(SOILS),
+    ritual: llm && llm.ritual ? sanitize(llm.ritual)
+      : `在无光密室中将涂满母树汁液的${k1}碎屑混入温热${k2}残渣，于耳畔持续回荡的${k3}律动里将其咽下，静坐至双目渗出灰白雾气为止`,
+    root: {
+      source: llm && llm.rootSource ? sanitize(llm.rootSource) : `母树根脉深处倒悬的${k1}${k2}${k3}共生裂隙`,
+      depth: randNonRound(10.15, 25.80),
+      cost: llm && llm.rootCost ? sanitize(llm.rootCost) : `每次汲取力量时耳膜内侧都会泛起${k3}般的灼痛，皮肤表面短暂浮现${k1}与${k2}交融的幻觉冷感`
+    },
+    trunk: {
+      name: llm && llm.trunkName ? sanitize(llm.trunkName) : `${k1}${k2}同调之${k3}律`,
+      desc: llm && llm.trunkDesc ? sanitize(llm.trunkDesc) : `将周遭小范围介质转化为兼具${k1}质感与${k2}特性的${k3}场域，干涉接触者的躯体结构与感知`,
+      height,
+      diameter
+    },
+    branches: [{
+      code: "α1", type: "α", parsed: true, parseProgress: 100,
+      name: llm && llm.branchName ? sanitize(llm.branchName) : `${k1}${k3}凝束`,
+      desc: llm && llm.branchDesc ? sanitize(llm.branchDesc) : `把${k2}形态的无形${k3}压缩进${k1}薄片般的气劲中射出，撕裂近距离目标的表层躯壳`,
+      length: bLen, diameter: bDiam,
+      position: "主干中下段向阳侧",
+      leaves: maxLeaves, maxLeaves,
+      flowerState: "无", flowerCount: 0, flowerProgress: 0,
+      flowerName: `${k1}${k2}终末${k3}`,
+      flowerDesc: `瞬间引爆整条枝脉积蓄的${fusedCore}概念，令半径十步内的物质结构在剧烈共鸣中崩解`,
+      fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
+    }],
+    activePotion: null,
+    pastPotions: [],
+    keywords: [k1, k2, k3]
+  };
+}
+
+/* ---------- 3.2 混沌魔药 ---------- */
+async function brewChaosPotion(matItems) {
+  const avgRing = matItems.reduce((s, m) => s + m.ring, 0) / matItems.length;
+  const maxRing = Math.max.apply(null, matItems.map(m => m.ring));
+  const matNames = matItems.map(m => m.name).join("、");
+
+  const sys = `你是《超凡母树》的混沌炼金魔药生成器。
+规则：无括号、无趋势预测词，诡异邪典风格。返回 JSON：
+{"name":"诡异魔药名称","recipe":"基于投入素材的邪性熬制配方描述","usage":"诡异的服用方式与具体剂量描述","tendency":"growth | unstable_surge | solidify | mutation | balanced 之一"}`;
+  const usr = `投入炼金锅的素材：${matNames}，最高圈层权重为 ${maxRing}。请生成混沌魔药 JSON。`;
+  setLoading(true, "炼金锅内正在翻涌未知的混沌气泡……");
+  const llm = await callLLMJson(sys, usr);
+  setLoading(false);
+
+  const clean = s => String(s || "").replace(/[（）()\[\]【】]/g, "");
+  const tierMult = Math.pow(2.45, avgRing - 1);
+  const tendency = (llm && llm.tendency) || pick(["growth", "unstable_surge", "solidify", "mutation", "balanced"]);
+
+  let hDelta = 0, dDelta = 0, betaChance = 0.04, alphaChance = 0.03, flowerChance = 0.05, fruitChance = 0.03;
+  if (tendency === "growth") {
+    hDelta = randNonRound(0.95 * tierMult, 2.35 * tierMult);
+    dDelta = Number((hDelta * rand(0.011, 0.021)).toFixed(4));
+  } else if (tendency === "unstable_surge") {
+    hDelta = randNonRound(2.10 * tierMult, 4.60 * tierMult);
+    dDelta = Number((-hDelta * rand(0.002, 0.008)).toFixed(4));
+    betaChance = 0.14 + maxRing * 0.02;
+  } else if (tendency === "solidify") {
+    hDelta = randNonRound(-0.15 * tierMult, 0.55 * tierMult);
+    dDelta = Number((Math.abs(tierMult) * rand(0.028, 0.065)).toFixed(4));
+  } else if (tendency === "mutation") {
+    hDelta = randNonRound(0.65 * tierMult, 1.95 * tierMult);
+    dDelta = Number((hDelta * rand(-0.004, 0.016)).toFixed(4));
+    betaChance = 0.22; flowerChance = 0.12; fruitChance = 0.09;
+  } else {
+    hDelta = randNonRound(0.75 * tierMult, 1.65 * tierMult);
+    dDelta = Number((hDelta * rand(0.015, 0.023)).toFixed(4));
+    alphaChance = 0.08; flowerChance = 0.08;
+  }
+
+  return {
+    id: "p_" + Date.now() + "_" + randInt(10, 99),
+    name: llm && llm.name ? clean(llm.name) : `${pick(["浊影", "灰髓", "逆脉", "苦蜕", "盲星", "沸骨"])}${pick(["浸膏", "冷萃液", "浓浆", "滴剂", "灰散"])}`,
+    recipe: llm && llm.recipe ? clean(llm.recipe) : `将${matNames}置于铅制器皿中以无烟阴火慢熬七个时辰，滤去表层浮沫后混入三滴母树晨露凝成`,
+    usage: llm && llm.usage ? clean(llm.usage) : pick([
+      "每日子时滴入左眼眼角两滴，静卧半刻钟禁止吞咽唾液",
+      "每日黎明前含服半匙于舌下，配合深长腹式呼吸直至指尖发麻",
+      "每日黄昏涂抹于颈侧动脉处三寸，待药液自行渗入皮肤",
+      "每日午夜兑入冰水仰头饮尽一盅，服药后两刻钟内不可直视火光"
+    ]),
+    daysUsed: 0,
+    hidden: {
+      daily_height_delta: hDelta,
+      daily_diameter_delta: dDelta,
+      branch_len_delta: Number((hDelta * rand(0.32, 0.68)).toFixed(2)),
+      branch_diam_delta: Number((Math.abs(hDelta) * rand(0.005, 0.013)).toFixed(4)),
+      alpha_chance: alphaChance,
+      beta_chance: betaChance,
+      flower_chance: flowerChance,
+      fruit_chance: fruitChance,
+      wither_chance: maxRing >= 4 && tendency === "unstable_surge" ? 0.04 : 0,
+      optimal_days: randInt(7, 45),
+      has_resistance: Math.random() < 0.65
+    }
+  };
+}
+
+function createNewBranchObj(c, type, refText) {
+  const sameTypeCount = c.branches.filter(b => b.type === type && b.code.indexOf("-") === -1).length + 1;
+  let code = type + sameTypeCount;
+  let pos = pick(["主干中段背阴侧", "主干上段分叉处", "主干基部偏东侧", "主干顶端嫩芽下方"]);
+  if (type === "α" && c.branches.length >= 2 && Math.random() < 0.35) {
+    const parent = c.branches[0];
+    const subIdx = c.branches.filter(b => b.code.indexOf(parent.code + "-") === 0).length + 1;
+    code = parent.code + "-α" + subIdx;
+    pos = "枝条 " + parent.code + " 中段节点处";
+  }
+  const baseLen = Math.max(4.5, c.trunk.height * rand(0.22, 0.48));
+  const initStab = type === "β" ? randNonRound(1.05, 1.75) : randNonRound(1.35, 2.30);
+  const bDiam = Number((baseLen * initStab / 100).toFixed(4));
+  const maxLeaves = randInt(24, 54);
+  const coreWord = refText || c.trunk.name.slice(0, 4);
+
+  const labelMap = {
+    "α": [coreWord + "延展式", `顺应主干脉络自然衍生的进阶干涉手段，将${coreWord}集中投射于单点目标`],
+    "β": ["异质·" + pick(["蚀骨", "错位", "凝滞", "倒影", "寄生"]) + "触须", `由魔药杂质强行催生的异种能力，释放带有杂乱波动的扭曲力场撕扯周围生命`],
+    "γ": ["参悟·" + coreWord + "共鸣印", `通过窥探与思辨他者道路领悟出的旁支技法，使自身场域具备借力折射的特性`],
+    "δ": ["嫁接·" + coreWord, `源自他人传承果实生根长出的外源枝脉，独立运转着截然不同的超凡法则`]
+  };
+  return {
+    code, type,
+    parsed: type !== "β",
+    parseProgress: type === "β" ? 0 : 100,
+    name: labelMap[type][0],
+    desc: labelMap[type][1],
+    length: Number(baseLen.toFixed(2)),
+    diameter: bDiam,
+    position: pos,
+    leaves: maxLeaves, maxLeaves,
+    flowerState: "无", flowerCount: 0, flowerProgress: 0,
+    flowerName: labelMap[type][0] + "·极意绽放",
+    flowerDesc: `透支整根枝脉的源质瞬间倾泻${coreWord}洪流，重创前方一切阻挡物`,
+    fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
+  };
+}
+
+/* ---------- 每日结算 ---------- */
+function triggerRampage(c, reason) {
+  addLog(`⚠️ 【彻底失控】超凡者「${c.name}」${reason}，主干稳定度跌破阈值，在坐标 (${c.q}, ${c.r}) 异化为敌对【失控灾厄 Boss】！`, "danger");
+  const boss = {
+    id: "boss_" + c.id,
+    name: "失控灾厄·" + c.name,
+    origName: c.name,
+    q: c.q, r: c.r,
+    trunk: Object.assign({}, c.trunk),
+    branches: JSON.parse(JSON.stringify(c.branches)),
+    ring: Math.max(1, hexDist(c.q, c.r))
+  };
+  G.bosses.push(boss);
+  G.chars = G.chars.filter(x => x.id !== c.id);
+  if (G.selectedCharId === c.id) G.selectedCharId = G.chars[0] ? G.chars[0].id : null;
+}
+
+function checkUsurpationAndStability(c) {
+  for (let i = 0; i < c.branches.length; i++) {
+    const b = c.branches[i];
+    if (b.type === "δ" && b.length > c.trunk.height && b.diameter > c.trunk.diameter) {
+      const oldTrunk = Object.assign({}, c.trunk);
+      const chaoticStab = randNonRound(0.55, 1.35);
+      c.trunk = {
+        name: b.name, desc: b.desc,
+        height: b.length,
+        diameter: Number((b.length * chaoticStab / 100).toFixed(4))
+      };
+      c.branches[i] = Object.assign({}, b, {
+        code: "α" + (c.branches.length + 1),
+        type: "α",
+        name: oldTrunk.name,
+        desc: oldTrunk.desc,
+        length: Number((oldTrunk.height * 0.65).toFixed(2)),
+        diameter: Number((oldTrunk.diameter * 0.65).toFixed(4)),
+        position: "被篡位后退化的旧主干侧枝"
+      });
+      addLog(`⚡ 【喧宾夺主】「${c.name}」体内的 δ 嫁接枝条超越主干完成篡位！原主干沦为侧枝，精神结构剧烈震荡！`, "danger");
+      break;
+    }
+  }
+
+  const stab = calcStability(c.trunk.diameter, c.trunk.height);
+  if (stab < 1.00) {
+    triggerRampage(c, `主干稳定度跌至 ${fmt(stab)}`);
+    return false;
+  }
+  if (stab > 3.00 && !c.lignified) {
+    c.lignified = true;
+    if (c.activePotion) {
+      c.pastPotions.unshift(Object.assign({}, c.activePotion));
+      c.activePotion = null;
+    }
+    addLog(`🪵 【木质僵化】「${c.name}」主干稳定度达到 ${fmt(stab)}（>3.00），天赋树彻底木质僵化，无法再通过魔药生长，终身锁定当前层次。`, "mystic");
+  }
+  if (c.trunk.height >= 10000.00 && !G.victory) {
+    G.victory = true;
+    addLog(`👑 【半神降世】「${c.name}」主干高度突破 ${fmt(c.trunk.height)}，成功登临半神之境！母树根脉贯穿群星！`, "good");
+    showEndModal(true, `麾下超凡者「${c.name}」的主干高度已达 ${fmt(c.trunk.height)}，成功跨入 10000.00 半神生命层次！城邦母树已成为永恒维度的至高支柱！`);
+  }
+  return true;
+}
+
+function consumeLeaves(c, amount) {
+  let rem = amount;
+  const active = c.branches.filter(b => b.leaves > 0);
+  while (rem > 0 && active.length > 0) {
+    const b = pick(active);
+    b.leaves--;
+    rem--;
+    if (b.leaves <= 0) active.splice(active.indexOf(b), 1);
+  }
+}
+
+function resolveCombat(c, enemy, isBoss) {
+  const cp = calcTotalCP(c);
+  const enemyPower = isBoss ? calcTotalCP(enemy) : enemy.power;
+
+  for (const b of c.branches) {
+    if (b.type === "β" && !b.parsed) {
+      b.parseProgress += randInt(25, 45);
+      if (b.parseProgress >= 100) {
+        b.parsed = true;
+        b.parseProgress = 100;
+        addLog(`🔮 「${c.name}」在实战厮杀中彻底解析并掌握了杂质枝条【${b.code} ${b.name}】！`, "mystic");
+      }
+    }
+    if (calcStability(b.diameter, b.length) < 1.0 && Math.random() < 0.25) {
+      c.trunk.diameter = Math.max(0.01, c.trunk.diameter * 0.96);
+      addLog(`⚡ 「${c.name}」的枝条 ${b.code} 稳定度过低，交战时发生能力反噬，主干轻微受损！`, "danger");
+    }
+  }
+
+  if (cp >= enemyPower) {
+    consumeLeaves(c, randInt(10, 40));
+    rewardKill(c, enemy, isBoss);
+    return true;
+  }
+  const bloomBranch = c.branches.find(b => b.flowerState === "已绽放" && b.flowerCount > 0);
+  if (bloomBranch) {
+    const burstCP = cp + bloomBranch.length * 4;
+    bloomBranch.flowerState = "已枯萎";
+    bloomBranch.flowerCount = 0;
+    bloomBranch.flowerProgress = 0;
+    consumeLeaves(c, randInt(12, 28));
+    if (burstCP >= enemyPower) {
+      addLog(`🌺 【花朵极意爆发】「${c.name}」遭遇强敌「${enemy.name}」，绽放【${bloomBranch.flowerName}】战力暴涨至 ${fmt(burstCP)} 将其反杀！花朵随之枯萎。`, "mystic");
+      rewardKill(c, enemy, isBoss);
+      return true;
+    }
+    addLog(`🌺 「${c.name}」引爆花朵【${bloomBranch.flowerName}】逼退了恐怖强敌「${enemy.name}」，花朵枯萎但侥幸保全性命！`, "danger");
+    return false;
+  }
+  for (const b of c.branches) b.leaves = 0;
+  c.trunk.diameter = Math.max(0.01, c.trunk.diameter * 0.91);
+  c.soil = "重伤溃逃后精神剧烈震颤，呼吸急促，瞳孔深处残留着惊悸与阴翳";
+  c.mode = "return";
+  addLog(`🩸 【重伤溃逃】「${c.name}」（战力 ${fmt(cp)}）不敌「${enemy.name}」（强度 ${fmt(enemyPower)}），所有叶片清零，主干受损稳定度下滑！`, "danger");
+  return false;
+}
+
+function rewardKill(c, enemy, isBoss) {
+  if (isBoss) {
+    const nut = Number((enemy.trunk.height * 3.2 + 80).toFixed(2));
+    G.mother.corpses += 1;
+    G.mother.corpseNutrientsPool = Number((G.mother.corpseNutrientsPool + nut).toFixed(2));
+    const matName = `${Math.min(8, enemy.ring + 1)}阶·灾厄${enemy.origName}核心结晶`;
+    addMaterialToMother(matName, Math.min(8, enemy.ring + 1), 2);
+    const hasMature = enemy.branches.find(b => b.fruitState === "已成熟" && b.fruitCount > 0);
+    if (hasMature || Math.random() < 0.55) {
+      const refB = hasMature || enemy.branches[0];
+      G.mother.inheritedFruits.push({
+        id: "if_" + Date.now() + randInt(1, 99),
+        name: `${enemy.origName}的遗留果实·${refB.name}`,
+        desc: refB.desc,
+        refLength: Number((refB.length * 0.55).toFixed(2))
+      });
+      addLog(`🍎 从失控灾厄「${enemy.name}」残骸中成功回收了一颗完整的【传承果实】！`, "good");
+    }
+    G.bosses = G.bosses.filter(b => b.id !== enemy.id);
+    addLog(`⚔️ 【讨伐功成】「${c.name}」成功诛灭失控灾厄「${enemy.name}」，收获海量尸骸养分与极品炼金素材！`, "good");
+  } else {
+    G.mother.corpses += 1;
+    G.mother.corpseNutrientsPool = Number((G.mother.corpseNutrientsPool + enemy.corpseValue).toFixed(2));
+    addMaterialToMother(enemy.dropMat, enemy.ring, 1);
+    const hk = hexKey(c.q, c.r);
+    if (G.hexes[hk]) G.hexes[hk].monster = null;
+    addLog(`⚔️ 「${c.name}」在 (${c.q}, ${c.r}) 击杀【${enemy.name}】，收获尸骸与【${enemy.dropMat}】。`, "good");
+  }
+}
+
+function addMaterialToMother(name, ring, count) {
+  count = count || 1;
+  const ex = G.mother.materials.find(m => m.name === name);
+  if (ex) ex.count += count;
+  else G.mother.materials.push({ name, ring, count });
+}
+
+function applyDailyPotion(c) {
+  if (!c.activePotion || c.lignified) return;
+  const p = c.activePotion;
+  const h = p.hidden;
+  p.daysUsed += 1;
+
+  const overOptimal = h.has_resistance && p.daysUsed > h.optimal_days;
+  let hd = h.daily_height_delta;
+  let dd = h.daily_diameter_delta;
+  let betaMult = 1;
+  if (overOptimal) {
+    if (hd > 0) hd = 0; else hd *= 2;
+    if (dd > 0) dd = 0; else dd *= 2;
+    betaMult = 2.2;
+  }
+  c.trunk.height = Math.max(1.00, Number((c.trunk.height + hd).toFixed(2)));
+  c.trunk.diameter = Math.max(0.01, Number((c.trunk.diameter + dd).toFixed(4)));
+
+  if (c.branches.length > 0) {
+    const tb = pick(c.branches);
+    const bld = overOptimal ? (h.branch_len_delta > 0 ? 0 : h.branch_len_delta * 2) : h.branch_len_delta;
+    const bdd = overOptimal ? -Math.abs(h.branch_diam_delta) : h.branch_diam_delta;
+    tb.length = Math.max(1.00, Number((tb.length + bld * 0.45).toFixed(2)));
+    tb.diameter = Math.max(0.01, Number((tb.diameter + bdd * 0.45).toFixed(4)));
+  }
+
+  if (!overOptimal && c.branches.length < 7 && Math.random() < h.alpha_chance) {
+    const nb = createNewBranchObj(c, "α");
+    c.branches.push(nb);
+    addLog(`🌿 「${c.name}」在魔药催化下自然衍生出新枝条【${nb.code} ${nb.name}】！`, "good");
+  }
+  if (c.branches.length < 8 && Math.random() < h.beta_chance * betaMult) {
+    const nb = createNewBranchObj(c, "β");
+    c.branches.push(nb);
+    addLog(`🟣 「${c.name}」受魔药杂质侵染，体内催生出未掌握的异种枝条【${nb.code} ${nb.name}】！`, "mystic");
+  }
+  if (h.wither_chance > 0 && c.branches.length > 1 && Math.random() < h.wither_chance * betaMult) {
+    const idx = randInt(1, c.branches.length - 1);
+    const dead = c.branches.splice(idx, 1)[0];
+    addLog(`🍂 魔药猛烈毒性导致「${c.name}」的枝条【${dead.code} ${dead.name}】彻底枯死脱落！`, "danger");
+  }
+  for (const b of c.branches) {
+    if (b.flowerState === "无" && Math.random() < h.flower_chance && !overOptimal) {
+      b.flowerState = "孕育中";
+      b.flowerProgress = 25;
+    } else if (b.flowerState === "孕育中") {
+      b.flowerProgress += randInt(15, 32);
+      if (b.flowerProgress >= 100) {
+        b.flowerState = "已绽放";
+        b.flowerCount = 1;
+        addLog(`🌸 「${c.name}」的枝条 ${b.code} 成功绽放能力之花【${b.flowerName}】！`, "good");
+      }
+    } else if (b.flowerState === "已枯萎") {
+      b.flowerProgress += randInt(6, 14);
+      if (b.flowerProgress >= 100) { b.flowerState = "孕育中"; b.flowerProgress = 20; }
+    }
+    if (b.fruitState === "无" && c.trunk.height >= 16 && Math.random() < h.fruit_chance && !overOptimal) {
+      b.fruitState = "孕育中";
+      b.fruitDaysLeft = randInt(10, 24);
+    }
+  }
+}
+
+function stepToward(q1, r1, q2, r2) {
+  let best = { q: q1, r: r1 }, bestD = hexDist(q1, r1, q2, r2);
+  for (const d of HEX_DIRS) {
+    const nq = q1 + d[0], nr = r1 + d[1];
+    if (hexDist(nq, nr) > MAP_RADIUS) continue;
+    const dist = hexDist(nq, nr, q2, r2);
+    if (dist < bestD) { bestD = dist; best = { q: nq, r: nr }; }
+  }
+  return best;
+}
+
+function advanceDay() {
+  if (!G || G.gameOver) return;
+  G.day += 1;
+
+  /* 1. 荒野怪物自然滋生 */
+  for (const k in G.hexes) {
+    const hx = G.hexes[k];
+    if (hx.d > 0 && !hx.monster && Math.random() < 0.045) hx.monster = spawnMonsterAt(hx.q, hx.r);
+  }
+
+  /* 2. 逐个超凡者结算 */
+  const aliveSnapshot = G.chars.slice();
+  for (const c of aliveSnapshot) {
+    if (!G.chars.find(x => x.id === c.id)) continue;
+
+    for (const b of c.branches) {
+      if (b.fruitState === "孕育中") {
+        b.fruitDaysLeft = Math.max(0, b.fruitDaysLeft - 1);
+        if (b.fruitDaysLeft === 0) {
+          b.fruitState = "已成熟";
+          b.fruitCount = 1;
+          addLog(`🍎 「${c.name}」的枝条 ${b.code} 孕育出了成熟的【传承果实】，可主动采摘！`, "good");
+        }
+      }
+    }
+
+    applyDailyPotion(c);
+    if (!checkUsurpationAndStability(c)) continue;
+    /* 兼容旧存档/直接改 mode 的情况：正在探索即视为“持续探索”意图 */
+    if (c.mode === "explore" && c.autoExplore === undefined) c.autoExplore = true;
+
+    const lf = totalLeaves(c);
+    if (c.mode === "explore" && lf.max > 0 && lf.cur / lf.max < 0.20) {
+      c.mode = (hexDist(c.q, c.r) <= 2) ? "return" : "meditate";
+      addLog(`🍃 「${c.name}」叶片总数低于 20%（${lf.cur}/${lf.max}），已停止探索转为${c.mode === "return" ? "回城休整" : "原地驻扎冥想"}。`, "normal");
+    }
+
+    if (c.mode === "return") {
+      if (c.q === 0 && c.r === 0) {
+        meditateTick(c, true);
+        const t = totalLeaves(c);
+        /* 休整/治疗完毕后自动延续玩家下达的探索指令，避免长期待机 */
+        if (t.cur >= t.max) c.mode = c.autoExplore ? "explore" : "idle";
+      } else {
+        const nxt = stepToward(c.q, c.r, 0, 0);
+        moveCharTo(c, nxt.q, nxt.r);
+      }
+    } else if (c.mode === "meditate" || (c.mode === "idle" && c.q === 0 && c.r === 0)) {
+      const inCity = (c.q === 0 && c.r === 0);
+      meditateTick(c, inCity);
+      if (!inCity && Math.random() < 0.14) {
+        const ambush = spawnMonsterAt(c.q, c.r);
+        addLog(`🐺 「${c.name}」在野外 (${c.q}, ${c.r}) 冥想时遭遇游走怪物【${ambush.name}】偷袭！`, "danger");
+        resolveCombat(c, ambush, false);
+      }
+      if (G.chars.find(x => x.id === c.id) && c.autoExplore) {
+        const t2 = totalLeaves(c);
+        if (t2.max > 0 && t2.cur / t2.max >= 0.85) c.mode = "explore";
+      }
+    } else if (c.mode === "explore") {
+      const dMax = calcMaxRing(c.trunk.height);
+      const neighbors = HEX_DIRS.map(d => ({ q: c.q + d[0], r: c.r + d[1] }))
+        .filter(p => hexDist(p.q, p.r) >= 1 && hexDist(p.q, p.r) <= Math.min(MAP_RADIUS, dMax));
+      let target = neighbors.find(p => G.bosses.some(bs => bs.q === p.q && bs.r === p.r))
+        || neighbors.find(p => G.hexes[hexKey(p.q, p.r)] && G.hexes[hexKey(p.q, p.r)].monster)
+        || (neighbors.length ? pick(neighbors) : null);
+      if (target) moveCharTo(c, target.q, target.r);
+    }
+
+    if (!G.chars.find(x => x.id === c.id)) continue;
+
+    const curD = hexDist(c.q, c.r);
+    const maxD = calcMaxRing(c.trunk.height);
+    if (curD > maxD) {
+      c.trunk.diameter = Math.max(0.01, Number((c.trunk.diameter * 0.78).toFixed(4)));
+      addLog(`⚠️ 「${c.name}」强行踏足超出生命层次的第 ${curD} 圈层（上限 ${maxD}），精神遭受维度碾压，主干稳定度暴跌！`, "danger");
+    }
+    checkUsurpationAndStability(c);
+  }
+
+  /* 3. 同格共修 → γ 枝条 */
+  const groups = {};
+  for (const c of G.chars) {
+    if (c.mode === "meditate" || (c.q === 0 && c.r === 0 && c.mode === "idle")) {
+      const k = hexKey(c.q, c.r);
+      (groups[k] = groups[k] || []).push(c);
+    } else {
+      c.coMeditateDays = 0;
+    }
+  }
+  for (const k in groups) {
+    if (groups[k].length >= 2) {
+      for (const c of groups[k]) c.coMeditateDays = (c.coMeditateDays || 0) + 1;
+      const ready = groups[k].filter(c => c.coMeditateDays >= 3 && !c.lignified && c.branches.length < 8);
+      if (ready.length > 0 && Math.random() < 0.28) {
+        const learner = pick(ready);
+        const others = groups[k].filter(x => x.id !== learner.id);
+        const teacher = pick(others.length ? others : ready);
+        learner.coMeditateDays = 0;
+        const gb = createNewBranchObj(learner, "γ", teacher.trunk.name.slice(0, 4));
+        learner.branches.push(gb);
+        addLog(`✨ 【同格交流领悟】「${learner.name}」与「${teacher.name}」共同驻扎冥想多日，窥见异路灵光，催生出领悟枝条【${gb.code} ${gb.name}】！`, "mystic");
+      }
+    }
+  }
+
+  /* 4. 失控灾厄 AI */
+  const bossSnapshot = G.bosses.slice();
+  for (const bs of bossSnapshot) {
+    if (!G.bosses.find(x => x.id === bs.id)) continue;
+    for (const b of bs.branches) b.leaves = Math.min(b.maxLeaves, b.leaves + 8);
+
+    let dest = { q: 0, r: 0 };
+    if (Math.random() < 0.60) {
+      let bestDist = 999, found = null;
+      for (const c of G.chars) {
+        if (c.q === 0 && c.r === 0) continue;
+        const d = hexDist(bs.q, bs.r, c.q, c.r);
+        if (d < bestDist) { bestDist = d; found = { q: c.q, r: c.r }; }
+      }
+      if (!found) {
+        for (const k in G.hexes) {
+          const hx = G.hexes[k];
+          if (hx.monster) {
+            const d = hexDist(bs.q, bs.r, hx.q, hx.r);
+            if (d < bestDist) { bestDist = d; found = { q: hx.q, r: hx.r }; }
+          }
+        }
+      }
+      if (found) dest = found;
+    }
+    const step = stepToward(bs.q, bs.r, dest.q, dest.r);
+    bs.q = step.q; bs.r = step.r;
+    bs.ring = Math.max(1, hexDist(bs.q, bs.r));
+
+    if (bs.q === 0 && bs.r === 0) {
+      const defenders = G.chars.filter(c => c.q === 0 && c.r === 0);
+      addLog(`🚨 【城邦防卫战】失控灾厄「${bs.name}」顺着根系感应踏入了中心城邦 (0, 0)！`, "danger");
+      let defeated = false;
+      for (const def of defenders) {
+        if (resolveCombat(def, bs, true)) { defeated = true; break; }
+      }
+      if (!defeated && G.bosses.find(x => x.id === bs.id)) {
+        const dmg = Number((bs.trunk.height * 2.5 + 45).toFixed(2));
+        G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
+        addLog(`💥 城邦无人能挡「${bs.name}」，母树本体遭受重创（-${fmt(dmg)} 耐久）！`, "danger");
+        if (G.mother.hp <= 0) {
+          G.gameOver = true;
+          if (autoTimer) toggleAuto();
+          showEndModal(false, `失控灾厄「${bs.name}」踏平了中心城邦 (0, 0)，将母树主干彻底撕裂吞噬。超凡纪元就此终结。`);
+          break;
+        }
+      }
+      continue;
+    }
+
+    const victims = G.chars.filter(c => c.q === bs.q && c.r === bs.r);
+    for (const v of victims) {
+      if (!G.bosses.find(x => x.id === bs.id)) break;
+      resolveCombat(v, bs, true);
+    }
+    const hx = G.hexes[hexKey(bs.q, bs.r)];
+    if (G.bosses.find(x => x.id === bs.id) && hx && hx.monster) {
+      bs.trunk.height = Number((bs.trunk.height + hx.monster.ring * 0.65).toFixed(2));
+      hx.monster = null;
+    }
+  }
+
+  saveGame(false);
+  renderAll();
+  if (navigator.vibrate) { try { navigator.vibrate(6); } catch (e) {} }
+}
+
+function meditateTick(c, inCity) {
+  const rate = inCity ? 10 : 5;
+  for (const b of c.branches) b.leaves = Math.min(b.maxLeaves, b.leaves + rate);
+}
+
+function moveCharTo(c, nq, nr) {
+  if (hexDist(c.q, c.r, nq, nr) !== 1) return;
+  c.q = nq; c.r = nr;
+  consumeLeaves(c, randInt(1, 3));
+  const here = G.hexes[hexKey(nq, nr)];
+  if (!here) return;
+  here.explored = true;
+  for (const d of HEX_DIRS) {
+    const k = hexKey(nq + d[0], nr + d[1]);
+    if (G.hexes[k]) G.hexes[k].explored = true;
+  }
+  for (const b of c.branches) {
+    if (b.type === "β" && !b.parsed) {
+      b.parseProgress = Math.min(100, b.parseProgress + randInt(8, 16));
+      if (b.parseProgress >= 100) {
+        b.parsed = true;
+        addLog(`🔮 「${c.name}」在荒野探索中摸索掌握了杂质枝条【${b.code} ${b.name}】！`, "mystic");
+      }
+    }
+  }
+  const bossHere = G.bosses.find(bs => bs.q === nq && bs.r === nr);
+  if (bossHere) { resolveCombat(c, bossHere, true); return; }
+  if (here.monster) resolveCombat(c, here.monster, false);
+}
+
+
+/* ============================================================
+   第二部分：玩家操作 · 界面渲染 · 触屏六边形引擎
+   ============================================================ */
+
+/* ---------- 轻提示 ---------- */
+let toastTimer = null;
+function toast(msg, ms) {
+  const t = qs("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2000);
+}
+
+/* ---------- 母树操作 ---------- */
+function absorbCorpses() {
+  if (G.mother.corpses <= 0) { toast("没有待吸收的尸骸"); return; }
+  const gain = G.mother.corpseNutrientsPool;
+  G.mother.nutrients = Number((G.mother.nutrients + gain).toFixed(2));
+  let made = 0;
+  while (G.mother.nutrients >= G.mother.nextFruitCost) {
+    G.mother.nutrients = Number((G.mother.nutrients - G.mother.nextFruitCost).toFixed(2));
+    G.mother.initialFruits += 1;
+    G.mother.nextFruitCost = Number((G.mother.nextFruitCost * 1.32).toFixed(2));
+    made++;
+  }
+  addLog(`🌳 母树吸收了 ${G.mother.corpses} 具怪物尸骸，汲取 ${fmt(gain)} 点养分${made > 0 ? `，结出了 ${made} 颗新的【初始果实】` : ""}！`, "good");
+  G.mother.corpses = 0;
+  G.mother.corpseNutrientsPool = 0;
+  if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
+  saveGame(false);
+  renderAll();
+  if (made > 0) toast(`结出 ${made} 颗初始果实！`);
+}
+
+function randomKeywords() {
+  const pool = KW_POOL.slice().sort(() => Math.random() - 0.5);
+  qs("kw1").value = pool[0];
+  qs("kw2").value = pool[1];
+  qs("kw3").value = pool[2];
+}
+
+async function confirmSeed() {
+  if (G.mother.initialFruits <= 0) { toast("库存初始果实不足，先去狩猎怪物吸收尸骸"); return; }
+  const k1 = qs("kw1").value.trim() || "灰烬";
+  const k2 = qs("kw2").value.trim() || "钟表";
+  const k3 = qs("kw3").value.trim() || "回声";
+  closeModal("seedModal");
+  G.mother.initialFruits -= 1;
+  const ch = await generateTranscendentData(k1, k2, k3);
+  G.chars.push(ch);
+  G.selectedCharId = ch.id;
+  addLog(`🌱 凡人「${ch.name}」吞下初始果实完成播种仪式，融合【${k1}·${k2}·${k3}】踏上超凡之路，主干【${ch.trunk.name}】破土而出！`, "good");
+  saveGame(false);
+  activeView = "archive";
+  switchView("archive");
+  renderAll();
+  toast(`「${ch.name}」已诞生`);
+}
+
+/* ---------- 炼金操作 ---------- */
+function toggleSelectMat(name) {
+  const idx = selectedMats.indexOf(name);
+  if (idx >= 0) selectedMats.splice(idx, 1);
+  else {
+    if (selectedMats.length >= 4) { toast("单次最多投入 4 种炼金素材"); return; }
+    selectedMats.push(name);
+  }
+  renderAlchemyView();
+}
+
+async function handleBrewPotion() {
+  if (selectedMats.length < 1) { toast("请至少选择 1 种炼金素材"); return; }
+  const items = [];
+  for (const nm of selectedMats) {
+    const found = G.mother.materials.find(m => m.name === nm && m.count > 0);
+    if (found) { items.push(Object.assign({}, found)); found.count -= 1; }
+  }
+  G.mother.materials = G.mother.materials.filter(m => m.count > 0);
+  selectedMats = [];
+  const potion = await brewChaosPotion(items);
+  G.mother.potions.unshift(potion);
+  addLog(`⚗️ 炼金锅沸腾不休，成功调配出混沌魔药【${potion.name}】（药效未知，需在施用中观察面板变化）！`, "mystic");
+  saveGame(false);
+  renderAll();
+  toast("魔药已入药柜");
+}
+
+function givePotionToSelected(potionId) {
+  if (!G.selectedCharId) { toast("请先在【档案】选择一名超凡者"); return; }
+  const c = G.chars.find(x => x.id === G.selectedCharId);
+  if (!c) { toast("请先在【档案】选择一名超凡者"); return; }
+  if (c.lignified) { toast("该超凡者已木质僵化，无法吸收魔药"); return; }
+  const idx = G.mother.potions.findIndex(p => p.id === potionId);
+  if (idx < 0) return;
+  const p = G.mother.potions.splice(idx, 1)[0];
+  if (c.activePotion) c.pastPotions.unshift(Object.assign({}, c.activePotion));
+  c.activePotion = p;
+  addLog(`🧪 「${c.name}」开始施用混沌魔药【${p.name}】。`, "mystic");
+  saveGame(false);
+  renderAll();
+  toast(`已喂给「${c.name}」`);
+}
+
+function stopCurrentPotion(charId) {
+  const c = G.chars.find(x => x.id === charId);
+  if (!c || !c.activePotion) return;
+  addLog(`🛑 「${c.name}」停止施用魔药【${c.activePotion.name}】（累计施用 ${c.activePotion.daysUsed} 天）。`, "normal");
+  c.pastPotions.unshift(Object.assign({}, c.activePotion));
+  c.activePotion = null;
+  saveGame(false);
+  renderAll();
+}
+
+/* ---------- 超凡者操作 ---------- */
+function setCharMode(charId, mode) {
+  const c = G.chars.find(x => x.id === charId);
+  if (!c) return;
+  c.mode = mode;
+  c.autoExplore = (mode === "explore");
+  renderAll();
+  toast("行动指令：" + ({ idle: "城邦待命", explore: "自动探索狩猎", meditate: "原地驻扎冥想", return: "返回城邦" }[mode] || mode));
+}
+
+function manualStepSelectedChar(q, r) {
+  const c = G.chars.find(x => x.id === G.selectedCharId);
+  if (!c) { toast("请先创建或选中一名超凡者"); return; }
+  if (hexDist(c.q, c.r, q, r) !== 1) { toast("每次只能踏入相邻 1 格"); return; }
+  if (totalLeaves(c).cur <= 0) { toast("叶片已耗尽，请先冥想恢复"); return; }
+  c.mode = "idle";
+  c.autoExplore = false;
+  moveCharTo(c, q, r);
+  advanceDay();
+  toast("已移动并推进 1 天");
+}
+
+function harvestBranchFruit(charId, branchCode) {
+  const c = G.chars.find(x => x.id === charId);
+  const b = c && c.branches.find(x => x.code === branchCode);
+  if (!b || b.fruitState !== "已成熟") return;
+  b.fruitState = "孕育中";
+  b.fruitCount = 0;
+  b.fruitDaysLeft = randInt(32, 60);
+  G.mother.inheritedFruits.push({
+    id: "if_" + Date.now(),
+    name: `${c.name}献上的【${b.name}】果实`,
+    desc: b.desc,
+    refLength: Number((b.length * 0.55).toFixed(2))
+  });
+  addLog(`🍎 「${c.name}」主动采摘下枝条 ${b.code} 的成熟果实献予母树，该枝条进入漫长重孕期。`, "good");
+  saveGame(false);
+  renderAll();
+  toast("已采摘并送入母树库存");
+}
+
+function openInheritedFruitModal(fruitId) {
+  const f = G.mother.inheritedFruits.find(x => x.id === fruitId);
+  if (!f) return;
+  const charBtns = G.chars.filter(c => !c.lignified).map(c =>
+    `<button class="btn btn-sm" style="margin:4px 4px 0 0" onclick="graftFruitToChar('${f.id}','${c.id}')">嫁接 δ 给「${esc(c.name)}」</button>`
+  ).join("");
+  qs("fruitModalBody").innerHTML = `
+    <div class="card" style="background:rgba(8,12,10,.55)">
+      <div class="row"><span class="lbl">传承果实：</span>${esc(f.name)}</div>
+      <div class="row"><span class="lbl">原枝条能力：</span>${esc(f.desc)}</div>
+    </div>
+    <p style="margin:6px 0;font-weight:600">用途一：赐予凡人，开启新的超凡之路</p>
+    <button class="btn btn-primary btn-block" onclick="awakenWithInheritedFruit('${f.id}')">以此传承果直接诞生新超凡者</button>
+    <hr class="hr">
+    <p style="margin:6px 0;font-weight:600">用途二：供现有超凡者嫁接 δ 枝条</p>
+    <p class="muted small" style="margin:0 0 6px">警告：若 δ 枝条未来长度与直径双双超越主干，将触发「喧宾夺主」篡位，并极易失控。</p>
+    <div>${charBtns || '<span class="muted small">暂无可嫁接的未僵化超凡者</span>'}</div>
+  `;
+  openModal("fruitModal");
+}
+
+function awakenWithInheritedFruit(fruitId) {
+  const idx = G.mother.inheritedFruits.findIndex(x => x.id === fruitId);
+  if (idx < 0) return;
+  const f = G.mother.inheritedFruits.splice(idx, 1)[0];
+  const h = randNonRound(10.80, 14.90);
+  const st = randNonRound(1.30, 2.25);
+  const name = pick(NAMES_SUR) + pick(NAMES_GIV);
+  const maxLv = randInt(28, 46);
+  const ch = {
+    id: "c_" + Date.now(),
+    name,
+    q: 0, r: 0, mode: "idle", coMeditateDays: 0, lignified: false,
+    soil: pick(SOILS),
+    ritual: `在母树垂落的苍白气根下双手捧食${f.name}，于剧烈耳鸣中承受前人精神印记的冲刷洗礼`,
+    root: { source: "母树传承印记共鸣回路", depth: randNonRound(11.20, 22.40), cost: "施展能力时脑海会闪过前任宿主的陌生记忆碎片" },
+    trunk: { name: (f.name.replace(/.*【|】.*/g, "") || "传承之干"), desc: f.desc, height: h, diameter: Number((h * st / 100).toFixed(4)) },
+    branches: [{
+      code: "α1", type: "α", parsed: true, parseProgress: 100,
+      name: "印记复现", desc: f.desc,
+      length: randNonRound(6.50, 9.60), diameter: 0.15, position: "主干中段",
+      leaves: maxLv, maxLeaves: maxLv,
+      flowerState: "无", flowerCount: 0, flowerProgress: 0, flowerName: "传承盛放", flowerDesc: f.desc,
+      fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
+    }],
+    activePotion: null, pastPotions: [], keywords: ["传承"]
+  };
+  G.chars.push(ch);
+  G.selectedCharId = ch.id;
+  closeModal("fruitModal");
+  addLog(`🌱 凡人「${name}」服下【${f.name}】开启传承超凡之路！`, "good");
+  saveGame(false);
+  renderAll();
+  toast(`「${name}」已诞生`);
+}
+
+function graftFruitToChar(fruitId, charId) {
+  const idx = G.mother.inheritedFruits.findIndex(x => x.id === fruitId);
+  const c = G.chars.find(x => x.id === charId);
+  if (idx < 0 || !c) return;
+  const f = G.mother.inheritedFruits.splice(idx, 1)[0];
+  const dCount = c.branches.filter(b => b.type === "δ").length + 1;
+  const len = Math.max(5.20, Number((f.refLength * rand(0.85, 1.25)).toFixed(2)));
+  const st = randNonRound(1.25, 2.20);
+  const maxLv = randInt(30, 52);
+  c.branches.push({
+    code: "δ" + dCount, type: "δ", parsed: true, parseProgress: 100,
+    name: (f.name.replace(/.*【|】.*/g, "") || "异源嫁接枝"),
+    desc: f.desc, length: len,
+    diameter: Number((len * st / 100).toFixed(4)),
+    position: c.trunk.height < 25 ? "主干基部低位切口处" : "主干中上段切口处",
+    leaves: maxLv, maxLeaves: maxLv,
+    flowerState: "无", flowerCount: 0, flowerProgress: 0,
+    flowerName: "异源绽放", flowerDesc: f.desc,
+    fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
+  });
+  closeModal("fruitModal");
+  addLog(`🧬 「${c.name}」成功嫁接了【${f.name}】，长出外源枝条 δ${dCount}！请密切关注其长径以防喧宾夺主。`, "mystic");
+  checkUsurpationAndStability(c);
+  saveGame(false);
+  renderAll();
+}
+
+/* ---------- Markdown 标准档案 ---------- */
+function formatFlowerLine(b) {
+  if (b.flowerState === "已绽放") return `已绽放：${b.flowerCount}朵`;
+  return b.flowerState;
+}
+function formatFruitLine(b) {
+  if (b.fruitState === "孕育中") return `孕育中，剩余时间：${b.fruitDaysLeft}天`;
+  if (b.fruitState === "已成熟") return `已成熟：${b.fruitCount}颗`;
+  return "无";
+}
+function buildMotherMarkdown() {
+  const inh = G.mother.inheritedFruits.length === 0 ? "无"
+    : G.mother.inheritedFruits.map(f => `${f.name}：${f.desc}`).join("；");
+  const mats = G.mother.materials.length === 0 ? "无"
+    : G.mother.materials.map(m => `${m.name} ×${m.count}`).join("，");
+  return `# 城邦母树状态
+
+**所在坐标：** (0, 0)
+**母树耐久：** ${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}
+**尸骸养分：** ${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}
+**库存初始果实：** ${G.mother.initialFruits}
+**库存传承果实：** ${inh}
+**库存炼金素材：** ${mats}`;
+}
+function buildCharMarkdown(c) {
+  const d = hexDist(c.q, c.r);
+  const tStab = fmt(calcStability(c.trunk.diameter, c.trunk.height));
+  const branchMd = c.branches.map(b => {
+    const bStab = fmt(calcStability(b.diameter, b.length));
+    let flw = `  - **花朵：** ${formatFlowerLine(b)}`;
+    if (b.flowerState !== "无") {
+      flw += `\n    - **花·能力名称：** ${b.flowerName}\n    - **花·能力描述：** ${b.flowerDesc}`;
+    }
+    return `- **${b.code}**
+  - **名称：** ${b.name}
+  - **描述：** ${b.desc}
+  - **长度：** ${fmt(b.length)}
+  - **直径：** ${fmt(b.diameter)}
+  - **稳定度：** ${bStab}
+  - **位置：** ${b.position}
+  - **叶片：** ${b.leaves} / ${b.maxLeaves}
+${flw}
+  - **果实：** ${formatFruitLine(b)}`;
+  }).join("\n");
+
+  const actPot = c.activePotion ? `- **名称：** ${c.activePotion.name}
+  - **配方：** ${c.activePotion.recipe}
+  - **用量及用法：** ${c.activePotion.usage}
+  - **施用时长：** ${c.activePotion.daysUsed}天` : "- 无";
+
+  const pastPot = c.pastPotions.length > 0 ? c.pastPotions.map(p => `- **名称：** ${p.name}
+  - **配方：** ${p.recipe}
+  - **用量及用法：** ${p.usage}
+  - **施用时长：** ${p.daysUsed}天`).join("\n") : "- 无";
+
+  return `# 个人信息
+
+**姓名：** ${c.name}
+**当前坐标：** (${c.q}, ${c.r}) 第${d}圈层
+**精神土壤：** ${c.soil}
+**播种仪式：** ${c.ritual}
+
+---
+
+# 当前天赋树状态
+
+## 根系
+- **扎根源头：** ${c.root.source}
+- **根系深度：** ${fmt(c.root.depth)}
+- **源头代价：** ${c.root.cost}
+
+## 主干
+- **名称：** ${c.trunk.name}
+- **描述：** ${c.trunk.desc}
+- **高度：** ${fmt(c.trunk.height)}
+- **直径：** ${fmt(c.trunk.diameter)}
+- **稳定度：** ${tStab}
+
+## 枝条
+${branchMd}
+
+---
+
+# 魔药施用情况
+
+## 正在使用的魔药
+${actPot}
+
+## 曾经使用的魔药
+${pastPot}`;
+}
+function showMarkdownModal(type) {
+  const ta = qs("mdTextarea");
+  if (type === "mother") {
+    qs("mdModalTitle").textContent = "城邦母树标准状态 Markdown";
+    ta.value = buildMotherMarkdown();
+  } else {
+    const c = G.chars.find(x => x.id === G.selectedCharId);
+    if (!c) { toast("请先选择一名超凡者"); return; }
+    qs("mdModalTitle").textContent = `「${c.name}」标准档案 Markdown`;
+    ta.value = buildCharMarkdown(c);
+  }
+  openModal("mdModal");
+}
+function copyMarkdown() {
+  const ta = qs("mdTextarea");
+  ta.select();
+  ta.setSelectionRange(0, 999999);
+  const done = () => toast("标准档案已复制到剪贴板");
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(ta.value).then(done, () => {
+      try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请长按手动选择"); }
+    });
+  } else {
+    try { document.execCommand("copy"); done(); } catch (e) { toast("复制失败，请长按手动选择"); }
+  }
+}
+
+/* ============================================================
+   视图切换与渲染
+   ============================================================ */
+function switchView(v) {
+  activeView = v;
+  const views = document.querySelectorAll(".view");
+  for (let i = 0; i < views.length; i++) views[i].classList.toggle("active", views[i].id === "view-" + v);
+  const tabs = document.querySelectorAll(".tab");
+  for (let i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", tabs[i].getAttribute("data-v") === v);
+  renderActive();
+  if (v === "map") {
+    setTimeout(resizeCanvas, 0);
+  }
+}
+function setArchiveTab(t) { archiveTab = t; renderArchiveView(); }
+function selectChar(id) {
+  G.selectedCharId = id;
+  const c = G.chars.find(x => x.id === id);
+  if (c) selectedHex = { q: c.q, r: c.r };
+  renderAll();
+}
+
+function setHTML(id, html) {
+  const el = qs(id);
+  const st = el.scrollTop;
+  el.innerHTML = html;
+  el.scrollTop = st;
+}
+
+function renderAll() {
+  if (!G) return;
+  qs("dayNum").textContent = G.day;
+  const badge = qs("bossBadge");
+  if (G.bosses.length > 0) { badge.textContent = G.bosses.length; badge.style.display = "flex"; }
+  else badge.style.display = "none";
+  renderActive();
+  renderHexInfo();
+  drawMap();
+}
+function renderActive() {
+  if (!G) return;
+  if (activeView === "tree") renderTreeView();
+  else if (activeView === "alchemy") renderAlchemyView();
+  else if (activeView === "archive") renderArchiveView();
+  else if (activeView === "log") renderLogView();
+}
+
+/* ---------- 母树视图 ---------- */
+function renderTreeView() {
+  const m = G.mother;
+  const inh = m.inheritedFruits.length === 0
+    ? '<div class="muted small">暂无。超凡者枝条结果或讨伐灾厄后可获得。</div>'
+    : m.inheritedFruits.map(f => `
+      <div style="background:rgba(8,12,10,.5);border:1px solid var(--border);border-radius:9px;padding:9px;margin-top:8px">
+        <div style="color:#ffd479;font-weight:600">${esc(f.name)}</div>
+        <div class="muted small" style="margin:2px 0 7px">${esc(f.desc)}</div>
+        <button class="btn btn-sm" onclick="openInheritedFruitModal('${f.id}')">施用 / 嫁接</button>
+      </div>`).join("");
+  const mats = m.materials.length === 0
+    ? '<span class="muted small">无</span>'
+    : m.materials.map(x => `<span class="tag">${esc(x.name)} ×${x.count}</span>`).join("");
+
+  setHTML("view-tree", `
+    <div class="btn-grid">
+      <button class="btn btn-primary" onclick="openModal('seedModal')" ${m.initialFruits <= 0 ? "disabled" : ""}>🌱 赐果播种 (${m.initialFruits})</button>
+      <button class="btn btn-gold" onclick="absorbCorpses()" ${m.corpses <= 0 ? "disabled" : ""}>🦴 吸收尸骸 (${m.corpses})</button>
+    </div>
+
+    <div class="card">
+      <h1>城邦母树状态</h1>
+      <div class="row"><span class="lbl">所在坐标：</span>(0, 0) · 母树圣域</div>
+      <div class="row"><span class="lbl">母树耐久：</span><b style="color:${m.hp < 40 ? "#ff8787" : "#79e2b0"}">${fmt(m.hp)}</b> / ${fmt(m.maxHp)}</div>
+      <div class="row"><span class="lbl">尸骸养分：</span>${fmt(m.nutrients)} / ${fmt(m.nextFruitCost)}</div>
+      <div class="row"><span class="lbl">待吸收尸骸：</span>${m.corpses} 具（价值 ${fmt(m.corpseNutrientsPool)} 养分）</div>
+      <div class="row"><span class="lbl">库存初始果实：</span><b style="color:#ffd479">${m.initialFruits}</b></div>
+      <div class="row" style="margin-top:8px"><span class="lbl">库存传承果实：</span>${inh}</div>
+      <div class="row" style="margin-top:8px"><span class="lbl">库存炼金素材：</span><div style="margin-top:5px">${mats}</div></div>
+    </div>
+
+    <div class="btn-grid">
+      <button class="btn" onclick="showMarkdownModal('mother')">📋 母树档案 Markdown</button>
+      <button class="btn" onclick="switchView('alchemy')">⚗️ 前往炼金锅</button>
+    </div>
+
+    <div class="card">
+      <h1>纪元概览</h1>
+      <div class="row"><span class="lbl">当前天数：</span>第 ${G.day} 天</div>
+      <div class="row"><span class="lbl">超凡者：</span>${G.chars.length} 名</div>
+      <div class="row"><span class="lbl">失控灾厄：</span>${G.bosses.length} 只</div>
+      <div class="row"><span class="lbl">魔药库存：</span>${G.mother.potions.length} 瓶</div>
+    </div>
+  `);
+}
+
+/* ---------- 炼金视图 ---------- */
+function renderAlchemyView() {
+  const mats = G.mother.materials.map(m => {
+    const sel = selectedMats.indexOf(m.name) >= 0;
+    return `<div class="mat-check ${sel ? "selected" : ""}" onclick="toggleSelectMat('${esc(m.name)}')">
+      <span>${esc(m.name)} <span class="tag">D=${m.ring}</span></span>
+      <span class="muted small">×${m.count} ${sel ? "✓" : ""}</span>
+    </div>`;
+  }).join("") || `<div class="empty">暂无炼金素材，请派遣超凡者外出狩猎怪物。</div>`;
+
+  const pots = G.mother.potions.map(p => `
+    <div class="card" style="border-color:#44315c">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+        <strong style="color:#d6b4ff;font-size:13.5px">🧪 ${esc(p.name)}</strong>
+        <button class="btn btn-primary btn-sm" onclick="givePotionToSelected('${p.id}')">喂食</button>
+      </div>
+      <div class="row"><span class="lbl">配方：</span>${esc(p.recipe)}</div>
+      <div class="row"><span class="lbl">用法用量：</span>${esc(p.usage)}</div>
+    </div>
+  `).join("") || `<div class="empty">药柜空空如也。</div>`;
+
+  setHTML("view-alchemy", `
+    <div class="card">
+      <h1 style="color:#c79eff">混沌魔药盲盒熬制</h1>
+      <p class="muted small" style="margin-bottom:8px">点选 1 ~ 4 种怪物素材投入炼金锅。素材圈层越高，数值波动越极端，并可能蕴含隐性耐药期与杂质。</p>
+      ${mats}
+      <button class="btn btn-primary btn-block" style="margin-top:8px" onclick="handleBrewPotion()" ${selectedMats.length === 0 ? "disabled" : ""}>🔥 熬制混沌魔药（已选 ${selectedMats.length}/4）</button>
+    </div>
+    <h2 style="font-size:13px;color:var(--accent-gold);margin:4px 2px 8px">待施用魔药库存 (${G.mother.potions.length})</h2>
+    ${pots}
+    <div class="card">
+      <h1>当前施用目标</h1>
+      <div class="row"><span class="lbl">超凡者：</span>${G.selectedCharId && G.chars.find(c => c.id === G.selectedCharId) ? esc(G.chars.find(c => c.id === G.selectedCharId).name) : "未选择"}</div>
+      <button class="btn btn-block" style="margin-top:6px" onclick="switchView('archive')">📜 去档案选择超凡者</button>
+    </div>
+  `);
+}
+
+/* ---------- 档案视图 ---------- */
+function renderArchiveView() {
+  const seg = `<div class="seg">
+    <button class="${archiveTab === "char" ? "active" : ""}" onclick="setArchiveTab('char')">超凡者档案 (${G.chars.length})</button>
+    <button class="${archiveTab === "boss" ? "active" : ""}" onclick="setArchiveTab('boss')">失控灾厄 (${G.bosses.length})</button>
+  </div>`;
+
+  if (archiveTab === "boss") {
+    const list = G.bosses.length === 0
+      ? `<div class="card"><div class="muted small">当前地图上没有游走的失控灾厄。当超凡者主干稳定度跌破 1.00 时，会在原地失控异化并反噬城邦。</div></div>`
+      : G.bosses.map(bs => `
+        <div class="card" style="border-color:var(--accent-blood)">
+          <h1 style="color:#ff8787">☠️ ${esc(bs.name)}</h1>
+          <div class="row"><span class="lbl">坐标：</span>(${bs.q}, ${bs.r}) · 距母树 ${hexDist(bs.q, bs.r)} 格</div>
+          <div class="row"><span class="lbl">综合战力：</span>${fmt(calcTotalCP(bs))}</div>
+          <div class="row"><span class="lbl">主干：</span>${esc(bs.trunk.name)}（高度 ${fmt(bs.trunk.height)}）</div>
+          <div class="row"><span class="lbl">枝条：</span>${bs.branches.map(b => b.code + ":" + esc(b.name)).join(" / ")}</div>
+          <button class="btn btn-sm" style="margin-top:8px" onclick="focusHex(${bs.q},${bs.r});switchView('map')">在地图定位</button>
+        </div>`).join("");
+    setHTML("view-archive", seg + list);
+    return;
+  }
+
+  if (G.chars.length === 0) {
+    setHTML("view-archive", seg + `<div class="card"><div class="muted small" style="line-height:1.8">麾下尚无超凡者。<br>请到【🌳 母树】点击【赐果播种】，输入三个关键词孕育第一位超凡者。</div></div>`);
+    return;
+  }
+  if (!G.chars.find(c => c.id === G.selectedCharId)) G.selectedCharId = G.chars[0].id;
+  const c = G.chars.find(x => x.id === G.selectedCharId);
+
+  const chips = G.chars.map(ch => {
+    const st = calcStability(ch.trunk.diameter, ch.trunk.height);
+    const warn = st < 1.25 ? " ⚠" : (ch.lignified ? " 🪵" : "");
+    return `<div class="chip ${ch.id === c.id ? "active" : ""} ${ch.lignified ? "stiff" : ""}" onclick="selectChar('${ch.id}')">${esc(ch.name)}${warn}</div>`;
+  }).join("");
+
+  const tStab = calcStability(c.trunk.diameter, c.trunk.height);
+  const dMax = calcMaxRing(c.trunk.height);
+  const lf = totalLeaves(c);
+  const cp = calcTotalCP(c);
+  const modeLabel = { idle: "城邦待命", explore: "自动探索狩猎", meditate: "原地驻扎冥想", return: "返回城邦 (0,0)" }[c.mode] || c.mode;
+
+  const branchesHtml = c.branches.map(b => {
+    const bStab = Number(calcStability(b.diameter, b.length).toFixed(2));
+    const cls = b.type === "β" ? "beta" : b.type === "γ" ? "gamma" : b.type === "δ" ? "delta" : "";
+    const unparsed = (b.type === "β" && !b.parsed) ? ` <span class="tag tag-warn">未掌握 ${b.parseProgress}%</span>` : "";
+    const harvest = b.fruitState === "已成熟" ? `<button class="btn btn-gold btn-sm" style="margin-top:6px" onclick="harvestBranchFruit('${c.id}','${b.code}')">🍎 采摘果实</button>` : "";
+    return `<div class="branch ${cls}">
+      <div style="font-weight:700;margin-bottom:2px">${esc(b.code)} ${unparsed}</div>
+      <div class="row"><span class="lbl">名称：</span>${esc(b.name)}</div>
+      <div class="row"><span class="lbl">描述：</span>${esc(b.desc)}</div>
+      <div class="row"><span class="lbl">长度：</span>${fmt(b.length)} · <span class="lbl">直径：</span>${fmt(b.diameter)} · <span class="lbl">稳定度：</span><b style="color:${bStab < 1.15 ? "#ff8787" : "#8be8b9"}">${bStab.toFixed(2)}</b></div>
+      <div class="row"><span class="lbl">位置：</span>${esc(b.position)}</div>
+      <div class="row"><span class="lbl">叶片：</span>${b.leaves} / ${b.maxLeaves}</div>
+      <div class="row"><span class="lbl">花朵：</span>${esc(formatFlowerLine(b))}</div>
+      ${b.flowerState !== "无" ? `<div style="padding-left:8px;color:#d6b4ff;font-size:12px"><div>花·能力：${esc(b.flowerName)}</div><div>花·效果：${esc(b.flowerDesc)}</div></div>` : ""}
+      <div class="row"><span class="lbl">果实：</span>${esc(formatFruitLine(b))}</div>
+      ${harvest}
+    </div>`;
+  }).join("");
+
+  const actPot = c.activePotion ? `
+    <div style="background:#1c1526;padding:9px;border-radius:9px;border:1px solid #44315c">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <strong style="color:#d6b4ff">${esc(c.activePotion.name)}</strong>
+        <button class="btn btn-danger btn-sm" onclick="stopCurrentPotion('${c.id}')">停用</button>
+      </div>
+      <div class="row"><span class="lbl">配方：</span>${esc(c.activePotion.recipe)}</div>
+      <div class="row"><span class="lbl">用法：</span>${esc(c.activePotion.usage)}</div>
+      <div class="row"><span class="lbl">已施用：</span>${c.activePotion.daysUsed} 天</div>
+    </div>` : `<div class="muted small">无</div>`;
+
+  const pastPot = c.pastPotions.length > 0 ? c.pastPotions.map(p => `
+    <div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--border)">
+      <div><b>${esc(p.name)}</b> <span class="muted small">（${p.daysUsed} 天）</span></div>
+      <div class="muted small">配方：${esc(p.recipe)}</div>
+      <div class="muted small">用法：${esc(p.usage)}</div>
+    </div>`).join("") : `<div class="muted small">无</div>`;
+
+  setHTML("view-archive", `
+    ${seg}
+    <div class="roster">${chips}</div>
+
+    <div class="card" style="padding:10px 12px;background:#101c17">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;font-size:11.5px;text-align:center;margin-bottom:8px">
+        <div><div class="muted">综合战力</div><div style="color:#79e2b0;font-size:15px;font-weight:700">${fmt(cp)}</div></div>
+        <div><div class="muted">安全圈层</div><div style="color:#ffd479;font-size:15px;font-weight:700">D≤${dMax}</div></div>
+        <div><div class="muted">总叶片</div><div style="font-size:15px;font-weight:700">${lf.cur}/${lf.max}</div></div>
+      </div>
+      <div class="muted small" style="text-align:center;margin-bottom:8px">当前指令：<b style="color:var(--accent-cyan)">${modeLabel}</b></div>
+      <div class="btn-grid-4">
+        <button class="btn btn-sm ${c.mode === "explore" ? "btn-primary" : ""}" onclick="setCharMode('${c.id}','explore')">⚔️ 探索狩猎</button>
+        <button class="btn btn-sm ${c.mode === "meditate" ? "btn-primary" : ""}" onclick="setCharMode('${c.id}','meditate')">🧘 驻扎冥想</button>
+        <button class="btn btn-sm ${c.mode === "return" ? "btn-primary" : ""}" onclick="setCharMode('${c.id}','return')">🏰 返回城邦</button>
+        <button class="btn btn-sm" onclick="showMarkdownModal('char')">📋 复制档案</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h1>个人信息</h1>
+      <div class="row"><span class="lbl">姓名：</span>${esc(c.name)} ${c.lignified ? '<span class="tag tag-gold">木质僵化</span>' : ""}</div>
+      <div class="row"><span class="lbl">坐标：</span>(${c.q}, ${c.r}) 第 ${hexDist(c.q, c.r)} 圈层</div>
+      <div class="row"><span class="lbl">精神土壤：</span>${esc(c.soil)}</div>
+      <div class="row"><span class="lbl">播种仪式：</span>${esc(c.ritual)}</div>
+    </div>
+
+    <div class="card">
+      <h1>天赋树 · 根系</h1>
+      <div class="row"><span class="lbl">扎根源头：</span>${esc(c.root.source)}</div>
+      <div class="row"><span class="lbl">根系深度：</span>${fmt(c.root.depth)}</div>
+      <div class="row"><span class="lbl">源头代价：</span>${esc(c.root.cost)}</div>
+      <h1 style="margin-top:12px">天赋树 · 主干</h1>
+      <div class="row"><span class="lbl">名称：</span>${esc(c.trunk.name)}</div>
+      <div class="row"><span class="lbl">描述：</span>${esc(c.trunk.desc)}</div>
+      <div class="row"><span class="lbl">高度：</span>${fmt(c.trunk.height)}</div>
+      <div class="row"><span class="lbl">直径：</span>${fmt(c.trunk.diameter)}</div>
+      <div class="row"><span class="lbl">稳定度：</span><b style="color:${tStab < 1.2 ? "#ff7b7b" : tStab > 2.8 ? "#ffd479" : "#79e2b0"}">${fmt(tStab)}</b>
+        <span class="muted small">（&lt;1.00 失控 · &gt;3.00 僵化）</span></div>
+      <h1 style="margin-top:12px">天赋树 · 枝条 (${c.branches.length})</h1>
+      ${branchesHtml}
+    </div>
+
+    <div class="card">
+      <h1>魔药施用情况</h1>
+      <h2>正在使用</h2>
+      ${actPot}
+      <h2>曾经使用</h2>
+      ${pastPot}
+    </div>
+  `);
+}
+
+/* ---------- 编年史 ---------- */
+function renderLogView() {
+  const items = G.logs.map(l => {
+    const cls = l.type === "danger" ? "log-danger" : l.type === "good" ? "log-good" : l.type === "mystic" ? "log-mystic" : "";
+    return `<div class="log-item ${cls}"><span class="log-day">[第${l.day}天]</span>${esc(l.text)}</div>`;
+  }).join("") || '<div class="empty">尚无记录。</div>';
+  setHTML("view-log", `<div class="card" style="padding:4px 8px">${items}</div>`);
+}
+
+/* ---------- 地块情报 ---------- */
+function renderHexInfo() {
+  const el = qs("hexInspector");
+  if (!el || !G) return;
+  const hx = G.hexes[hexKey(selectedHex.q, selectedHex.r)];
+  if (!hx) { el.innerHTML = "未知地块。"; return; }
+  const charsHere = G.chars.filter(c => c.q === hx.q && c.r === hx.r);
+  const bossHere = G.bosses.filter(b => b.q === hx.q && b.r === hx.r);
+  const selChar = G.chars.find(c => c.id === G.selectedCharId);
+  const canStep = selChar && hexDist(selChar.q, selChar.r, hx.q, hx.r) === 1;
+
+  let info = `<div class="ihead"><b>(${hx.q}, ${hx.r})</b> · 第 ${hx.d} 圈层 · ${esc(hx.biome.name)}</div>`;
+  info += `<div class="muted small">${esc(hx.biome.desc)}</div>`;
+  if (hx.monster) info += `<div style="color:#ffd479;margin-top:3px">👾 【${esc(hx.monster.name)}】强度 ${fmt(hx.monster.power)} · 掉落 ${esc(hx.monster.dropMat)}</div>`;
+  if (bossHere.length) info += `<div style="color:#ff8080;margin-top:3px">☠️ ${bossHere.map(b => `${esc(b.name)}（CP ${fmt(calcTotalCP(b))}）`).join("，")}</div>`;
+  if (charsHere.length) info += `<div style="color:#7ce0ff;margin-top:3px">🧙 驻留：${charsHere.map(c => esc(c.name)).join("、")}</div>`;
+  if (canStep) info += `<button class="btn btn-primary btn-sm ibtn" onclick="manualStepSelectedChar(${hx.q},${hx.r})">派遣「${esc(selChar.name)}」移动至此（耗 1 天）</button>`;
+  el.innerHTML = info;
+}
+
+/* ============================================================
+   六边形触屏地图引擎
+   ============================================================ */
+const canvas = qs("hexCanvas");
+const ctx = canvas.getContext("2d");
+const MINZ = 0.30, MAXZ = 2.6;
+const cam = { x: 0, y: 0, zoom: 0.62, hexSize: 34 };
+let W = 0, H = 0, DPR = 1;
+
+function resizeCanvas() {
+  const wrap = qs("view-map");
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  if (!w || !h) return;
+  DPR = Math.min(3, window.devicePixelRatio || 1);
+  canvas.width = Math.round(w * DPR);
+  canvas.height = Math.round(h * DPR);
+  canvas.style.width = w + "px";
+  canvas.style.height = h + "px";
+  W = w; H = h;
+  if (!cam.ready) { cam.x = w / 2; cam.y = h / 2; cam.ready = true; }
+  drawMap();
+}
+function centerMap() {
+  cam.x = W / 2; cam.y = H / 2; cam.zoom = 0.62;
+  drawMap();
+}
+function fitMap() {
+  if (!G || !W || !H) return;
+  const s0 = cam.hexSize;
+  let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
+  for (const k in G.hexes) {
+    const hx = G.hexes[k];
+    const x = Math.sqrt(3) * s0 * (hx.q + hx.r / 2);
+    const y = 1.5 * s0 * hx.r;
+    if (x < minX) minX = x; if (x > maxX) maxX = x;
+    if (y < minY) minY = y; if (y > maxY) maxY = y;
+  }
+  const pad = s0 * 1.6;
+  const bottomReserve = 130;
+  const zx = (W - pad * 2) / (maxX - minX);
+  const zy = (H - pad * 2 - bottomReserve) / (maxY - minY);
+  cam.zoom = clamp(Math.min(zx, zy), MINZ, 1.1);
+  cam.x = W / 2 - cam.zoom * (minX + maxX) / 2;
+  cam.y = (H - bottomReserve) / 2 - cam.zoom * (minY + maxY) / 2;
+  drawMap();
+}
+function focusHex(q, r) {
+  if (!W || !H) return;
+  const s = cam.hexSize * cam.zoom;
+  const px = s * Math.sqrt(3) * (q + r / 2);
+  const py = s * 1.5 * r;
+  cam.x = W / 2 - px;
+  cam.y = (H - 110) / 2 - py;
+  selectedHex = { q, r };
+  renderHexInfo();
+  drawMap();
+}
+function zoomAtLocal(lx, ly, factor) {
+  const u0 = cam.hexSize * cam.zoom;
+  const ax = (lx - cam.x) / u0, ay = (ly - cam.y) / u0;
+  const nz = clamp(cam.zoom * factor, MINZ, MAXZ);
+  const u1 = cam.hexSize * nz;
+  cam.zoom = nz;
+  cam.x = lx - ax * u1;
+  cam.y = ly - ay * u1;
+  drawMap();
+}
+function zoomBy(f) { zoomAtLocal(W / 2, H / 2, f); }
+
+function axialToPixel(q, r) {
+  const s = cam.hexSize * cam.zoom;
+  return { x: cam.x + s * Math.sqrt(3) * (q + r / 2), y: cam.y + s * 1.5 * r };
+}
+function pixelToAxial(px, py) {
+  const s = cam.hexSize * cam.zoom;
+  const x = px - cam.x, y = py - cam.y;
+  const q = (Math.sqrt(3) / 3 * x - 1 / 3 * y) / s;
+  const r = (2 / 3 * y) / s;
+  let cx = q, cz = r, cy = -cx - cz;
+  let rx = Math.round(cx), ry = Math.round(cy), rz = Math.round(cz);
+  const dx = Math.abs(rx - cx), dy = Math.abs(ry - cy), dz = Math.abs(rz - cz);
+  if (dx > dy && dx > dz) rx = -ry - rz;
+  else if (dy > dz) ry = -rx - rz;
+  else rz = -rx - ry;
+  return { q: rx, r: rz };
+}
+function drawHexPoly(cx, cy, rad) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const ang = Math.PI / 180 * (60 * i - 30);
+    const vx = cx + rad * Math.cos(ang);
+    const vy = cy + rad * Math.sin(ang);
+    if (i === 0) ctx.moveTo(vx, vy); else ctx.lineTo(vx, vy);
+  }
+  ctx.closePath();
+}
+
+function drawMap() {
+  if (!G || !W || !H) return;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.scale(DPR, DPR);
+
+  const s = cam.hexSize * cam.zoom;
+  const selChar = G.chars.find(c => c.id === G.selectedCharId);
+  const maxSafeD = selChar ? calcMaxRing(selChar.trunk.height) : 0;
+
+  for (const k in G.hexes) {
+    const hx = G.hexes[k];
+    const x = cam.x + s * Math.sqrt(3) * (hx.q + hx.r / 2);
+    const y = cam.y + s * 1.5 * hx.r;
+    if (x < -s * 2 || x > W + s * 2 || y < -s * 2 || y > H + s * 2) continue;
+
+    drawHexPoly(x, y, Math.max(2, s - 1));
+    ctx.fillStyle = hx.explored ? hx.biome.color : "#0b100e";
+    ctx.fill();
+
+    const isSel = (selectedHex.q === hx.q && selectedHex.r === hx.r);
+    if (isSel) {
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = "#6ee0a6";
+    } else if (selChar && hx.d === maxSafeD && hx.d > 0) {
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(201,154,73,0.45)";
+    } else {
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = "#1f2e28";
+    }
+    ctx.stroke();
+
+    if (hx.q === 0 && hx.r === 0) {
+      const g = ctx.createRadialGradient(x, y, s * 0.1, x, y, s * 1.5);
+      g.addColorStop(0, "rgba(60,163,112,0.55)");
+      g.addColorStop(1, "rgba(60,163,112,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, y, s * 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#3ca370";
+      ctx.beginPath(); ctx.arc(x, y, s * 0.45, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ebfff4";
+      ctx.font = Math.max(10, s * 0.5) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("🌳", x, y);
+    } else if (hx.monster && (hx.explored || hx.d <= 2)) {
+      if (s > 13) {
+        ctx.fillStyle = "rgba(201,154,73,0.9)";
+        ctx.font = "bold " + Math.max(9, s * 0.26) + "px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("👾" + Math.round(hx.monster.power), x, y + s * 0.05);
+      } else {
+        ctx.fillStyle = "rgba(201,154,73,0.75)";
+        ctx.beginPath(); ctx.arc(x, y, Math.max(2, s * 0.18), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (!hx.explored && s > 16) {
+      ctx.fillStyle = "rgba(127,150,140,0.30)";
+      ctx.font = Math.max(8, s * 0.24) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("D" + hx.d, x, y);
+    }
+
+    if (hx.q === 0 && hx.r === 0) {
+      /* 母树格也显示驻留人数 */
+      const n0 = G.chars.filter(c => c.q === 0 && c.r === 0).length;
+      if (n0 > 0) {
+        ctx.fillStyle = "#479bb8";
+        ctx.beginPath(); ctx.arc(x, y - s * 0.75, Math.max(6, s * 0.28), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold " + Math.max(9, s * 0.26) + "px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(n0 > 1 ? n0 + "人" : G.chars.filter(c => c.q === 0 && c.r === 0)[0].name.slice(0, 1), x, y - s * 0.75);
+      }
+    } else {
+      const here = G.chars.filter(c => c.q === hx.q && c.r === hx.r);
+      if (here.length > 0) {
+        ctx.fillStyle = "#479bb8";
+        ctx.beginPath(); ctx.arc(x, y - s * 0.05, Math.max(6, s * 0.27), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold " + Math.max(9, s * 0.26) + "px sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(here.length > 1 ? here.length + "人" : here[0].name.slice(0, 1), x, y - s * 0.05);
+      }
+    }
+
+    const bossHere = G.bosses.find(b => b.q === hx.q && b.r === hx.r);
+    if (bossHere) {
+      ctx.fillStyle = "rgba(217,56,56,0.35)";
+      ctx.beginPath(); ctx.arc(x, y, s * 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#d93838";
+      ctx.beginPath(); ctx.arc(x, y - s * 0.18, Math.max(7, s * 0.32), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold " + Math.max(10, s * 0.3) + "px sans-serif";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText("☠", x, y - s * 0.18);
+    }
+  }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+}
+
+/* ---------- 触屏手势 ---------- */
+const pts = new Map();
+let panBase = null, pinchBase = null, tapInfo = null, lastTapT = 0, lastTapX = 0, lastTapY = 0;
+
+function localPos(e) {
+  const r = canvas.getBoundingClientRect();
+  return { x: e.clientX - r.left, y: e.clientY - r.top };
+}
+
+canvas.addEventListener("pointerdown", function (e) {
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pts.size === 1) {
+    const p = localPos(e);
+    panBase = { lx: p.x - cam.x, ly: p.y - cam.y };
+    tapInfo = { x: p.x, y: p.y, t: Date.now(), moved: 0 };
+    pinchBase = null;
+  } else if (pts.size === 2) {
+    const arr = [];
+    pts.forEach(v => arr.push(v));
+    const r = canvas.getBoundingClientRect();
+    const mx = (arr[0].x + arr[1].x) / 2 - r.left;
+    const my = (arr[0].y + arr[1].y) / 2 - r.top;
+    const u = cam.hexSize * cam.zoom;
+    pinchBase = {
+      d: Math.max(1, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y)),
+      zoom: cam.zoom,
+      ax: (mx - cam.x) / u,
+      ay: (my - cam.y) / u
+    };
+    tapInfo = null;
+    panBase = null;
+  }
+}, { passive: true });
+
+canvas.addEventListener("pointermove", function (e) {
+  if (!pts.has(e.pointerId)) return;
+  const prev = pts.get(e.pointerId);
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  if (pts.size >= 2 && pinchBase) {
+    const arr = [];
+    pts.forEach(v => arr.push(v));
+    const r = canvas.getBoundingClientRect();
+    const mx = (arr[0].x + arr[1].x) / 2 - r.left;
+    const my = (arr[0].y + arr[1].y) / 2 - r.top;
+    const d = Math.max(1, Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y));
+    const nz = clamp(pinchBase.zoom * (d / pinchBase.d), MINZ, MAXZ);
+    const u1 = cam.hexSize * nz;
+    cam.zoom = nz;
+    cam.x = mx - pinchBase.ax * u1;
+    cam.y = my - pinchBase.ay * u1;
+    drawMap();
+    return;
+  }
+  if (pts.size === 1 && panBase) {
+    if (tapInfo) tapInfo.moved += Math.abs(dx) + Math.abs(dy);
+    cam.x = e.clientX - canvas.getBoundingClientRect().left - panBase.lx;
+    cam.y = e.clientY - canvas.getBoundingClientRect().top - panBase.ly;
+    drawMap();
+  }
+}, { passive: true });
+
+function endPointer(e) {
+  const wasSingle = pts.size === 1;
+  pts.delete(e.pointerId);
+  if (pts.size === 0) {
+    pinchBase = null;
+    if (wasSingle && panBase && tapInfo) {
+      const quick = Date.now() - tapInfo.t < 450;
+      if (quick && tapInfo.moved < 14) handleTap(tapInfo.x, tapInfo.y);
+    }
+    panBase = null;
+    tapInfo = null;
+  } else if (pts.size === 1) {
+    const arr = [];
+    pts.forEach(v => arr.push(v));
+    const r = canvas.getBoundingClientRect();
+    panBase = { lx: arr[0].x - r.left - cam.x, ly: arr[0].y - r.top - cam.y };
+    pinchBase = null;
+    tapInfo = null;
+  }
+}
+canvas.addEventListener("pointerup", endPointer, { passive: true });
+canvas.addEventListener("pointercancel", function (e) {
+  pts.delete(e.pointerId);
+  if (pts.size === 0) { panBase = null; pinchBase = null; tapInfo = null; }
+}, { passive: true });
+
+function handleTap(lx, ly) {
+  const now = Date.now();
+  if (now - lastTapT < 300 && Math.hypot(lx - lastTapX, ly - lastTapY) < 36) {
+    zoomAtLocal(lx, ly, 1.6);
+    lastTapT = 0;
+    return;
+  }
+  lastTapT = now; lastTapX = lx; lastTapY = ly;
+  const ax = pixelToAxial(lx, ly);
+  if (G.hexes[hexKey(ax.q, ax.r)]) {
+    selectedHex = ax;
+    renderHexInfo();
+    drawMap();
+    if (navigator.vibrate) { try { navigator.vibrate(5); } catch (err) {} }
+  }
+}
+
+canvas.addEventListener("wheel", function (e) {
+  e.preventDefault();
+  const p = localPos(e);
+  zoomAtLocal(p.x, p.y, e.deltaY < 0 ? 1.12 : 0.89);
+}, { passive: false });
+
+canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+/* ---------- 弹层 ---------- */
+function openModal(id) {
+  if (id === "apiModal") {
+    if (qs("apiPreset")) qs("apiPreset").value = apiConfig.provider || "custom";
+    qs("apiUrl").value = apiConfig.url || "";
+    qs("apiKey").value = apiConfig.key || "";
+    qs("apiModel").value = apiConfig.model || "";
+    if (qs("apiProxy")) qs("apiProxy").value = apiConfig.proxy || "";
+    if (qs("apiKey")) qs("apiKey").type = "password";
+    if (qs("apiTestResult")) qs("apiTestResult").style.display = "none";
+    updateApiHint(apiConfig.provider || "custom");
+  }
+  if (id === "menuModal") updateEngineBadge();
+  qs(id).classList.add("show");
+}
+function closeModal(id) { qs(id).classList.remove("show"); }
+
+function showEndModal(win, text) {
+  qs("endTitle").textContent = win ? "👑 半神登阶 · 母树永恒" : "🩸 城邦覆灭 · 纪元终结";
+  qs("endContent").innerHTML = `<p>${esc(text)}</p>`;
+  if (autoTimer) toggleAuto();
+  openModal("endModal");
+}
+
+function toggleAuto() {
+  const btn = qs("autoBtn");
+  if (autoTimer) {
+    clearInterval(autoTimer);
+    autoTimer = null;
+    btn.textContent = "自动";
+    btn.classList.remove("on");
+    toast("自动推演已关闭");
+  } else {
+    if (G && G.gameOver) { toast("纪元已终结，请重置沙盒"); return; }
+    autoTimer = setInterval(advanceDay, 1000);
+    btn.textContent = "自动 ▶";
+    btn.classList.add("on");
+    toast("自动推演已开启，每 1 秒推进一天");
+  }
+}
+
+function applyApiPreset(id) {
+  const p = API_PRESETS.find(function (x) { return x.id === id; });
+  if (!p) return;
+  apiConfig.provider = id;
+  if (p.url && qs("apiUrl")) qs("apiUrl").value = p.url;
+  if (p.model && qs("apiModel")) qs("apiModel").value = p.model;
+  if (id === "ollama" && qs("apiProxy")) qs("apiProxy").value = "";
+  if (id === "proxy" && qs("apiProxy") && !qs("apiProxy").value) qs("apiProxy").value = "https://你的服务器地址/llm";
+  updateApiHint(id);
+}
+function updateApiHint(id) {
+  const el = qs("apiHint");
+  if (!el) return;
+  const map = {
+    deepseek: isNativeShell()
+      ? "当前运行在原生 App 内，已启用系统级 HTTP（不受浏览器 CORS 限制），可直接填官方接口与官方 Key 使用，无需代理。"
+      : "DeepSeek 官方接口不返回 CORS 头，浏览器直连会被拦。两种解法：① 用下面的代理地址；② 直接用 OpenRouter（同一批模型，允许直连）；③ 装上本包的 APK（原生 App 不走 CORS，可直连）。",
+    openai: "OpenAI 官方接口不允许浏览器直连（会报 CORS / 403）。请填代理地址，或改用 OpenRouter。",
+    openrouter: "OpenRouter 允许浏览器直接调用：只需填 Key，模型可写成 deepseek/deepseek-chat 等。",
+    gemini: "Gemini 的 OpenAI 兼容端点允许浏览器直连，Key 从 Google AI Studio 获取。",
+    moonshot: "Moonshot 官方接口需代理转发（本包 server/server.js 可直接用）。",
+    zhipu: "智谱官方接口需代理转发。",
+    siliconflow: "硅基流动的部分网关允许直连，若报 CORS 请填代理地址。",
+    ollama: "Ollama 需要允许跨域：启动时加 OLLAMA_ORIGINS=*。手机访问电脑时把 127.0.0.1 改成电脑局域网 IP。",
+    proxy: "先在电脑/服务器上运行本包的 server/server.js，把「代理地址」填成 https://你的域名/llm，接口地址保持真实上游即可。",
+    custom: "任意兼容 OpenAI Chat Completions 的地址均可，包括中转站与自建网关。"
+  };
+  el.textContent = map[id] || map.custom;
+}
+function toggleKeyVisible() {
+  const el = qs("apiKey");
+  if (!el) return;
+  el.type = el.type === "password" ? "text" : "password";
+}
+function saveApiConfig() {
+  apiConfig.provider = qs("apiPreset") ? qs("apiPreset").value : "custom";
+  apiConfig.url = qs("apiUrl").value.trim();
+  apiConfig.key = qs("apiKey").value.trim();
+  apiConfig.model = qs("apiModel").value.trim() || "deepseek-chat";
+  apiConfig.proxy = qs("apiProxy") ? qs("apiProxy").value.trim() : "";
+  try { localStorage.setItem(API_KEY, JSON.stringify(apiConfig)); } catch (e) {}
+  updateEngineBadge();
+  closeModal("apiModal");
+  if (isNetworkMode()) {
+    toast("已切换为联网生成：" + apiConfig.model + "，正在后台测试连接…");
+    testApiConnection(true).then(function (r) {
+      toast(r.ok ? ("联网正常 · " + (r.ms || 0) + "ms") : ("联网失败：" + r.msg + "（已自动回退本地引擎）"));
+      updateEngineBadge();
+    });
+  } else {
+    toast("已切换为内置诡秘语义引擎（离线）");
+  }
+}
+function clearApiConfig() {
+  apiConfig.key = "";
+  apiConfig.proxy = "";
+  try { localStorage.setItem(API_KEY, JSON.stringify(apiConfig)); } catch (e) {}
+  updateEngineBadge();
+  closeModal("apiModal");
+  toast("已切换为内置诡秘语义引擎（离线）");
+}
+
+/* ---------- 启动 ---------- */
+window.addEventListener("resize", function () { resizeCanvas(); });
+window.addEventListener("orientationchange", function () { setTimeout(resizeCanvas, 200); });
+
+document.addEventListener("keydown", function (e) {
+  const tag = (document.activeElement && document.activeElement.tagName) || "";
+  if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA") { e.preventDefault(); advanceDay(); }
+});
+
+/* 安卓返回键 / 浏览器返回：先关弹层，再回地图 */
+try {
+  history.pushState({ app: 1 }, "");
+  window.addEventListener("popstate", function () {
+    const open = document.querySelector(".modal-backdrop.show");
+    if (open) { open.classList.remove("show"); history.pushState({ app: 1 }, ""); return; }
+    if (activeView !== "map") { switchView("map"); history.pushState({ app: 1 }, ""); return; }
+  });
+} catch (e) {}
+
+/* 点击遮罩关闭弹层 */
+document.querySelectorAll(".modal-backdrop").forEach(function (bd) {
+  bd.addEventListener("click", function (e) { if (e.target === bd) bd.classList.remove("show"); });
+});
+
+(function boot() {
+  let loaded = false;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d && d.hexes && d.mother && Array.isArray(d.chars)) { G = d; loaded = true; }
+    }
+  } catch (e) { loaded = false; }
+
+  if (!loaded) initNewGame();
+  if (!G.bosses) G.bosses = [];
+  if (!G.mother.potions) G.mother.potions = [];
+  if (!G.mother.inheritedFruits) G.mother.inheritedFruits = [];
+
+  updateEngineBadge();
+  resizeCanvas();
+  if (!cam.ready) { cam.x = (W || 360) / 2; cam.y = (H || 600) / 2; cam.ready = true; }
+  renderAll();
+  setTimeout(function () { resizeCanvas(); renderHexInfo(); drawMap(); }, 120);
+
+  /* Service Worker（仅 https/localhost 下生效，file:// 自动跳过） */
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  }
+})();
+
+</script>
+</body>
+</html>
