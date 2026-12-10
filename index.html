@@ -314,6 +314,40 @@
 }
 .m-map-tools{display:none}
 @media (max-width: 900px){ .m-map-tools{display:flex} }
+
+/* ============ 顶部人物/小队名单 + 快捷指令 ============ */
+.map-roster{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:7}
+.mr-scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:1px 0}
+.mr-scroll::-webkit-scrollbar{display:none}
+.mr-chip{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;
+  background:rgba(10,15,13,.94);border:1px solid var(--border-bright);font-size:12px;color:var(--text-main);
+  white-space:nowrap;cursor:pointer;user-select:none}
+.mr-chip.active{border-color:var(--accent-tree);background:#193328;color:#fff;box-shadow:0 0 0 1px var(--accent-tree) inset}
+.mr-chip .mr-ic{font-size:12px}
+.mr-chip .mr-cp{font-size:10.5px;color:var(--accent-gold)}
+.mr-chip .mr-mode{font-size:11px;opacity:.85}
+.mr-add{flex:0 0 auto;padding:6px 11px;border-radius:999px;background:#1d4d35;border:1px solid var(--accent-tree);
+  color:#eafff2;font-size:12px;white-space:nowrap}
+.map-quick{position:absolute;top:46px;left:8px;right:8px;display:flex;gap:6px;z-index:7;flex-wrap:wrap}
+.map-quick button{font-size:11.5px;padding:5px 10px;border-radius:8px;background:rgba(16,24,21,.94);
+  border:1px solid var(--border-bright);color:var(--text-main)}
+.map-quick button.on{background:#1d4d35;border-color:var(--accent-tree);color:#eafff2}
+.map-quick .q-name{font-size:11.5px;color:var(--accent-cyan);display:flex;align-items:center;padding:0 4px}
+.map-hud{top:82px}
+.m-map-tools{top:120px}
+.sq-row{display:flex;align-items:center;gap:8px;padding:9px 10px;border:1px solid var(--border);border-radius:9px;
+  background:rgba(8,12,10,.5);margin-bottom:7px;font-size:12.5px}
+.sq-row.sel{border-color:var(--accent-purple);background:#231b33}
+.sq-row .sq-nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-tag{font-size:10.5px;padding:1px 6px;border-radius:5px;background:#23332c;color:#9ec4b3}
+.sq-tag.good{background:#1b3a2a;color:#7fe6b4}
+.sq-tag.bad{background:#3d1d1d;color:#ff9e9e}
+@media (max-width:900px){
+  .map-hud{top:78px}
+  .m-map-tools{top:116px}
+  .mr-chip{font-size:11.5px;padding:5px 8px}
+  .map-quick button{font-size:11px;padding:5px 8px}
+}
 </style>
 </head>
 <body>
@@ -321,7 +355,7 @@
 <header>
   <div class="brand">
     <span>🌳 超凡母树 V2.0</span>
-    <span class="badge">千圈无缝星球 · 无尽模式</span>
+    <span class="badge">千圈无缝星球 · 无尽模式 · V2.1 小队远征</span>
     <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局 AI Token 消耗详情">
       🪙 本局 Token: <strong id="topTokens">0</strong>
     </div>
@@ -354,6 +388,8 @@
       <button onclick="centerMap();drawMap()">◎</button>
     </div>
 
+    <div class="map-roster" id="mapRoster"></div>
+    <div class="map-quick" id="mapQuick"></div>
     <div class="map-hud">
       <div><strong>无缝环形世界（半径 1000 圈）</strong> · 拖拽平移 / 滚轮缩放</div>
       <div style="color:var(--text-muted);margin-top:2px;">仅在超凡者视野（高亮区）内可侦测怪物与灾厄；向东南西北远航越过极界将环绕地球回到城邦。</div>
@@ -534,6 +570,22 @@
   <button data-mv="tree" onclick="mSwitch('tree')"><span class="ic">🌳</span>母树</button>
   <button data-mv="char" onclick="mSwitch('char')"><span class="ic">📜</span>档案</button>
   <button onclick="openModal('apiModal')"><span class="ic">🔌</span>API</button>
+</div>
+
+
+<!-- Squad Modal -->
+<div class="modal-backdrop" id="squadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span>组队 · 编成超凡小队</span>
+      <button onclick="closeModal('squadModal')">✕</button>
+    </div>
+    <div class="modal-content" id="squadModalBody"></div>
+    <div class="modal-footer">
+      <button onclick="closeModal('squadModal')">关闭</button>
+      <button class="btn-primary" onclick="createSquadFromPicks()">编成小队</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1007,7 +1059,11 @@ function rebuildVision() {
   // Mother Tree base sanctuary vision = 2 hexes
   markVisionDisk(0, 0, 2);
   for (const c of G.chars) {
-    const vr = calcCharVision(c);
+    let vr = calcCharVision(c);
+    if (typeof getSquadOf === "function") {
+      const sq = getSquadOf(c);
+      if (sq && typeof squadVision === "function") vr = Math.max(vr, squadVision(sq));
+    }
     markVisionDisk(c.q, c.r, vr);
   }
 }
@@ -2101,6 +2157,14 @@ async function advanceDay() {
       }
 
       const spd = calcCharSpeed(c);
+      /* 小队成员：日常维护照常，但移动交给小队统一处理 */
+      if (typeof getSquadOf === "function") {
+        const _sq = getSquadOf(c);
+        if (_sq) {
+          if (_sq.leaderId === c.id && typeof squadDaily === "function") await squadDaily(_sq);
+          continue;
+        }
+      }
       if (c.mode === "return") {
         if (c.q === 0 && c.r === 0) {
           for (const b of c.branches) b.leaves = Math.min(b.maxLeaves, b.leaves + 12);
@@ -2129,8 +2193,9 @@ async function advanceDay() {
           if (!c.exploreHeading || Math.random() < 0.22) {
             c.exploreHeading = HEX_DIRS[randInt(0, 5)];
           }
-          const tq = wrapCoord(c.q + c.exploreHeading[0] * spd);
-          const tr = wrapCoord(c.r + c.exploreHeading * spd);
+          const _hd = Array.isArray(c.exploreHeading) ? c.exploreHeading : HEX_DIRS[randInt(0, 5)];
+          const tq = wrapCoord(c.q + _hd[0] * spd);
+          const tr = wrapCoord(c.r + _hd[1] * spd);
           bestTarget = { q: tq, r: tr };
         }
         await moveCharMultiSteps(c, bestTarget.q, bestTarget.r, spd);
@@ -2182,7 +2247,11 @@ async function advanceDay() {
       }
       if (!nearestChar) continue;
 
-      const charCP = calcTotalCP(nearestChar);
+      let charCP = calcTotalCP(nearestChar);
+      if (typeof getSquadOf === "function") {
+        const _sq = getSquadOf(nearestChar);
+        if (_sq && typeof squadPower === "function") charCP = squadPower(_sq);
+      }
       let nextPos = null;
       let actionType = "";
       if (m.power >= charCP * 0.95) {
@@ -2868,8 +2937,19 @@ function renderHexInspector() {
     html += `<div style="color:var(--text-muted);margin-top:3px;">当前不在任何超凡者视野内，无法获知地表怪物动向。</div>`;
   }
 
+  const selSq = (typeof getSquadOf !== "undefined" && G.selectedSquadId) ? (G.squads || []).find(s => s.id === G.selectedSquadId) : null;
+  if (selSq && typeof squadMembers === "function") {
+    const mem = squadMembers(selSq);
+    if (mem.length) {
+      const stepD = torusHexDist(mem[0].q, mem[0].r, wq, wr);
+      const maxSpd = squadSpeed(selSq);
+      if (stepD >= 1 && stepD <= maxSpd) {
+        html += `<div style="margin-top:6px;"><button class="btn-primary" onclick="dispatchSquadTo(${wq},${wr})">派遣小队「${esc(selSq.name)}」疾行至此 (${stepD}/${maxSpd} 格 · 推进1天)</button></div>`;
+      }
+    }
+  }
   const selC = G.chars.find(c => c.id === G.selectedCharId);
-  if (selC) {
+  if (selC && !selSq) {
     const stepD = torusHexDist(selC.q, selC.r, wq, wr);
     const maxSpd = calcCharSpeed(selC);
     if (stepD >= 1 && stepD <= maxSpd) {
@@ -2887,6 +2967,7 @@ function renderAll() {
   renderRight();
   renderHexInspector();
   drawMap();
+  if (typeof renderMapRoster === "function") renderMapRoster();
 }
 
 /* ==================== 文明6风格视口裁剪六边形渲染引擎（千圈流畅无缝环绕） ==================== */
@@ -3380,6 +3461,431 @@ function mSwitch(v) {
   if (document.body) mSwitch("map");
 })();
 </script>
+
+<script>
+/* ================== 小队系统 + 地图顶部名单（追加模块） ================== */
+var squadPicks = [];
+
+function ensureSquads() { if (G && !G.squads) G.squads = []; }
+function getSquadOf(c) {
+  if (!c || !c.squadId || !G || !G.squads) return null;
+  for (var i = 0; i < G.squads.length; i++) if (G.squads[i].id === c.squadId) return G.squads[i];
+  return null;
+}
+function squadMembers(sq) {
+  if (!sq || !sq.members) return [];
+  var out = [];
+  for (var i = 0; i < sq.members.length; i++) {
+    var c = G.chars.filter(function (x) { return x.id === sq.members[i]; })[0];
+    if (c) out.push(c);
+  }
+  return out;
+}
+function squadSpeed(sq) { var m = squadMembers(sq); return m.length ? Math.min.apply(null, m.map(calcCharSpeed)) : 1; }
+function squadVision(sq) { var m = squadMembers(sq); return m.length ? Math.max.apply(null, m.map(calcCharVision)) : 1; }
+function squadBaseCP(sq) { var m = squadMembers(sq); return m.reduce(function (s, c) { return s + calcTotalCP(c); }, 0); }
+function squadPower(sq) { var mult = (sq && sq.ai && sq.ai.synergy) || 1; return squadBaseCP(sq) * mult; }
+
+function syncSquad(sq) {
+  var m = squadMembers(sq);
+  if (m.length) { sq.q = m[0].q; sq.r = m[0].r; }
+  return m;
+}
+function removeMemberFromSquad(sq, charId) {
+  if (!sq) return;
+  sq.members = (sq.members || []).filter(function (id) { return id !== charId; });
+  var c = G.chars.filter(function (x) { return x.id === charId; })[0];
+  if (c) c.squadId = null;
+  if (sq.leaderId === charId) sq.leaderId = sq.members[0] || null;
+  if (!sq.members.length) G.squads = G.squads.filter(function (s) { return s.id !== sq.id; });
+}
+function disbandSquad(id) {
+  var sq = (G.squads || []).filter(function (s) { return s.id === id; })[0];
+  if (!sq) return;
+  squadMembers(sq).forEach(function (m) { m.squadId = null; });
+  G.squads = G.squads.filter(function (s) { return s.id !== id; });
+  if (G.selectedSquadId === id) G.selectedSquadId = null;
+  addLog("🛡 小队「" + sq.name + "」已解散。", "normal");
+  saveGame(false);
+  renderAll();
+  if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
+}
+
+function toggleSquadPick(id) {
+  var i = squadPicks.indexOf(id);
+  if (i >= 0) squadPicks.splice(i, 1); else squadPicks.push(id);
+  openSquadModal();
+}
+
+async function aiEvaluateSquad(sq) {
+  var mem = squadMembers(sq);
+  if (!mem.length) return;
+  setBusy(true, "AI 正在评估小队「" + sq.name + "」的能力互补度……");
+  try {
+    var sys = "你是《超凡母树》的小队协同裁判。给定若干超凡者的主干与枝条能力，判断他们并肩作战时是互相补强还是互相拖累。\n判定标准：能力能互相放大、覆盖短板、形成连携则互补；能力同质内耗、相互压制、逻辑冲突则相斥。\n严禁括号与趋势预测词。只返回 JSON：\n{\"verdict\":\"互补|中性|相斥\",\"synergy\":1.25,\"note\":\"一句话说明协同或相斥的具体原因\"}\nsynergy 取值 0.6 到 1.8 之间：1.0 表示毫无配合，大于 1 为 1+1>2，小于 1 为 1+1<2。";
+    var usr = "小队成员：\n" + mem.map(function (c, i) {
+      var bl = c.branches.slice(0, 4).map(function (b) { return b.code + " " + b.name + "（" + b.desc + "）"; }).join("；");
+      return (i + 1) + ". " + c.name + "：主干【" + c.trunk.name + "】（" + c.trunk.desc + "）；枝条：" + bl;
+    }).join("\n");
+    var res = await callAI(sys, usr, 0.8);
+    var syn = Number(res.synergy);
+    if (!isFinite(syn) || syn <= 0) syn = 1;
+    syn = Math.max(0.55, Math.min(1.9, syn));
+    sq.ai = {
+      verdict: cleanNoBracket(res.verdict || "中性"),
+      synergy: syn,
+      note: cleanNoBracket(res.note || ""),
+      cp: Math.round(squadBaseCP(sq) * syn)
+    };
+    addLog("🛡 AI 判定小队「" + sq.name + "」：" + sq.ai.verdict + "，战力倍率 ×" + syn.toFixed(2) + "（" + sq.ai.note + "）", syn >= 1.05 ? "good" : syn <= 0.95 ? "danger" : "normal");
+  } catch (e) {
+    sq.ai = { verdict: "未鉴定", synergy: 1, note: "AI 评估失败：" + e.message, cp: Math.round(squadBaseCP(sq)) };
+    addLog("🛡 小队「" + sq.name + "」协同评估失败（" + e.message.slice(0, 40) + "），暂按 ×1.00 计算。", "danger");
+  } finally {
+    setBusy(false);
+    renderAll();
+  }
+}
+
+async function createSquadFromPicks() {
+  if (!G) return;
+  var mem = G.chars.filter(function (c) { return squadPicks.indexOf(c.id) >= 0; });
+  if (mem.length < 2) return alert("至少勾选 2 名超凡者才能编成小队。");
+  ensureSquads();
+  var sq = {
+    id: "sq_" + Date.now() + "_" + randInt(100, 999),
+    name: "小队" + (G.squads.length + 1),
+    members: mem.map(function (c) { return c.id; }),
+    leaderId: mem[0].id,
+    mode: "idle",
+    q: mem[0].q, r: mem[0].r,
+    heading: HEX_DIRS[randInt(0, 5)],
+    ai: null
+  };
+  mem.forEach(function (c) {
+    var old = getSquadOf(c);
+    if (old) removeMemberFromSquad(old, c.id);
+    c.squadId = sq.id;
+    c.mode = "idle";
+    c.q = sq.q; c.r = sq.r;
+  });
+  G.squads.push(sq);
+  squadPicks = [];
+  G.selectedSquadId = sq.id;
+  G.selectedCharId = sq.leaderId;
+  addLog("🛡 编成小队「" + sq.name + "」：" + mem.map(function (c) { return c.name; }).join("、"), "mystic");
+  closeModal("squadModal");
+  renderAll();
+  await aiEvaluateSquad(sq);
+  rebuildVision();
+  saveGame(false);
+  renderAll();
+  alert("小队「" + sq.name + "」已编成。\nAI 协同判定：" + (sq.ai ? sq.ai.verdict + "（战力倍率 ×" + sq.ai.synergy.toFixed(2) + "）\n" + sq.ai.note : "未鉴定"));
+}
+
+function openSquadModal() {
+  if (!G) return;
+  ensureSquads();
+  var html = '<p style="color:var(--text-muted);font-size:12px;margin-bottom:8px;">勾选 2 名以上超凡者即可编成小队。小队同格行动，移速取全队最慢、视野取全队最大，战力由 AI 判定互补或相斥。</p>';
+  html += G.chars.map(function (c) {
+    var sq = getSquadOf(c);
+    var sel = squadPicks.indexOf(c.id) >= 0;
+    return '<div class="sq-row ' + (sel ? 'sel' : '') + '" onclick="toggleSquadPick(&quot;' + c.id + '&quot;)">' +
+      '<span class="sq-nm">' + esc(c.name) + (sq ? ' <span class="sq-tag">' + esc(sq.name) + '</span>' : '') + '</span>' +
+      '<span class="sq-tag">CP ' + Math.round(calcTotalCP(c)) + '</span>' +
+      '<span style="width:18px;text-align:center">' + (sel ? '✓' : '') + '</span></div>';
+  }).join("") || '<div class="muted">尚无超凡者</div>';
+
+  if (G.squads.length) {
+    html += '<h2 style="margin:12px 0 6px;font-size:13px;color:var(--accent-gold);">现有小队</h2>';
+    html += G.squads.map(function (sq) {
+      var mem = squadMembers(sq);
+      var cls = !sq.ai ? '' : (sq.ai.synergy >= 1.05 ? 'good' : sq.ai.synergy <= 0.95 ? 'bad' : '');
+      return '<div class="sq-row"><span class="sq-nm"><b>' + esc(sq.name) + '</b> · ' + mem.map(function (m) { return esc(m.name); }).join("、") + '</span>' +
+        (sq.ai ? '<span class="sq-tag ' + cls + '">' + esc(sq.ai.verdict) + ' ×' + sq.ai.synergy.toFixed(2) + '</span>' : '') +
+        '<button style="padding:2px 8px;font-size:11.5px" onclick="disbandSquad(&quot;' + sq.id + '&quot;)">解散</button></div>';
+    }).join("");
+  }
+  document.getElementById("squadModalBody").innerHTML = html;
+  openModal("squadModal");
+}
+
+function selectUnit(type, id) {
+  if (!G) return;
+  if (type === "squad") {
+    var sq = (G.squads || []).filter(function (s) { return s.id === id; })[0];
+    if (!sq) return;
+    G.selectedSquadId = id;
+    var m = squadMembers(sq);
+    if (m.length) { G.selectedCharId = m[0].id; focusHex(m[0].q, m[0].r); }
+  } else {
+    G.selectedSquadId = null;
+    G.selectedCharId = id;
+    var c = G.chars.filter(function (x) { return x.id === id; })[0];
+    if (c) focusHex(c.q, c.r);
+  }
+  renderAll();
+}
+
+function focusUnit() {
+  var sq = G.selectedSquadId ? (G.squads || []).filter(function (s) { return s.id === G.selectedSquadId; })[0] : null;
+  if (sq) { var m = squadMembers(sq); if (m.length) focusHex(m[0].q, m[0].r); return; }
+  var c = G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
+  if (c) focusHex(c.q, c.r);
+}
+
+function setUnitMode(mode) {
+  if (!G) return;
+  var sq = G.selectedSquadId ? (G.squads || []).filter(function (s) { return s.id === G.selectedSquadId; })[0] : null;
+  if (sq) {
+    sq.mode = mode;
+    squadMembers(sq).forEach(function (m) { m.mode = mode; });
+    addLog("🛡 小队「" + sq.name + "」指令变更为：" + ({ explore: "远航狩猎", meditate: "驻扎冥想", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
+  } else {
+    var c = G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
+    if (!c) return;
+    c.mode = mode;
+    addLog("🧙 「" + c.name + "」指令变更为：" + ({ explore: "远航狩猎", meditate: "驻扎冥想", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
+  }
+  saveGame(false);
+  renderAll();
+}
+
+async function moveSquadTo(sq, destQ, destR, maxSteps) {
+  var steps = 0;
+  while (steps < maxSteps) {
+    var mem = squadMembers(sq);
+    if (!mem.length) break;
+    if (mem.every(function (m) { return totalLeaves(m).cur <= 0; })) break;
+    var cur = { q: mem[0].q, r: mem[0].r };
+    if (cur.q === wrapCoord(destQ) && cur.r === wrapCoord(destR)) break;
+    var nxt = stepToroidalToward(cur.q, cur.r, destQ, destR, false);
+    if (nxt.q === cur.q && nxt.r === cur.r) break;
+    for (var i = 0; i < mem.length; i++) {
+      mem[i].q = nxt.q;
+      mem[i].r = nxt.r;
+      consumeLeaves(mem[i], randInt(1, 2));
+    }
+    sq.q = nxt.q; sq.r = nxt.r;
+    steps++;
+    rebuildVision();
+
+    var bossHere = G.bosses.filter(function (b) { return b.q === nxt.q && b.r === nxt.r; })[0];
+    if (bossHere) {
+      var outB = await resolveCombatByAI(mem[0], bossHere, true);
+      if (outB !== "kill") break;
+    }
+    var mk = nxt.q + "," + nxt.r;
+    var mHere = G.monsters[mk];
+    if (mHere) {
+      var out = await resolveCombatByAI(mem[0], mHere, false);
+      if (out === "char_flee" || out === "char_dead") break;
+    }
+  }
+  syncSquad(sq);
+  if (typeof populateMonstersNear === "function") {
+    var mm = squadMembers(sq);
+    if (mm.length) await populateMonstersNear(mm[0].q, mm[0].r, Math.min(6, squadVision(sq) + 2));
+  }
+}
+
+async function squadDaily(sq) {
+  var mem = syncSquad(sq);
+  if (!mem.length) { G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; }); return; }
+  var low = mem.some(function (m) { var lf = totalLeaves(m); return lf.max > 0 && lf.cur / lf.max < 0.20; });
+  if (sq.mode === "explore" && low) {
+    sq.mode = torusHexDist(mem[0].q, mem[0].r, 0, 0) <= squadSpeed(sq) * 3 ? "return" : "meditate";
+    mem.forEach(function (m) { m.mode = sq.mode; });
+    addLog("🍃 小队「" + sq.name + "」叶片不足，转为" + (sq.mode === "return" ? "返程回城" : "原地驻扎冥想") + "。", "normal");
+  }
+  var spd = squadSpeed(sq);
+  if (sq.mode === "return") {
+    if (mem[0].q === 0 && mem[0].r === 0) {
+      mem.forEach(function (m) { for (var i = 0; i < m.branches.length; i++) m.branches[i].leaves = Math.min(m.branches[i].maxLeaves, m.branches[i].leaves + 12); });
+      if (mem.every(function (m) { var lf = totalLeaves(m); return lf.cur >= lf.max; })) {
+        sq.mode = "idle";
+        mem.forEach(function (m) { m.mode = "idle"; });
+      }
+    } else {
+      await moveSquadTo(sq, 0, 0, spd);
+    }
+  } else if (sq.mode === "meditate" || (sq.mode === "idle" && mem[0].q === 0 && mem[0].r === 0)) {
+    var rate = (mem[0].q === 0 && mem[0].r === 0) ? 12 : 6;
+    mem.forEach(function (m) { for (var i = 0; i < m.branches.length; i++) m.branches[i].leaves = Math.min(m.branches[i].maxLeaves, m.branches[i].leaves + rate); });
+  } else if (sq.mode === "explore") {
+    var vis = squadVision(sq), cp = squadPower(sq);
+    var best = null, bd = 999999;
+    for (var mk in G.monsters) {
+      if (!visibleSet.has(mk)) continue;
+      var mo = G.monsters[mk];
+      var d = torusHexDist(mem[0].q, mem[0].r, mo.q, mo.r);
+      if (d <= vis && mo.power <= cp * 1.25 && d < bd) { bd = d; best = { q: mo.q, r: mo.r }; }
+    }
+    if (!best) {
+      if (!Array.isArray(sq.heading) || Math.random() < 0.22) sq.heading = HEX_DIRS[randInt(0, 5)];
+      best = { q: wrapCoord(mem[0].q + sq.heading[0] * spd), r: wrapCoord(mem[0].r + sq.heading[1] * spd) };
+    }
+    await moveSquadTo(sq, best.q, best.r, spd);
+  }
+  syncSquad(sq);
+}
+
+async function dispatchSquadTo(destQ, destR) {
+  if (isBusy || !G) return;
+  var sq = (G.squads || []).filter(function (s) { return s.id === G.selectedSquadId; })[0];
+  if (!sq) return alert("请先在上方名单里选中一支小队。");
+  var mem = squadMembers(sq);
+  if (!mem.length) return;
+  var spd = squadSpeed(sq);
+  var dist = torusHexDist(mem[0].q, mem[0].r, destQ, destR);
+  if (dist === 0) return;
+  if (dist > spd) return alert("目标距离 " + dist + " 格，超出小队单日最大移动速度（" + spd + " 格/天，取全队最慢）。");
+  if (mem.every(function (m) { return totalLeaves(m).cur <= 0; })) return alert("小队叶片已耗尽，请先驻扎冥想。");
+  sq.mode = "idle";
+  mem.forEach(function (m) { m.mode = "idle"; });
+  setBusy(true, "小队「" + sq.name + "」正在向 (" + destQ + ", " + destR + ") 疾行……");
+  await moveSquadTo(sq, destQ, destR, spd);
+  setBusy(false);
+  await advanceDay();
+}
+
+/* --- 小队战斗：先算协同倍率，再交给 AI 裁定四结局 --- */
+async function squadCombat(sq, enemy, isBoss) {
+  var mem = squadMembers(sq);
+  if (!mem.length) return "char_dead";
+  var lead = mem[0];
+  var cp = squadPower(sq);
+  var enemyPower = isBoss ? calcTotalCP(enemy) : enemy.power;
+  var biome = getBiomeInfo(lead.q, lead.r);
+  var bloom = null;
+  mem.forEach(function (m) {
+    var b = m.branches.filter(function (x) { return x.flowerState === "已绽放" && x.flowerCount > 0; })[0];
+    if (b && !bloom) bloom = b;
+  });
+  setBusy(true, "⚔️ AI 正在裁定小队「" + sq.name + "」与「" + enemy.name + "」的战斗……");
+  try {
+    var sys = "你是《超凡母树》冷酷客观的战斗裁判。一支超凡者小队在野外遭遇了怪物或失控灾厄。请综合小队整体战力、成员能力互补程度、盛开花朵、地形与移速，从四种结局中裁定唯一结果：\n1. kill 成功击杀；2. monster_flee 目标脱身逃走；3. char_flee 小队重伤溃逃；4. char_dead 有成员当场战死。\n若小队协同互补则明显偏向有利结局，若协同相斥则更容易崩盘。\n返回严格 JSON：\n{\"outcome\":\"kill|monster_flee|char_flee|char_dead\",\"usedFlower\":false,\"leafCost\":20,\"diameterPenaltyRatio\":0.06,\"droppedMaterialOnFlee\":false,\"battleNarrative\":\"一句客观凌厉的战斗经过\"}";
+    var usr = "地形：" + biome.name + "；\n小队「" + sq.name + "」共 " + mem.length + " 人，协同判定=" + (sq.ai ? sq.ai.verdict + "（倍率×" + sq.ai.synergy.toFixed(2) + "）" : "未鉴定") + "，综合战力 CP=" + fmt(cp) + "，均速=" + squadSpeed(sq) + "，视野=" + squadVision(sq) + "；\n" +
+      mem.map(function (m, i) { return (i + 1) + ". " + m.name + "：主干【" + m.trunk.name + "】（" + m.trunk.desc + "），CP=" + fmt(calcTotalCP(m)) + "，叶片=" + totalLeaves(m).cur + "/" + totalLeaves(m).max; }).join("\n") +
+      "；\n可用花朵极意=" + (bloom ? bloom.flowerName : "无") + "；\n对手：「" + enemy.name + "」（" + (isBoss ? "失控灾厄Boss" : enemy.desc) + "），强度=" + fmt(enemyPower) + "。";
+    var res = await callAI(sys, usr, 0.85);
+    var outcome = ["kill", "monster_flee", "char_flee", "char_dead"].indexOf(res.outcome) >= 0 ? res.outcome : (cp >= enemyPower ? "kill" : "char_flee");
+    var narrative = cleanNoBracket(res.battleNarrative || "小队与目标在迷雾中激烈交锋");
+
+    if (res.usedFlower && bloom) { bloom.flowerState = "已枯萎"; bloom.flowerCount = 0; }
+    var cost = Math.max(3, Math.round(res.leafCost || 18));
+    mem.forEach(function (m) { consumeLeaves(m, Math.max(1, Math.round(cost / Math.max(1, mem.length * 0.6)))); });
+
+    if (outcome === "kill") {
+      addLog("⚔️ 【小队击杀】" + narrative, "good");
+      handleKillReward(lead, enemy, isBoss);
+      return "kill";
+    } else if (outcome === "monster_flee") {
+      addLog("💨 【目标脱逃】" + narrative, "normal");
+      if (!isBoss) {
+        var oldKey = enemy.q + "," + enemy.r;
+        delete G.monsters[oldKey];
+        var dirs = HEX_DIRS.slice().sort(function () { return Math.random() - 0.5; });
+        for (var i = 0; i < dirs.length; i++) {
+          var nq = wrapCoord(enemy.q + dirs[i][0]), nr = wrapCoord(enemy.r + dirs[i][1]);
+          if ((nq !== 0 || nr !== 0) && !G.monsters[nq + "," + nr]) {
+            enemy.q = nq; enemy.r = nr; G.monsters[nq + "," + nr] = enemy; break;
+          }
+        }
+        if (res.droppedMaterialOnFlee) {
+          addMaterialToMother(enemy.dropMat, enemy.matDesc, 1);
+          addLog("✨ 逃窜的「" + enemy.name + "」遗落了 1 份【" + enemy.dropMat + "】！", "good");
+        }
+      }
+      return "monster_flee";
+    } else if (outcome === "char_flee") {
+      var pen = Math.min(0.25, Math.max(0.03, Number(res.diameterPenaltyRatio) || 0.06));
+      mem.forEach(function (m) {
+        m.trunk.diameter = Math.max(0.01, Number((m.trunk.diameter * (1 - pen)).toFixed(4)));
+        m.mode = "return";
+        checkUsurpationAndStability(m);
+      });
+      sq.mode = "return";
+      addLog("🩸 【小队溃败】" + narrative + "（全队转为返程休整）", "danger");
+      return "char_flee";
+    } else {
+      var victim = mem[randInt(0, mem.length - 1)];
+      addLog("⚰️ 【成员战死】" + narrative + "！「" + victim.name + "」陨落于 (" + victim.q + ", " + victim.r + ")。", "danger");
+      G.chars = G.chars.filter(function (x) { return x.id !== victim.id; });
+      if (sq.members) sq.members = sq.members.filter(function (id) { return id !== victim.id; });
+      if (sq.leaderId === victim.id) sq.leaderId = (sq.members || [])[0] || null;
+      if (!sq.members || !sq.members.length) {
+        G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; });
+        if (G.selectedSquadId === sq.id) G.selectedSquadId = null;
+      }
+      if (G.selectedCharId === victim.id) { G.selectedCharId = G.chars[0] ? G.chars[0].id : null; G.selectedSquadId = null; }
+      rebuildVision();
+      return "char_dead";
+    }
+  } catch (e) {
+    console.warn("小队战斗 AI 异常:", e);
+    return "char_flee";
+  } finally {
+    setBusy(false);
+  }
+}
+
+var __origResolveCombatByAI = resolveCombatByAI;
+resolveCombatByAI = async function (c, enemy, isBoss) {
+  var sq = (typeof getSquadOf === "function") ? getSquadOf(c) : null;
+  if (!sq) return __origResolveCombatByAI(c, enemy, isBoss);
+  return squadCombat(sq, enemy, isBoss);
+};
+
+function renderMapRoster() {
+  var el = document.getElementById("mapRoster");
+  var qk = document.getElementById("mapQuick");
+  if (!el || !G) return;
+  ensureSquads();
+  var icons = { idle: "⏸", explore: "🧭", meditate: "🧘", return: "🏰" };
+  var chips = "";
+  G.squads.forEach(function (sq) {
+    var mem = squadMembers(sq);
+    if (!mem.length) return;
+    var act = G.selectedSquadId === sq.id;
+    chips += '<div class="mr-chip ' + (act ? "active" : "") + '" onclick="selectUnit(&quot;squad&quot;,&quot;' + sq.id + '&quot;)">' +
+      '<span class="mr-ic">🛡</span><b>' + esc(sq.name) + '</b>' +
+      '<span class="mr-mode">' + mem.length + '人' + (icons[sq.mode] || "") + '</span>' +
+      '<span class="mr-cp">' + Math.round(squadPower(sq)) + '</span></div>';
+  });
+  G.chars.forEach(function (c) {
+    if (getSquadOf(c)) return;
+    var act = !G.selectedSquadId && G.selectedCharId === c.id;
+    chips += '<div class="mr-chip ' + (act ? "active" : "") + '" onclick="selectUnit(&quot;char&quot;,&quot;' + c.id + '&quot;)">' +
+      '<span class="mr-ic">🧙</span><b>' + esc(c.name) + '</b>' +
+      '<span class="mr-mode">' + (icons[c.mode] || "") + '</span>' +
+      '<span class="mr-cp">' + Math.round(calcTotalCP(c)) + '</span></div>';
+  });
+  el.innerHTML = '<div class="mr-scroll">' + (chips || '<span style="font-size:11.5px;color:var(--text-muted);padding:4px 2px;">尚无超凡者</span>') + '</div>' +
+    '<button class="mr-add" onclick="openSquadModal()">＋组队</button>';
+
+  if (!qk) return;
+  var sq = G.selectedSquadId ? (G.squads || []).filter(function (s) { return s.id === G.selectedSquadId; })[0] : null;
+  var c = sq ? null : G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
+  if (!sq && !c) { qk.innerHTML = ""; return; }
+  var mode = sq ? sq.mode : c.mode;
+  var label = sq ? ('🛡 ' + sq.name + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格' + (sq.ai ? ' · ' + sq.ai.verdict + ' ×' + sq.ai.synergy.toFixed(2) : ''))
+                 : ('🧙 ' + c.name + ' · ' + calcCharSpeed(c) + ' 格/天 · 视野 ' + calcCharVision(c) + ' 格');
+  qk.innerHTML = '<span class="q-name">' + esc(label) + '</span>' +
+    '<button class="' + (mode === "explore" ? "on" : "") + '" onclick="setUnitMode(&quot;explore&quot;)">🧭 远航狩猎</button>' +
+    '<button class="' + (mode === "meditate" ? "on" : "") + '" onclick="setUnitMode(&quot;meditate&quot;)">🧘 驻扎冥想</button>' +
+    '<button class="' + (mode === "return" ? "on" : "") + '" onclick="setUnitMode(&quot;return&quot;)">🏰 返程</button>' +
+    '<button onclick="focusUnit()">📍 定位</button>';
+}
+
+/* 旧入口（档案页点选）也清掉小队选中态 */
+var __origSelectChar = selectChar;
+selectChar = function (id) {
+  if (G) G.selectedSquadId = null;
+  return __origSelectChar(id);
+};
+</script>
+
 </body>
 </html>
 
