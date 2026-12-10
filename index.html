@@ -1360,6 +1360,7 @@ function rebalanceMonsters() {
       m.power = Number(Math.max(3.15, cap * rand(0.82, 0.98)).toFixed(2));
       m.corpseValue = Number((Math.sqrt(m.power) * rand(5.2, 8.8) + 12).toFixed(2));
     }
+    if (typeof monsterVisionByPower === "function") m.vision = monsterVisionByPower(m.power, cap);
   }
 }
 function ensureDifficulty() {
@@ -1373,26 +1374,38 @@ function ensureDifficulty() {
   rebalanceMonsters();
 }
 
+function monsterVisionByPower(power, cap) {
+  const r = Number(power) / Math.max(1, Number(cap) || 1);
+  if (r < 0.55) return 0;                 // 弱小怪物：瞎子，只会乱走
+  if (r < 0.80) return randInt(1, 2);
+  if (r < 1.00) return randInt(2, 4);
+  return randInt(4, 6);
+}
 async function populateMonstersNear(cq, cr, radius) {
-  const candidates = [];
-  for (let dq = -radius; dq <= radius; dq++) {
-    const r1 = Math.max(-radius, -dq - radius);
-    const r2 = Math.min(radius, -dq + radius);
+  /* 目标密度：平均 5~6 格 1 只怪物（按当前视野圆内的实际数量补齐） */
+  const R = Math.min(6, Math.max(2, Math.round(radius || 4)));
+  let tiles = 0, have = 0;
+  const empty = [];
+  for (let dq = -R; dq <= R; dq++) {
+    const r1 = Math.max(-R, -dq - R), r2 = Math.min(R, -dq + R);
     for (let dr = r1; dr <= r2; dr++) {
       const wq = wrapCoord(cq + dq), wr = wrapCoord(cr + dr);
       if (wq === 0 && wr === 0) continue;
-      const k = `${wq},${wr}`;
-      if (G.monsters[k] || G.respawnTimers[k]) continue;
-      if (G.populatedChunks[k]) continue;
-      G.populatedChunks[k] = G.day;
-      if (Math.random() < 0.36) {
-        const b = getBiomeInfo(wq, wr);
-        candidates.push({ q: wq, r: wr, dist: torusHexDist(wq, wr, 0, 0), terrainName: b.name, terrainKey: b.key });
-      }
+      tiles++;
+      const k = wq + "," + wr;
+      if (G.monsters[k]) { have++; continue; }
+      if (G.respawnTimers[k] && G.day < G.respawnTimers[k]) continue;
+      if (G.populatedChunks[k] && G.day - G.populatedChunks[k] < 5) continue;
+      const b = getBiomeInfo(wq, wr);
+      empty.push({ q: wq, r: wr, dist: torusHexDist(wq, wr, 0, 0), terrainName: b.name, terrainKey: b.key });
     }
   }
-  if (candidates.length === 0) return;
-  const batch = candidates.slice(0, 8); // Keep prompt fast & concise
+  const want = Math.max(1, Math.round(tiles / 5.5));
+  const need = want - have;
+  if (need <= 0 || empty.length === 0) return;
+  empty.sort(() => Math.random() - 0.5);
+  const batch = empty.slice(0, Math.min(10, need));
+  batch.forEach(t => { G.populatedChunks[t.q + "," + t.r] = G.day; });
   await aiSpawnMonsterBatch(batch);
 }
 
@@ -1438,15 +1451,20 @@ async function aiSpawnMonsterBatch(tileList) {
         const t = tileList[sp.index];
         if (!t) continue;
         const cap = monsterPowerCap(t.q, t.r);
-        let pwr = Math.max(3.15, Number(Number(sp.power || 12.34).toFixed(2)));
-        if (pwr > cap) pwr = Number(Math.max(3.15, cap * rand(0.85, 1)).toFixed(2));
+        let raw = Number(sp.power);
+        if (!isFinite(raw) || raw <= 0) raw = cap * 0.6;
+        /* AI 报高时按「偏弱分布」重掷，保证近处存在大量弱怪（视野 0 的瞎子怪） */
+        if (raw > cap) raw = cap * (0.32 + 0.68 * Math.pow(Math.random(), 1.5));
+        /* 城邦 10 格内再打八折，前期更容易狩猎 */
+        if (t.dist <= 10) raw = Math.min(raw, cap * 0.8);
+        let pwr = Math.max(3.15, Number(raw.toFixed(2)));
         G.monsters[`${t.q},${t.r}`] = {
           q: t.q,
           r: t.r,
           name: cleanNoBracket(sp.name || `${t.terrainName}诡兽`),
           desc: cleanNoBracket(sp.desc || `栖息于${t.terrainName}的未知畸变生物`),
           power: pwr,
-          vision: Math.min(15, Math.max(1, Math.round(sp.vision || 2))),
+          vision: monsterVisionByPower(pwr, cap),
           corpseValue: Number((Math.sqrt(pwr) * rand(5.2, 8.8) + 12).toFixed(2)),
           dropMat: cleanNoBracket(sp.dropMat || `${t.terrainName}凝核`),
           matDesc: cleanNoBracket(sp.matDesc || "")
@@ -2281,22 +2299,46 @@ async function advanceDay() {
       }
     }
 
-    // 4. 怪物独立视野与趋利避害 AI（需求 11：根据视野内战力差主动追击或逃走）
+// 4. 怪物行为：视野 0 的弱怪只会盲目乱走；有视野的怪物才会追击或逃跑
     const mKeys = Object.keys(G.monsters);
     for (const mk of mKeys) {
       const m = G.monsters[mk];
       if (!m) continue;
-      // 仅对超凡者附近活跃圈内的怪物执行趋利避害结算，保证千圈地图流畅度
+      const mVis = Math.max(0, Number(m.vision) || 0);
+
+      const wanderOne = () => {
+        const dirs = HEX_DIRS.slice().sort(() => Math.random() - 0.5);
+        for (const d of dirs) {
+          const nq = wrapCoord(m.q + d[0]), nr = wrapCoord(m.r + d[1]);
+          const nk = nq + "," + nr;
+          if ((nq === 0 && nr === 0) || G.monsters[nk]) continue;
+          delete G.monsters[mk];
+          m.q = nq; m.r = nr;
+          G.monsters[nk] = m;
+          return true;
+        }
+        return false;
+      };
+
+      // 瞎子怪（战力低、视野 0）：随机乱走，永远发现不了超凡者
+      if (mVis <= 0) {
+        if (Math.random() < 0.5) wanderOne();
+        continue;
+      }
+
       let nearestChar = null, minDist = 999999;
       for (const c of G.chars) {
         if (c.q === 0 && c.r === 0) continue; // 城邦中心受圣树庇护，野生怪物不敢踏入
         const d = torusHexDist(m.q, m.r, c.q, c.r);
-        if (d <= m.vision && d < minDist) {
+        if (d <= mVis && d < minDist) {
           minDist = d;
           nearestChar = c;
         }
       }
-      if (!nearestChar) continue;
+      if (!nearestChar) {
+        if (Math.random() < 0.25) wanderOne();
+        continue;
+      }
 
       let charCP = calcTotalCP(nearestChar);
       if (typeof getSquadOf === "function") {
@@ -2309,14 +2351,19 @@ async function advanceDay() {
         // 怪物自觉占优或凶性大发 -> 主动追击猎物
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, false);
         actionType = "pursue";
-      } else if (m.power < charCP * 0.80) {
-        // 怪物察觉强敌威胁 -> 趋利避害主动逃离
+      } else if (m.power < charCP * 0.35 && Math.random() < 0.4) {
+        // 只有明显弱小的怪物才会逃跑，且不是每次都逃
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, true);
         actionType = "flee";
+      } else if (Math.random() < 0.3) {
+        // 战力相近：既不追也不逃，原地附近徘徊
+        const dirs = HEX_DIRS.slice().sort(() => Math.random() - 0.5);
+        nextPos = { q: wrapCoord(m.q + dirs[0][0]), r: wrapCoord(m.r + dirs[0][1]) };
+        actionType = "wander";
       }
 
       if (nextPos && (nextPos.q !== m.q || nextPos.r !== m.r) && (nextPos.q !== 0 || nextPos.r !== 0)) {
-        const destKey = `${nextPos.q},${nextPos.r}`;
+        const destKey = nextPos.q + "," + nextPos.r;
         if (!G.monsters[destKey]) {
           delete G.monsters[mk];
           m.q = nextPos.q;
@@ -2324,11 +2371,11 @@ async function advanceDay() {
           G.monsters[destKey] = m;
 
           if (visibleSet.has(destKey) && actionType === "flee") {
-            addLog(`👁️ 视野内的【${m.name}】察觉到「${nearestChar.name}」的气息威压，主动向远方逃遁。`, "normal");
+            addLog("👁️ 视野内的【" + m.name + "】察觉到「" + nearestChar.name + "」的气息威压，主动向远方逃遁。", "normal");
           }
           // 若追击踏入超凡者所在格，立即爆发遭遇战！
           if (m.q === nearestChar.q && m.r === nearestChar.r && G.chars.find(x => x.id === nearestChar.id)) {
-            addLog(`🐺 视野敏锐的【${m.name}】主动追上并扑向了「${nearestChar.name}」！`, "danger");
+            addLog("🐺 视野敏锐的【" + m.name + "】主动追上并扑向了「" + nearestChar.name + "」！", "danger");
             await resolveCombatByAI(nearestChar, m, false);
           }
         }
@@ -2615,7 +2662,22 @@ function setCharMode(charId, mode) {
   const c = G.chars.find(x => x.id === charId);
   if (!c) return;
   c.mode = mode;
+  /* 小队成员行动强制统一 */
+  if (typeof getSquadOf === "function") {
+    const sq = getSquadOf(c);
+    if (sq) {
+      sq.mode = mode;
+      squadMembers(sq).forEach(m => { m.mode = mode; });
+    }
+  }
   renderAll();
+}
+
+function viewChar(id) {
+  /* 只切换档案页正在查看的角色，不影响沙盒页的选中单位 */
+  if (!G) return;
+  G.archiveCharId = id;
+  renderRight();
 }
 
 function selectChar(id) {
@@ -2729,7 +2791,7 @@ function showMarkdownModal(type) {
     document.getElementById("mdModalTitle").textContent = "5.1 城邦圣树状态标准模板";
     ta.value = buildMotherMarkdown();
   } else {
-    const c = G.chars.find(x => x.id === G.selectedCharId);
+    const c = G.chars.find(x => x.id === (G.archiveCharId || G.selectedCharId));
     if (!c) return;
     document.getElementById("mdModalTitle").textContent = `5.2 超凡者「${c.name}」标准档案`;
     ta.value = buildCharMarkdown(c);
@@ -2850,15 +2912,15 @@ function renderRight() {
     el.innerHTML = `<div class="doc-box">尚无超凡者行于世间。请点击左侧面板<strong>【赐果播种】</strong>，由 AI 随机生成或输入三个关键词开启无尽纪元。</div>`;
     return;
   }
-  if (!G.chars.find(c => c.id === G.selectedCharId)) G.selectedCharId = G.chars[0].id;
-  const c = G.chars.find(x => x.id === G.selectedCharId);
+  if (!G.archiveCharId || !G.chars.find(x => x.id === G.archiveCharId)) G.archiveCharId = G.chars[0].id;
+  const c = G.chars.find(x => x.id === G.archiveCharId);
 
   const pills = G.chars.map(ch => {
     const st = calcStability(ch.trunk.diameter, ch.trunk.height);
     const badge = ch.trunk.height >= 10000 ? `<span class="tag tag-gold">半神</span>`
       : st < 1.25 ? `<span class="tag tag-warn">危</span>`
       : ch.lignified ? `<span class="tag">僵化</span>` : "";
-    return `<div class="char-pill ${ch.id===c.id?'active':''}" onclick="selectChar('${ch.id}')">${esc(ch.name)} ${badge}</div>`;
+    return `<div class="char-pill ${ch.id===c.id?'active':''}" onclick="viewChar('${ch.id}')">${esc(ch.name)} ${badge}</div>`;
   }).join("");
 
   const tStab = calcStability(c.trunk.diameter, c.trunk.height);
@@ -2915,11 +2977,9 @@ function renderRight() {
         <span>视野：<strong style="color:#7ce0ff">${vis} 格</strong> (上限33)</span>
         <span>叶片：<strong>${lf.cur}/${lf.max}</strong></span>
       </div>
-      <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${modeMap[c.mode]}</strong> &nbsp;|&nbsp; <a href="javascript:void(0)" style="color:#8be8b9" onclick="focusHex(${c.q},${c.r})">📍 镜头聚焦该角色</a></div>
+      <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${modeMap[c.mode]}</strong></div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:7px;">档案页仅供查阅。行动指挥请在「🧭 沙盒」页顶部的名单条中选中角色或小队后下达。</div>
       <div class="action-grid" style="margin-bottom:2px;">
-        <button class="${c.mode==='explore'?'btn-primary':''}" onclick="setCharMode('${c.id}','explore')">🧭 自动远航狩猎</button>
-        <button class="${c.mode==='meditate'?'btn-primary':''}" onclick="setCharMode('${c.id}','meditate')">🧘 原地驻扎冥想</button>
-        <button class="${c.mode==='return'?'btn-primary':''}" onclick="setCharMode('${c.id}','return')">🏰 返程回城(0,0)</button>
         <button onclick="showMarkdownModal('char')">📋 复制标准档案</button>
       </div>
     </div>
@@ -3609,7 +3669,7 @@ async function createSquadFromPicks() {
     name: "小队" + (G.squads.length + 1),
     members: mem.map(function (c) { return c.id; }),
     leaderId: mem[0].id,
-    mode: "idle",
+    mode: mem[0].mode || "idle",
     q: mem[0].q, r: mem[0].r,
     heading: HEX_DIRS[randInt(0, 5)],
     ai: null
@@ -3744,6 +3804,8 @@ async function moveSquadTo(sq, destQ, destR, maxSteps) {
 async function squadDaily(sq) {
   var mem = syncSquad(sq);
   if (!mem.length) { G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; }); return; }
+  /* 每日强制对齐：全队行动逻辑以小队指令为准 */
+  for (var mi = 0; mi < mem.length; mi++) mem[mi].mode = sq.mode;
   var low = mem.some(function (m) { var lf = totalLeaves(m); return lf.max > 0 && lf.cur / lf.max < 0.20; });
   if (sq.mode === "explore" && low) {
     sq.mode = torusHexDist(mem[0].q, mem[0].r, 0, 0) <= squadSpeed(sq) * 3 ? "return" : "meditate";
