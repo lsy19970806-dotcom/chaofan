@@ -434,7 +434,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
       <label>代理地址（可选 · 专治跨域）</label>
       <input id="apiProxy" placeholder="https://你的服务器地址/llm" autocomplete="off" spellcheck="false">
       <label>超时（秒 · 生成一次通常要 10~40 秒，建议 90）</label>
-      <input id="apiTimeout" type="number" min="10" max="180" step="5" value="90" inputmode="numeric">
+      <input id="apiTimeout" type="number" min="10" max="600" step="10" value="90" inputmode="numeric">
+      <label>最大长度 max_tokens（推理模型要给大，建议 4096；被截断可调到 8192）</label>
+      <input id="apiMaxTokens" type="number" min="256" max="16384" step="256" value="4096" inputmode="numeric">
       <div class="api-hint" id="apiHint"></div>
       <div class="api-result" id="apiTestResult"></div>
       <pre class="api-diag" id="apiDiag"></pre>
@@ -468,7 +470,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accent-tree)}
       </div>
       <div class="card" style="margin-top:10px;margin-bottom:0">
         <div class="row"><span class="lbl">生成引擎：</span><span id="engineInfo">内置诡秘语义引擎 · 完全离线可玩</span></div>
-        <div class="row"><span class="lbl">版本：</span>1.1.0 · 联网诊断版</div>
+        <div class="row"><span class="lbl">版本：</span>1.2.0 · 联网诊断版</div>
       </div>
     </div>
   </div>
@@ -600,13 +602,14 @@ let apiConfig = {
   key: "",
   model: "deepseek-chat",
   proxy: "",
-  timeout: 90
+  timeout: 90,
+  maxTokens: 4096
 };
 try {
   const saved = JSON.parse(localStorage.getItem(API_KEY) || "null");
   if (saved) apiConfig = Object.assign(apiConfig, saved);
 } catch (e) {}
-let apiStats = { calls: 0, ok: 0, fail: 0, lastError: "", lastMs: 0, lastStatus: 0, lastUrl: "", lastRaw: "" };
+let apiStats = { calls: 0, ok: 0, fail: 0, salvaged: 0, lastError: "", lastMs: 0, lastStatus: 0, lastUrl: "", lastRaw: "", lastContent: "", lastReasoning: "" };
 
 /* ---------- 数值计算 ---------- */
 function calcMaxRing(height) {
@@ -840,22 +843,36 @@ function rawLLMRequest(messages, opts) {
     throw e;
   });
 }
-function pickContent(data) {
-  if (!data) return "";
+function pickMessage(data) {
+  const out = { content: "", reasoning: "" };
+  if (!data) return out;
   if (data.choices && data.choices[0]) {
     const m = data.choices[0].message || data.choices[0].delta || {};
-    if (typeof m.content === "string") return m.content;
-    if (Array.isArray(m.content)) return m.content.map(function (p) { return (p && p.text) || ""; }).join("");
+    if (typeof m.content === "string") out.content = m.content;
+    else if (Array.isArray(m.content)) out.content = m.content.map(function (p) { return (p && (p.text || p.content)) || ""; }).join("");
+    if (typeof m.reasoning_content === "string") out.reasoning = m.reasoning_content;
+    else if (typeof m.reasoning === "string") out.reasoning = String(m.reasoning);
+    else if (m.reasoning && typeof m.reasoning.content === "string") out.reasoning = m.reasoning.content;
   }
-  if (data.candidates && data.candidates[0] && data.candidates[0].content) {
+  if (!out.content && data.candidates && data.candidates[0] && data.candidates[0].content) {
     const parts = data.candidates[0].content.parts;
-    if (Array.isArray(parts)) return parts.map(function (p) { return p.text || ""; }).join("");
+    if (Array.isArray(parts)) out.content = parts.map(function (p) { return p.text || ""; }).join("");
   }
-  if (typeof data.output_text === "string") return data.output_text;
-  return "";
+  if (!out.content && typeof data.output_text === "string") out.content = data.output_text;
+  return out;
 }
+function pickContent(data) { return pickMessage(data).content; }
 function explainApiError(e) {
   const msg = (e && e.message) || String(e);
+  if ((e && e.code === "EMPTY_CONTENT") || /正文为空|只有思考过程/.test(msg)) {
+    return "模型只输出了思考过程，正文是空的（额度被 reasoning 吃光了）。请在设置里把「最大长度」调到 8192，或换用非推理模型：deepseek-chat / gemini-2.0-flash / gpt-4o-mini";
+  }
+  if ((e && e.code === "BAD_JSON") || /不是合法 JSON/.test(msg)) {
+    return "模型返回的不是 JSON（被截断或夹带了说明文字），诊断框里能看到原文";
+  }
+  if (/^HTTP 400/.test(msg) && /max_tokens|maximum|length/i.test(msg)) {
+    return "这家接口不接受这么长的 max_tokens，请把「最大长度」调小（例如 2048）再试";
+  }
   if (e && e.name === "AbortError") return "请求超时，接口没有在限时内返回";
   if (/Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg)) {
     return isNativeShell()
@@ -891,32 +908,98 @@ function extractJsonLoose(content) {
   t = t.replace(/,\s*([}\]])/g, "$1");
   try { return JSON.parse(t); } catch (e) { return null; }
 }
+function extractLastJson(text) {
+  const s = String(text || "");
+  const cands = [];
+  for (let i = 0; i < s.length; i++) {
+    if (s.charAt(i) !== "{") continue;
+    let depth = 0, inStr = false, esc = false;
+    for (let j = i; j < s.length; j++) {
+      const ch = s.charAt(j);
+      if (esc) { esc = false; continue; }
+      if (ch === "\\") { esc = true; continue; }
+      if (ch === "\"") { inStr = !inStr; continue; }
+      if (inStr) continue;
+      if (ch === "{") depth++;
+      else if (ch === "}") {
+        depth--;
+        if (depth === 0) { cands.push(s.slice(i, j + 1)); i = j; break; }
+      }
+    }
+  }
+  for (let k = cands.length - 1; k >= 0; k--) {
+    try {
+      const o = JSON.parse(cands[k]);
+      if (o && (o.name || o.trunkName || o.tendency || o.recipe || o.ritual)) return o;
+    } catch (e) {}
+  }
+  /* 全都解析不了：拿最后一段做补全修复（常见于思考过程被截断） */
+  if (cands.length) {
+    const last = cands[cands.length - 1];
+    const fixed = extractJsonLoose(last);
+    if (fixed && (fixed.name || fixed.trunkName || fixed.tendency || fixed.recipe || fixed.ritual)) return fixed;
+  }
+  return null;
+}
+function salvageFromReasoning(reasoning) {
+  if (!reasoning || !String(reasoning).trim()) return null;
+  return extractLastJson(reasoning);
+}
 function callLLMJson(systemPrompt, userPrompt, opts) {
   if (!isNetworkMode()) return Promise.resolve(null);
   apiStats.calls++;
   const t0 = Date.now();
-  return rawLLMRequest([
-    { role: "system", content: systemPrompt + "\n请严格只输出合法的 JSON 对象，不要附加任何 markdown 代码块或解释，也不要输出多余内容。每个字段都必须写完整。" },
-    { role: "user", content: userPrompt }
-  ], opts).then(function (data) {
-    const raw = String(pickContent(data));
-    if (raw) apiStats.lastRaw = raw;
-    const parsed = extractJsonLoose(raw);
-    if (!parsed) {
-      apiStats.fail++;
-      apiStats.lastError = "模型返回的内容不是合法 JSON（常见原因：内容被 max_tokens 截断，或模型多写了说明文字）。原始返回见下方诊断框。";
-      addLog("🌐 联网返回无法解析为 JSON，本次已回退内置引擎。可在「联网 / LLM 设置 → 🧪 真实生成测试」查看原始返回。", "normal");
-      return null;
-    }
-    apiStats.ok++;
-    apiStats.lastMs = Date.now() - t0;
-    apiStats.lastError = "";
-    return parsed;
-  }).catch(function (e) {
+  const base = opts || {};
+  const first = Object.assign({}, base, { maxTokens: base.maxTokens || apiConfig.maxTokens || 4096 });
+  const sysMsg = systemPrompt + "\n请严格只输出合法的 JSON 对象，不要附加任何 markdown 代码块或解释，也不要输出多余内容。每个字段都必须写完整。直接给出最终答案，不要在思考过程里展开。";
+  function attempt(o, n) {
+    return rawLLMRequest([
+      { role: "system", content: sysMsg },
+      { role: "user", content: userPrompt }
+    ], o).then(function (data) {
+      const msg = pickMessage(data);
+      apiStats.lastContent = msg.content || "";
+      apiStats.lastReasoning = msg.reasoning || "";
+      const raw = String(msg.content || "");
+      if (!raw.trim()) {
+        if (msg.reasoning && n < 2) {
+          apiStats.lastError = "模型把额度用在思考过程上了，正在把最大长度翻倍重试…";
+          const bigger = Math.min(8192, Math.round((o.maxTokens || 4096) * 2));
+          if (bigger > (o.maxTokens || 0)) return attempt(Object.assign({}, o, { maxTokens: bigger, json: false }), n + 1);
+        }
+        const salv = salvageFromReasoning(msg.reasoning);
+        if (salv) {
+          apiStats.ok++; apiStats.lastMs = Date.now() - t0; apiStats.lastError = ""; apiStats.salvaged = true;
+          addLog("🧠 该模型只输出了思考过程，已自动从思考内容里提取结果（个别字段可能缺失）。想让文案更完整，请把模型换成非推理模型，如 deepseek-chat。", "mystic");
+          return salv;
+        }
+        const err = new Error("模型正文为空（只有思考过程）");
+        err.code = "EMPTY_CONTENT";
+        throw err;
+      }
+      const parsed = extractJsonLoose(raw);
+      if (!parsed) {
+        const salv2 = salvageFromReasoning(msg.reasoning);
+        if (salv2) {
+          apiStats.ok++; apiStats.lastMs = Date.now() - t0; apiStats.lastError = ""; apiStats.salvaged = true;
+          addLog("🧠 正文不是合法 JSON，已从思考内容里提取出可用结果。建议换用 deepseek-chat 更稳。", "mystic");
+          return salv2;
+        }
+        const err2 = new Error("返回内容不是合法 JSON");
+        err2.code = "BAD_JSON";
+        throw err2;
+      }
+      apiStats.ok++;
+      apiStats.lastMs = Date.now() - t0;
+      apiStats.lastError = "";
+      return parsed;
+    });
+  }
+  return attempt(first, 0).catch(function (e) {
     apiStats.fail++;
     apiStats.lastError = explainApiError(e);
     console.warn("LLM 回退本地引擎:", e);
-    addLog("🌐 联网生成失败（" + apiStats.lastError.slice(0, 70) + "），本次已自动改用内置诡秘语义引擎。可在「联网 / LLM 设置」点『🧪 真实生成测试』看具体原因。", "normal");
+    addLog("🌐 联网生成失败（" + apiStats.lastError.slice(0, 70) + "），本次已自动改用内置诡秘语义引擎。点「🧪 真实生成测试」可看具体原因。", "normal");
     return null;
   });
 }
@@ -931,13 +1014,18 @@ function updateApiDiag() {
   const el = qs("apiDiag");
   if (!el) return;
   el.style.display = "block";
-  const raw = String(apiStats.lastRaw || "").slice(0, 600);
+  const c = String(apiStats.lastContent || "");
+  const r = String(apiStats.lastReasoning || "");
+  const raw = String(apiStats.lastRaw || "");
   el.textContent =
     "最近一次请求\n" +
     "　地址：" + (apiStats.lastUrl || "—") + "\n" +
     "　状态：" + (apiStats.lastStatus || "—") + "　耗时：" + (apiStats.lastMs || 0) + " ms\n" +
     "　错误：" + (apiStats.lastError || "无") + "\n" +
-    "　返回原文（前 600 字）：\n" + (raw || "—");
+    "　正文 " + c.length + " 字　思考 " + r.length + " 字\n" +
+    (c ? "　正文开头：" + c.slice(0, 300) + "\n" : "") +
+    (r && !c ? "　思考开头：" + r.slice(0, 300) + "\n" : "") +
+    "　原始响应前 400 字：\n" + (raw.slice(0, 400) || "—");
 }
 function diagText() {
   return "超凡母树 联网诊断\n" +
@@ -1003,7 +1091,8 @@ function readApiForm() {
     key: qs("apiKey") ? qs("apiKey").value.trim() : apiConfig.key,
     model: qs("apiModel") ? qs("apiModel").value.trim() : apiConfig.model,
     proxy: qs("apiProxy") ? qs("apiProxy").value.trim() : apiConfig.proxy,
-    timeout: qs("apiTimeout") ? (Number(qs("apiTimeout").value) || apiConfig.timeout || 90) : (apiConfig.timeout || 90)
+    timeout: qs("apiTimeout") ? (Number(qs("apiTimeout").value) || apiConfig.timeout || 90) : (apiConfig.timeout || 90),
+    maxTokens: qs("apiMaxTokens") ? (Number(qs("apiMaxTokens").value) || apiConfig.maxTokens || 4096) : (apiConfig.maxTokens || 4096)
   };
 }
 async function testApiConnection(silent) {
@@ -2630,6 +2719,7 @@ function openModal(id) {
     if (qs("apiKey")) qs("apiKey").type = "password";
     if (qs("apiTestResult")) qs("apiTestResult").style.display = "none";
     if (qs("apiTimeout")) qs("apiTimeout").value = apiConfig.timeout || 90;
+    if (qs("apiMaxTokens")) qs("apiMaxTokens").value = apiConfig.maxTokens || 4096;
     if (apiStats.lastUrl) updateApiDiag();
     updateApiHint(apiConfig.provider || "custom");
   }
@@ -2703,6 +2793,7 @@ function saveApiConfig() {
   apiConfig.model = qs("apiModel").value.trim() || "deepseek-chat";
   apiConfig.proxy = qs("apiProxy") ? qs("apiProxy").value.trim() : "";
   apiConfig.timeout = qs("apiTimeout") ? (Number(qs("apiTimeout").value) || 90) : (apiConfig.timeout || 90);
+  apiConfig.maxTokens = qs("apiMaxTokens") ? (Number(qs("apiMaxTokens").value) || 4096) : (apiConfig.maxTokens || 4096);
   try { localStorage.setItem(API_KEY, JSON.stringify(apiConfig)); } catch (e) {}
   updateEngineBadge();
   closeModal("apiModal");
