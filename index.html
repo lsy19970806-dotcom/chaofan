@@ -2846,72 +2846,90 @@ function formatFruitText(b) {
   return "无";
 }
 
+function mdSafe(v, fallback) {
+  if (v === undefined || v === null || v === "") return fallback === undefined ? "无" : fallback;
+  if (typeof v === "number" && !isFinite(v)) return fallback === undefined ? "0.00" : fallback;
+  return String(v);
+}
+function mdNum(v, digits) {
+  var n = Number(v);
+  if (!isFinite(n)) n = 0;
+  return n.toFixed(digits === undefined ? 2 : digits);
+}
+
 function buildCharMarkdown(c) {
   const d = torusHexDist(c.q, c.r, 0, 0);
-  const tStab = fmt(calcStability(c.trunk.diameter, c.trunk.height));
-  const branchMd = c.branches.map(b => {
-    const bStab = fmt(calcStability(b.diameter, b.length));
-    let flw = `  - **花朵：** ${formatFlowerText(b)}`;
-    if (b.flowerState !== "无") {
-      flw += `\n    - **花·能力名称：** ${b.flowerName}\n    - **花·能力描述：** ${b.flowerDesc}`;
+  const tStab = mdNum(calcStability(c.trunk.diameter, c.trunk.height));
+
+  const branches = (c.branches || []);
+  const branchMd = branches.map(function (b) {
+    const bStab = mdNum(calcStability(b.diameter, b.length));
+    const lines = [];
+    lines.push("- **" + mdSafe(b.code, "α?") + "**");
+    lines.push("  - **名称：** " + mdSafe(b.name));
+    lines.push("  - **描述：** " + mdSafe(b.desc));
+    lines.push("  - **长度：** " + mdNum(b.length));
+    lines.push("  - **直径：** " + mdNum(b.diameter));
+    lines.push("  - **稳定度：** " + bStab);
+    lines.push("  - **位置：** " + mdSafe(b.position));
+    lines.push("  - **叶片：** " + (Number(b.leaves) || 0) + " / " + (Number(b.maxLeaves) || 0));
+    lines.push("  - **花朵：** " + formatFlowerText(b));
+    if (b.flowerState && b.flowerState !== "无") {
+      lines.push("    - **名称：** " + mdSafe(b.flowerName));
+      lines.push("    - **描述：** " + mdSafe(b.flowerDesc));
     }
-    return `- **${b.code}**
-  - **名称：** ${b.name}
-  - **描述：** ${b.desc}
-  - **长度：** ${fmt(b.length)}
-  - **直径：** ${fmt(b.diameter)}
-  - **稳定度：** ${bStab}
-  - **位置：** ${b.position}
-  - **叶片：** ${b.leaves} / ${b.maxLeaves}
-${flw}
-  - **果实：** ${formatFruitText(b)}`;
-  }).join("\n");
+    lines.push("  - **果实：** " + formatFruitText(b));
+    return lines.join("\n");
+  }).join("\n") || "- 无";
 
-  const actPot = c.activePotion ? `- **名称：** ${c.activePotion.name}
-  - **配方：** ${c.activePotion.recipe}
-  - **用量及用法：** ${c.activePotion.usage}
-  - **施用时长：** ${c.activePotion.daysUsed}天` : "- 无";
+  function potionBlock(p) {
+    return [
+      "- **名称：** " + mdSafe(p.name),
+      "  - **配方：** " + mdSafe(p.recipe),
+      "  - **用量及用法：** " + mdSafe(p.usage),
+      "  - **施用时长：** " + (Number(p.daysUsed) || 0) + "天"
+    ].join("\n");
+  }
+  const actPot = c.activePotion ? potionBlock(c.activePotion) : "- 无";
+  const pastPot = (c.pastPotions && c.pastPotions.length) ? c.pastPotions.map(potionBlock).join("\n") : "- 无";
 
-  const pastPot = c.pastPotions.length > 0 ? c.pastPotions.map(p => `- **名称：** ${p.name}
-  - **配方：** ${p.recipe}
-  - **用量及用法：** ${p.usage}
-  - **施用时长：** ${p.daysUsed}天`).join("\n") : "- 无";
-
-  return `# 个人信息
-
-**姓名：** ${c.name}
-**当前坐标：** ${c.q}, ${c.r} 距圣树第${d}圈
-**精神土壤：** ${c.soil}
-**播种仪式：** ${c.ritual}
-
----
-
-# 当前天赋树状态
-
-## 根系
-- **扎根源头：** ${c.root.source}
-- **根系深度：** ${fmt(c.root.depth)}
-- **源头代价：** ${c.root.cost}
-
-## 主干
-- **名称：** ${c.trunk.name}
-- **描述：** ${c.trunk.desc}
-- **高度：** ${fmt(c.trunk.height)}
-- **直径：** ${fmt(c.trunk.diameter)}
-- **稳定度：** ${tStab}
-
-## 枝条
-${branchMd}
-
----
-
-# 魔药施用情况
-
-## 正在使用的魔药
-${actPot}
-
-## 曾经使用的魔药
-${pastPot}`;
+  return [
+    "# 个人信息",
+    "",
+    "**姓名：** " + mdSafe(c.name),
+    "**当前坐标：** (" + c.q + ", " + c.r + ") 第 " + d + " 圈层",
+    "**精神土壤：** " + mdSafe(c.soil),
+    "**播种仪式：** " + mdSafe(c.ritual),
+    "",
+    "---",
+    "",
+    "# 当前天赋树状态",
+    "",
+    "## 根系",
+    "- **扎根源头：** " + mdSafe(c.root && c.root.source),
+    "- **根系深度：** " + mdNum(c.root && c.root.depth),
+    "- **源头代价：** " + mdSafe(c.root && c.root.cost),
+    "",
+    "## 主干",
+    "- **名称：** " + mdSafe(c.trunk.name),
+    "- **描述：** " + mdSafe(c.trunk.desc),
+    "- **高度：** " + mdNum(c.trunk.height),
+    "- **直径：** " + mdNum(c.trunk.diameter),
+    "- **稳定度：** " + tStab,
+    "",
+    "## 枝条",
+    branchMd,
+    "",
+    "---",
+    "",
+    "# 魔药施用情况",
+    "",
+    "## 正在使用的魔药",
+    actPot,
+    "",
+    "## 曾经使用的魔药",
+    pastPot
+  ].join("\n");
 }
 
 function showMarkdownModal(type) {
@@ -3076,7 +3094,7 @@ function renderRight() {
       <div class="doc-row"><span class="doc-label">位置：</span>${esc(b.position)}</div>
       <div class="doc-row"><span class="doc-label">叶片：</span>${b.leaves} / ${b.maxLeaves}</div>
       <div class="doc-row"><span class="doc-label">花朵：</span>${esc(formatFlowerText(b))}</div>
-      ${b.flowerState !== "无" ? `<div style="padding-left:10px;color:#d6b4ff;"><div>· 花·能力名称：${esc(b.flowerName)}</div><div>· 花·能力描述：${esc(b.flowerDesc)}</div></div>` : ""}
+      ${b.flowerState !== "无" ? `<div style="padding-left:10px;color:#d6b4ff;"><div>· 名称：${esc(b.flowerName)}</div><div>· 描述：${esc(b.flowerDesc)}</div></div>` : ""}
       <div class="doc-row"><span class="doc-label">果实：</span>${esc(formatFruitText(b))} ${harv}</div>
     </div>`;
   }).join("");
