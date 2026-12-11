@@ -1030,6 +1030,15 @@ function calcCharVision(c) {
   return Math.min(33, Math.max(1, 1 + Math.floor(32 * Math.pow(ratio, 0.72) * aff)));
 }
 
+function leafCostMultiplier(charCP, enemyPower) {
+  const ratio = Number(enemyPower) / Math.max(1, Number(charCP) || 1);
+  if (ratio <= 0.15) return 0.08;
+  if (ratio <= 0.30) return 0.22;
+  if (ratio <= 0.60) return 0.45;
+  if (ratio <= 1.00) return 0.75;
+  return 1;
+}
+
 function calcStability(diam, lenOrHeight) {
   if (lenOrHeight <= 0.0001) return 0;
   return (diam / lenOrHeight) * 100;
@@ -1633,6 +1642,62 @@ async function evaluateSelectedMaterialsOdds() {
   }
 }
 
+let aiComboNote = "";
+
+function recyclePotion(potId) {
+  if (!G) return;
+  const idx = G.mother.potions.findIndex(p => p.id === potId);
+  if (idx < 0) return;
+  const p = G.mother.potions[idx];
+  if (G.chars.some(c => c.activePotion && c.activePotion.id === p.id)) {
+    return alert("这瓶魔药正在被超凡者施用，请先停用再拆解。");
+  }
+  if (!confirm("把【" + p.name + "】拆解回素材？\n它会以【" + p.grade + "级药渣】回到素材库，可用于二次乃至多次调配。")) return;
+  G.mother.potions.splice(idx, 1);
+  const baseName = String(p.name).replace(/^药渣·/, "");
+  const name = "药渣·" + baseName;
+  const ex = G.mother.materials.find(m => m.name === name);
+  if (ex) ex.count += 1;
+  else G.mother.materials.push({
+    name: name,
+    desc: "【" + p.grade + "级魔药】" + String(p.pharmacopoeia || p.recipe || "").slice(0, 36),
+    count: 1,
+    grade: p.grade,
+    fromPotion: true
+  });
+  selectedMats = selectedMats.filter(x => x !== name);
+  previewOdds = null;
+  aiComboNote = "";
+  addLog("♻️ 将【" + p.name + "】拆解为素材【" + name + "】，可回流进入二次调配。", "mystic");
+  saveGame(false);
+  renderAll();
+}
+
+async function aiFindBestCombo() {
+  if (!G) return;
+  const mats = G.mother.materials;
+  if (!mats.length) return alert("素材库是空的，先去狩猎怪物吧。");
+  if (mats.length < 2) return alert("至少要 2 种素材才谈得上配比。");
+  setBusy(true, "AI 正在通盘推演素材库，寻找高等级成药概率最高的配比……");
+  try {
+    const sys = "你是《黄金圣树》的炼金寻优师。玩家会给出当前全部素材清单，其中「药渣」是由已炼成的魔药拆解而来，带有等级。\n请从中挑出 2~4 种，使炼成 UR 或 SSR 级魔药的概率最高。\n规则：\n1. 只能从清单里挑，名称必须与清单完全一致。\n2. 高等级药渣能拉高上限，但也可能与低阶素材药性冲突；同源药渣反复叠加会互相稀释。\n3. 返回 JSON：\n{\"picks\":[\"素材名1\",\"素材名2\"],\"expected\":\"UR\",\"reason\":\"一句话说明这组配比为何最容易出高等级魔药，无括号\"}\nexpected 只能是 UR / SSR / SR 之一。";
+    const list = mats.map(m => ({ name: m.name, count: m.count, grade: m.grade || null, desc: m.desc || "" }));
+    const res = await callAI(sys, "当前素材库：" + JSON.stringify(list), 0.85);
+    const picks = (Array.isArray(res.picks) ? res.picks : []).filter(x => mats.some(m => m.name === x)).slice(0, 4);
+    if (picks.length < 2) throw new Error("AI 没能给出有效配比，请再试一次");
+    selectedMats = picks;
+    previewOdds = null;
+    aiComboNote = "【AI 寻优】" + cleanNoBracket(res.reason || "") + "（预判 " + (res.expected || "高等级") + " 概率最高）";
+    addLog("🧠 AI 通盘寻优，推荐配比：" + picks.join(" + "), "mystic");
+    renderLeft();
+    await evaluateSelectedMaterialsOdds();
+  } catch (e) {
+    alert("AI 寻优失败：" + e.message);
+  } finally {
+    setBusy(false);
+  }
+}
+
 function rollGradeFromOdds(odds) {
   const roll = Math.random() * 100;
   let acc = odds.UR;
@@ -1920,7 +1985,7 @@ async function resolveCombatByAI(c, enemy, isBoss = false) {
 1. "kill"：超凡者成功击杀目标。
 2. "monster_flee"：目标不敌或狡猾脱身逃往邻近区域，超凡者未能收获尸骸（仅小概率刮落少量素材）。
 3. "char_flee"：超凡者不敌，重伤溃逃（叶片大幅损耗或清零，主干稳定度受损，若使用了花朵可保命逼退强敌）。
-4. "char_dead"：超凡者陷入绝境或能力遭彻底克制，当场战死陨落！（注意：当敌我战力悬殊且无花朵保命、或超凡者状态极差强闯险境时，应果断判处战死；若战力占优则主要在 kill 与 monster_flee 间裁定）。
+4. "char_dead"：超凡者陷入绝境或能力遭彻底克制，当场战死陨落！（注意：当敌我战力悬殊且无花朵保命、或超凡者状态极差强闯险境时，应果断判处战死；若战力占优则主要在 kill 与 monster_flee 间裁定）。若对手战力不足己方三成，这只是轻松清剿，leafCost 必须在 0~3 之间。
 返回严格 JSON：
 {
   "outcome": "kill | monster_flee | char_flee | char_dead",
@@ -1942,7 +2007,8 @@ async function resolveCombatByAI(c, enemy, isBoss = false) {
       bloomBranch.flowerState = "已枯萎";
       bloomBranch.flowerCount = 0;
     }
-    consumeLeaves(c, Math.max(2, Math.round(res.leafCost || 15)));
+    const _leafMul = leafCostMultiplier(cp, enemyPower);
+    consumeLeaves(c, Math.max(1, Math.round((Number(res.leafCost) || 15) * _leafMul)));
 
     // β branch combat parsing progress
     for (const b of c.branches) {
@@ -2638,6 +2704,7 @@ async function dispatchSelectedCharTo(destQ, destR) {
 }
 
 function toggleSelectMat(name) {
+  aiComboNote = "";
   const idx = selectedMats.indexOf(name);
   if (idx >= 0) selectedMats.splice(idx, 1);
   else {
@@ -2835,7 +2902,7 @@ function renderLeft() {
     const mats = G.mother.materials.map(m => {
       const sel = selectedMats.includes(m.name);
       return `<div class="mat-check ${sel?'selected':''}" onclick="toggleSelectMat('${esc(m.name).replace(/'/g,"\\'")}')">
-        <div><strong>${esc(m.name)}</strong><div style="font-size:11px;color:var(--text-muted)">${esc(m.desc)}</div></div>
+        <div><strong>${esc(m.name)}</strong>${m.grade ? ' <span class="grade-' + m.grade + '">[' + m.grade + ']</span>' : ''}<div style="font-size:11px;color:var(--text-muted)">${esc(m.desc)}</div></div>
         <span style="white-space:nowrap;">×${m.count} ${sel?'✓':''}</span>
       </div>`;
     }).join("") || `<div style="color:var(--text-muted);margin-bottom:8px;">暂无炼金素材，请派遣超凡者探索视野并狩猎怪物。</div>`;
@@ -2855,7 +2922,8 @@ function renderLeft() {
       <div class="doc-box" style="border-color:#46335e;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
           <span><span class="grade-${p.grade}">[${p.grade}]</span> <strong>${esc(p.name)}</strong></span>
-          <button class="btn-primary" onclick="openFeedPotionModal('${p.id}')">鉴定适配度并喂服</button>
+          <span style="white-space:nowrap;"><button class="btn-primary" onclick="openFeedPotionModal('${p.id}')">鉴定适配度并喂服</button>
+            <button style="margin-left:6px" onclick="recyclePotion('${p.id}')">♻️ 拆解回素材</button></span>
         </div>
         <div class="doc-row"><span class="doc-label">配方：</span>${esc(p.recipe)}</div>
         <div class="doc-row"><span class="doc-label">用法：</span>${esc(p.usage)}</div>
@@ -2867,9 +2935,11 @@ function renderLeft() {
         <h1 style="color:#d0adff;"># 混沌魔药调配台</h1>
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">点选 1~4 种素材后，先由 AI 随机裁定成药概率（UR 极品 ~ N 纯副作用），再开炉炼制。</p>
         ${mats}
+        ${aiComboNote ? '<div style="font-size:11.5px;color:#ffd479;margin:6px 0;">' + esc(aiComboNote) + '</div>' : ''}
         ${oddsHtml}
         <div class="action-grid" style="margin-top:8px;margin-bottom:0;">
-          <button class="btn-purple" onclick="evaluateSelectedMaterialsOdds()" ${selectedMats.length===0?'disabled':''}>🔮 AI 测算成药概率</button>
+          <button class="btn-purple" onclick="aiFindBestCombo()">🧠 AI 寻优（最高概率配比）</button>
+          <button onclick="evaluateSelectedMaterialsOdds()" ${selectedMats.length===0?'disabled':''}>🔮 AI 测算成药概率</button>
           <button class="btn-primary" onclick="handleBrewPotion()" ${selectedMats.length===0?'disabled':''}>🔥 开炉熬制魔药</button>
         </div>
       </div>
@@ -3878,7 +3948,7 @@ async function squadCombat(sq, enemy, isBoss) {
   });
   setBusy(true, "⚔️ AI 正在裁定小队「" + sq.name + "」与「" + enemy.name + "」的战斗……");
   try {
-    var sys = "你是《黄金圣树》冷酷客观的战斗裁判。一支超凡者小队在野外遭遇了怪物或失控灾厄。请综合小队整体战力、成员能力互补程度、盛开花朵、地形与移速，从四种结局中裁定唯一结果：\n1. kill 成功击杀；2. monster_flee 目标脱身逃走；3. char_flee 小队重伤溃逃；4. char_dead 有成员当场战死。\n若小队协同互补则明显偏向有利结局，若协同相斥则更容易崩盘。\n返回严格 JSON：\n{\"outcome\":\"kill|monster_flee|char_flee|char_dead\",\"usedFlower\":false,\"leafCost\":20,\"diameterPenaltyRatio\":0.06,\"droppedMaterialOnFlee\":false,\"battleNarrative\":\"一句客观凌厉的战斗经过\"}";
+    var sys = "你是《黄金圣树》冷酷客观的战斗裁判。一支超凡者小队在野外遭遇了怪物或失控灾厄。请综合小队整体战力、成员能力互补程度、盛开花朵、地形与移速，从四种结局中裁定唯一结果：\n1. kill 成功击杀；2. monster_flee 目标脱身逃走；3. char_flee 小队重伤溃逃；4. char_dead 有成员当场战死。\n若小队协同互补则明显偏向有利结局，若协同相斥则更容易崩盘。若对手战力不足小队战力三成，这只是轻松清剿，leafCost 必须在 0~3 之间。\n返回严格 JSON：\n{\"outcome\":\"kill|monster_flee|char_flee|char_dead\",\"usedFlower\":false,\"leafCost\":20,\"diameterPenaltyRatio\":0.06,\"droppedMaterialOnFlee\":false,\"battleNarrative\":\"一句客观凌厉的战斗经过\"}";
     var usr = "地形：" + biome.name + "；\n小队「" + sq.name + "」共 " + mem.length + " 人，协同判定=" + (sq.ai ? sq.ai.verdict + "（倍率×" + sq.ai.synergy.toFixed(2) + "）" : "未鉴定") + "，综合战力 CP=" + fmt(cp) + "，均速=" + squadSpeed(sq) + "，视野=" + squadVision(sq) + "；\n" +
       mem.map(function (m, i) { return (i + 1) + ". " + m.name + "：主干【" + m.trunk.name + "】（" + m.trunk.desc + "），CP=" + fmt(calcTotalCP(m)) + "，叶片=" + totalLeaves(m).cur + "/" + totalLeaves(m).max; }).join("\n") +
       "；\n可用花朵极意=" + (bloom ? bloom.flowerName : "无") + "；\n对手：「" + enemy.name + "」（" + (isBoss ? "失控灾厄Boss" : enemy.desc) + "），强度=" + fmt(enemyPower) + "。";
@@ -3887,7 +3957,7 @@ async function squadCombat(sq, enemy, isBoss) {
     var narrative = cleanNoBracket(res.battleNarrative || "小队与目标在迷雾中激烈交锋");
 
     if (res.usedFlower && bloom) { bloom.flowerState = "已枯萎"; bloom.flowerCount = 0; }
-    var cost = Math.max(3, Math.round(res.leafCost || 18));
+    var cost = Math.max(1, Math.round((Number(res.leafCost) || 18) * leafCostMultiplier(cp, enemyPower)));
     mem.forEach(function (m) { consumeLeaves(m, Math.max(1, Math.round(cost / Math.max(1, mem.length * 0.6)))); });
 
     if (outcome === "kill") {
