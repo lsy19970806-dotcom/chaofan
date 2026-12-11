@@ -325,6 +325,7 @@
 .mr-chip.active{border-color:var(--accent-tree);background:#193328;color:#fff;box-shadow:0 0 0 1px var(--accent-tree) inset}
 .mr-chip .mr-ic{font-size:12px}
 .mr-chip .mr-cp{font-size:10.5px;color:var(--accent-gold)}
+.mr-chip .mr-ap{font-size:10.5px;color:#7ce0ff}
 .mr-chip .mr-mode{font-size:11px;opacity:.85}
 .mr-add{flex:0 0 auto;padding:6px 11px;border-radius:999px;background:#1d4d35;border:1px solid var(--accent-tree);
   color:#eafff2;font-size:12px;white-space:nowrap}
@@ -356,15 +357,14 @@
   <div class="brand">
     <span>🌳 黄金圣树</span>
     <span class="badge">1.0 · 千圈无缝星球 · 小队远征</span>
-    <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局灵焰消耗详情">
-      🪙 本局灵焰: <strong id="topTokens">0</strong>
+    <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局 token 用量">
+      🪙 本局 token 用量: <strong id="topTokens">0</strong>
     </div>
   </div>
   <div class="top-controls">
     <div class="day-box">纪元第 <span id="dayNum">1</span> 天</div>
     <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">推进下一天 (Space)</button>
     <button onclick="focusHex(0,0)">定位圣树(0,0)</button>
-    <button onclick="openModal('apiModal')">API 设置</button>
     <button onclick="saveGame(true)">保存</button>
     <button class="btn-danger" onclick="reopenNewWorldWizard()">新建世界</button>
   </div>
@@ -375,7 +375,6 @@
     <div class="tabs">
       <div class="tab active" onclick="switchLeftTab('tree', this)">圣树状态</div>
       <div class="tab" onclick="switchLeftTab('alchemy', this)">混沌炼金锅</div>
-      <div class="tab" onclick="switchLeftTab('log', this)">纪元编年史</div>
     </div>
     <div class="panel-body" id="leftBody"></div>
   </section>
@@ -390,10 +389,6 @@
 
     <div class="map-roster" id="mapRoster"></div>
     <div class="map-quick" id="mapQuick"></div>
-    <div class="map-hud">
-      <div><strong>无缝环形世界（半径 1000 圈）</strong> · 拖拽平移 / 滚轮缩放</div>
-      <div style="color:var(--text-muted);margin-top:2px;">仅在超凡者视野（高亮区）内可侦测怪物与灾厄；向东南西北远航越过极界将环绕地球回到城邦。</div>
-    </div>
     <div class="map-bottom">
       <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div>
       <div class="minimap-box">
@@ -406,7 +401,7 @@
   <section class="panel panel-right">
     <div class="tabs">
       <div class="tab active" onclick="switchRightTab('archive', this)">超凡者标准档案</div>
-      <div class="tab" onclick="switchRightTab('bosses', this)">视野内灾厄</div>
+      <div class="tab" onclick="switchRightTab('log', this)">纪元编年史</div>
     </div>
     <div class="panel-body" id="rightBody"></div>
   </section>
@@ -687,6 +682,7 @@ function setBusy(flag, msg = "正在推演世界法则……") {
   bar.classList.toggle("show", flag);
   const btn = document.getElementById("nextDayBtn");
   if (btn) btn.disabled = flag;
+  if (typeof updateAdvanceBtn === "function") updateAdvanceBtn();
 }
 
 function recordTokens(usage, promptStr, completionStr) {
@@ -1385,6 +1381,7 @@ function ensureDifficulty() {
     G.baseCP = Math.min((isFinite(mn) && mn > 0) ? Number(mn.toFixed(2)) : 12.5, 25);
   }
   rebalanceMonsters();
+  if (typeof resetDailyAP === "function") resetDailyAP();
 }
 
 function monsterVisionByPower(power, cap) {
@@ -1514,6 +1511,15 @@ async function aiGenerateKeywords() {
 }
 
 /* ==================== 播种仪式与初始超凡者 AI 生成（含移速/视野专精度评估） ==================== */
+const CN_SURNAMES = ["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎"];
+const CN_GIVEN = ["伟","芳","娜","敏","静","丽","强","磊","军","洋","勇","艳","杰","娟","涛","明","超","秀英","霞","平","刚","桂英","欣","悦","晨","阳","雪","琳","浩","宇","鑫","宁","嘉","怡","辰","菲","瑶","航","睿","佳","琪","泽","萱","博","楠","蕾","爽","子涵","雨桐","思远","一鸣"];
+function randomChineseName() {
+  const s = CN_SURNAMES[randInt(0, CN_SURNAMES.length - 1)];
+  let g = CN_GIVEN[randInt(0, CN_GIVEN.length - 1)];
+  if (g.length === 1 && Math.random() < 0.35) g = g + CN_GIVEN[randInt(0, CN_GIVEN.length - 1)].slice(0, 1);
+  return s + g;
+}
+
 async function confirmSeed() {
   if (G.mother.initialFruits <= 0) return alert("库存初始果实不足！");
   const k1 = document.getElementById("kw1").value.trim();
@@ -1533,7 +1539,7 @@ async function confirmSeed() {
 3. 评估该能力体系在【移动速度】上的先天专精度 speedAffinity（0.20~1.00，唯有极度擅长空间/疾行/流体/光影遁行的能力才接近 1.00）和【视野侦查】上的先天专精度 visionAffinity（0.20~1.00，唯有极度擅长全知/观测/回声/星象/感知的能力才接近 1.00）。
 返回 JSON：
 {
-  "name": "两到三字中文姓名",
+  "name": "姓名，2000至2010年间中国城市新生儿常见姓名风格，姓加名共2到3个汉字，用字日常自然，男女均可，严禁生僻字、复姓与西式译名，且与三个关键词、超凡能力、意象完全无关",
   "soil": "当下纯粹心理与精神状态客观描写，不关联能力",
   "ritual": "诡异邪典风格的完整播种仪式过程描写",
   "rootSource": "与圣树延伸未知维度相连的扎根源头名称",
@@ -1556,7 +1562,7 @@ async function confirmSeed() {
 
     const ch = {
       id: "c_" + Date.now() + "_" + randInt(10, 99),
-      name: cleanNoBracket(res.name || "无名者"),
+      name: cleanNoBracket(res.name || randomChineseName()),
       q: 0, r: 0,
       mode: "idle",
       coMeditateDays: 0,
@@ -1586,7 +1592,7 @@ async function confirmSeed() {
         desc: cleanNoBracket(res.branchDesc),
         length: bLen,
         diameter: Number((bLen * bStab / 100).toFixed(4)),
-        position: "主干中下段向阳侧",
+        position: "主干高度 " + Number((height * 0.22).toFixed(2)) + " 处",
         leaves: maxLeaves,
         maxLeaves,
         flowerState: "无",
@@ -1601,6 +1607,7 @@ async function confirmSeed() {
       pastPotions: []
     };
     G.chars.push(ch);
+    ch.ap = calcCharSpeed(ch);
     if (!G.baseCP) G.baseCP = Number(calcTotalCP(ch).toFixed(2));
     G.selectedCharId = ch.id;
     rebuildVision();
@@ -1940,12 +1947,12 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
 
     if (res.spawnBranch && c.branches.length < 9) {
       const bType = res.spawnBranch.type === "β" ? "β" : "α";
-      const idx = c.branches.filter(b => b.type === bType && !b.code.includes("-")).length + 1;
+      const newCode = nextBranchCode(c, bType);
       const bLen = Math.max(4.5, Number((c.trunk.height * rand(0.24, 0.46)).toFixed(2)));
       const bStab = bType === "β" ? randNonRound(0.95, 1.65) : randNonRound(1.35, 2.25);
       const maxLv = randInt(26, 56);
       c.branches.push({
-        code: `${bType}${idx}`,
+        code: newCode,
         type: bType,
         parsed: bType !== "β",
         parseProgress: bType === "β" ? 0 : 100,
@@ -1953,7 +1960,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
         desc: cleanNoBracket(res.spawnBranch.desc || "未知衍生能力"),
         length: bLen,
         diameter: Number((bLen * bStab / 100).toFixed(4)),
-        position: cleanNoBracket(res.spawnBranch.position || "主干中段"),
+        position: normalizeBranchPosition(c, res.spawnBranch.position),
         leaves: maxLv,
         maxLeaves: maxLv,
         flowerState: "无",
@@ -2238,8 +2245,38 @@ async function moveCharMultiSteps(c, destQ, destR, maxSteps) {
   }
 }
 
+/* ==================== 每日行动力 ==================== */
+function squadOfChar(c) { return (typeof getSquadOf === "function") ? getSquadOf(c) : null; }
+function charAP(c) { return Math.max(0, Math.floor(Number(c && c.ap) || 0)); }
+function squadAP(sq) { return Math.max(0, Math.floor(Number(sq && sq.ap) || 0)); }
+function resetDailyAP() {
+  if (!G) return;
+  for (const c of G.chars) { if (!squadOfChar(c)) c.ap = calcCharSpeed(c); }
+  for (const sq of (G.squads || [])) { sq.ap = squadSpeed(sq); squadMembers(sq).forEach(m => { m.ap = sq.ap; }); }
+  updateAdvanceBtn();
+}
+function canAdvance() {
+  if (!G || G.gameOver) return false;
+  const blocks = (mode, ap) => (mode === "idle" && ap > 0);
+  for (const c of G.chars) { if (squadOfChar(c)) continue; if (blocks(c.mode, charAP(c))) return false; }
+  for (const sq of (G.squads || [])) { if (blocks(sq.mode, squadAP(sq))) return false; }
+  return true;
+}
+function updateAdvanceBtn() {
+  const btn = document.getElementById("nextDayBtn");
+  if (!btn) return;
+  const ok = canAdvance();
+  btn.disabled = !ok || isBusy;
+  btn.textContent = ok ? "推进下一天 (Space)" : "行动力未用完";
+  btn.title = ok ? "" : "所有待命中的超凡者与小队把行动力用完后才能推进（自动远航/返程/冥想的单位会自动消耗）";
+}
+
 async function advanceDay() {
   if (!G || G.gameOver || isBusy) return;
+  if (!canAdvance()) {
+    alert("还有待命中的超凡者或小队没把行动力用完。\n请先给他们下达移动/远航/冥想指令，或让他们在原地待命到行动力耗尽。");
+    return;
+  }
   setBusy(true, `正在推演纪元第 ${G.day + 1} 天……`);
 
   try {
@@ -2559,6 +2596,7 @@ async function advanceDay() {
     }
 
     rebuildVision();
+    resetDailyAP();
     saveGame(false);
     renderAll();
     renderMiniMap();
@@ -2581,12 +2619,12 @@ async function aiGenerateGammaBranch(learner, teacher) {
 }`;
     const usr = `参悟者：「${learner.name}」主干【${learner.trunk.name}】（${learner.trunk.desc}）；交流对象：「${teacher.name}」主干【${teacher.trunk.name}】（${teacher.trunk.desc}）。`;
     const res = await callAI(sys, usr, 0.9);
-    const idx = learner.branches.filter(b => b.type === "γ").length + 1;
+    const code = nextBranchCode(learner, "γ");
     const bLen = Math.max(4.8, Number((learner.trunk.height * rand(0.25, 0.45)).toFixed(2)));
     const bStab = randNonRound(1.35, 2.25);
     const maxLv = randInt(28, 52);
     learner.branches.push({
-      code: `γ${idx}`,
+      code: code,
       type: "γ",
       parsed: true,
       parseProgress: 100,
@@ -2594,7 +2632,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
       desc: cleanNoBracket(res.desc || "借由同伴灵感催生的异种技法"),
       length: bLen,
       diameter: Number((bLen * bStab / 100).toFixed(4)),
-      position: cleanNoBracket(res.position || "主干上段向光处"),
+      position: normalizeBranchPosition(learner, res.position),
       leaves: maxLv,
       maxLeaves: maxLv,
       flowerState: "无",
@@ -2605,7 +2643,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
       fruitDaysLeft: 0,
       fruitCount: 0
     });
-    addLog(`✨ 【领悟催生】「${learner.name}」与「${teacher.name}」同格冥想交流，参悟长出新枝条【γ${idx} ${cleanNoBracket(res.name)}】！`, "mystic");
+    addLog(`✨ 【领悟催生】「${learner.name}」与「${teacher.name}」同格冥想交流，参悟长出新枝条【${code} ${cleanNoBracket(res.name)}】！`, "mystic");
   } catch (e) {
     console.warn("γ枝条生成失败:", e);
   } finally {
@@ -2678,7 +2716,7 @@ async function awakenWithInheritedFruit(fruitId) {
   setBusy(true, "圣树意志正在为传承果实构筑新超凡者……");
   try {
     const res = await callAI(
-      `根据传承果实的印记描述，生成继承该力量的全新超凡者档案（无括号，无未来预测词）。返回 JSON：{"name":"姓名","soil":"当下心理状态","ritual":"吞服传承果实的诡秘仪式","rootSource":"根系源头","rootCost":"汲取力量的代价","trunkName":"主干名称","branchName":"初始α1名称","speedAffinity":0.45,"visionAffinity":0.45}`,
+      `根据传承果实的印记描述，生成继承该力量的全新超凡者档案（无括号，无未来预测词）。返回 JSON：{"name":"姓名，2000至2010年间中国城市新生儿常见姓名风格，姓加名共2到3个汉字，男女均可，严禁生僻字与西式译名，且与能力完全无关","soil":"当下心理状态","ritual":"吞服传承果实的诡秘仪式","rootSource":"根系源头","rootCost":"汲取力量的代价","trunkName":"主干名称","branchName":"初始α1名称","speedAffinity":0.45,"visionAffinity":0.45}`,
       `传承果实：${f.name}，能力印记：${f.desc}`,
       0.9
     );
@@ -2688,7 +2726,7 @@ async function awakenWithInheritedFruit(fruitId) {
     const maxLv = randInt(28, 48);
     const ch = {
       id: "c_" + Date.now(),
-      name: cleanNoBracket(res.name || "承印者"),
+      name: cleanNoBracket(res.name || randomChineseName()),
       q: 0, r: 0, mode: "idle", coMeditateDays: 0, lignified: false, demigodAnnounced: false,
       speedAffinity: Math.min(1, Math.max(0.15, Number(res.speedAffinity) || 0.45)),
       visionAffinity: Math.min(1, Math.max(0.15, Number(res.visionAffinity) || 0.45)),
@@ -2707,6 +2745,7 @@ async function awakenWithInheritedFruit(fruitId) {
       activePotion: null, pastPotions: []
     };
     G.chars.push(ch);
+    ch.ap = calcCharSpeed(ch);
     G.selectedCharId = ch.id;
     rebuildVision();
     addLog(`🌱 凡人「${ch.name}」吞下传承果实觉醒主干【${ch.trunk.name}】！`, "good");
@@ -2724,25 +2763,25 @@ function graftFruitToChar(fruitId, charId) {
   const c = G.chars.find(x => x.id === charId);
   if (idx < 0 || !c) return;
   const f = G.mother.inheritedFruits.splice(idx, 1)[0];
-  const dIdx = c.branches.filter(b => b.type === "δ").length + 1;
+  const dCode = nextBranchCode(c, "δ");
   const len = Math.max(5.2, Number((f.refLength * rand(0.88, 1.25)).toFixed(2)));
   const st = randNonRound(1.25, 2.15);
   const maxLv = randInt(30, 52);
   c.branches.push({
-    code: `δ${dIdx}`,
+    code: dCode,
     type: "δ",
     parsed: true, parseProgress: 100,
     name: cleanNoBracket(f.name),
     desc: f.desc,
     length: len,
     diameter: Number((len * st / 100).toFixed(4)),
-    position: c.trunk.height < 30 ? "主干基部低位嫁接切口" : "主干中上段嫁接切口",
+    position: normalizeBranchPosition(c, null, c.trunk.height < 30 ? 0.12 : 0.62),
     leaves: maxLv, maxLeaves: maxLv,
     flowerState: "无", flowerCount: 0, flowerName: "嫁接盛放", flowerDesc: f.desc,
     fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
   });
   closeModal("fruitModal");
-  addLog(`🧬 「${c.name}」成功嫁接传承果实，长出外源枝条 δ${dIdx}！`, "mystic");
+  addLog(`🧬 「${c.name}」成功嫁接传承果实，长出外源枝条 ${dCode}！`, "mystic");
   checkUsurpationAndStability(c);
   saveGame(false);
   renderAll();
@@ -2751,18 +2790,21 @@ function graftFruitToChar(fruitId, charId) {
 async function dispatchSelectedCharTo(destQ, destR) {
   if (isBusy) return;
   const c = G.chars.find(x => x.id === G.selectedCharId);
-  if (!c) return alert("请先选择一名超凡者！");
-  const spd = calcCharSpeed(c);
+  if (!c) return alert("请先在沙盒页顶部的名单里选中一名超凡者！");
+  if (squadOfChar(c)) return alert("这名超凡者已在小队中，请直接指挥小队。");
+  const ap = charAP(c);
   const dist = torusHexDist(c.q, c.r, destQ, destR);
   if (dist === 0) return;
-  if (dist > spd) return alert(`目标距离 ${dist} 格，超出了「${c.name}」当前单日最大移动速度（${spd} 格/天）！请选择 ${spd} 格以内的地块或开启自动探索。`);
+  if (dist > ap) return alert("行动力不足：剩余 " + ap + " 格，目标距离 " + dist + " 格。");
   if (totalLeaves(c).cur <= 0) return alert("该超凡者叶片已耗尽，请先原地驻扎冥想！");
 
   c.mode = "idle";
-  setBusy(true, `正在派遣「${c.name}」向 (${destQ}, ${destR}) 疾行……`);
-  await moveCharMultiSteps(c, destQ, destR, spd);
+  c.ap = Math.max(0, ap - dist);
+  setBusy(true, "正在派遣「" + c.name + "」向 (" + destQ + ", " + destR + ") 行进……");
+  await moveCharMultiSteps(c, destQ, destR, dist);
   setBusy(false);
-  await advanceDay();
+  saveGame(false);
+  renderAll();
 }
 
 function toggleSelectMat(name) {
@@ -2857,30 +2899,55 @@ function mdNum(v, digits) {
   return n.toFixed(digits === undefined ? 2 : digits);
 }
 
+function nextBranchCode(c, type) {
+  var max = 0;
+  (c.branches || []).forEach(function (b) {
+    if (b.type !== type) return;
+    var m = String(b.code || "").match(/(\d+)\s*$/);
+    if (m) max = Math.max(max, parseInt(m[1], 10));
+  });
+  return type + (max + 1);
+}
+function normalizeBranchPosition(c, raw, ratio) {
+  var s = String(raw || "").trim();
+  /* 形如「主干高度 31.20 处」「α1 枝条长度 40.10 处」都保留 */
+  if (s && /[\d.]/.test(s) && s.indexOf("处") >= 0) return s;
+  var r = (typeof ratio === "number") ? ratio : (0.18 + ((String(raw || "x").length * 37) % 55) / 100);
+  r = Math.min(0.9, Math.max(0.1, r));
+  return "主干高度 " + (c.trunk.height * r).toFixed(2) + " 处";
+}
+
 function buildCharMarkdown(c) {
-  const d = torusHexDist(c.q, c.r, 0, 0);
   const tStab = mdNum(calcStability(c.trunk.diameter, c.trunk.height));
+
+  function flowerLines(b) {
+    const state = String(b.flowerState || "无");
+    const head = "  - **花朵：** " + (state === "已绽放" ? ("已绽放：" + (Number(b.flowerCount) || 0) + "朵") : state);
+    const out = [head];
+    if (state === "已绽放" || state === "已枯萎") {
+      out.push("    - **花·能力名称：** " + mdSafe(b.flowerName));
+      let desc = mdSafe(b.flowerDesc);
+      if (state === "已枯萎") desc = "该花当前已枯萎，无法使用。原本对应的能力是：" + desc;
+      out.push("    - **花·能力描述：** " + desc);
+    }
+    return out;
+  }
 
   const branches = (c.branches || []);
   const branchMd = branches.map(function (b) {
-    const bStab = mdNum(calcStability(b.diameter, b.length));
-    const lines = [];
-    lines.push("- **" + mdSafe(b.code, "α?") + "**");
-    lines.push("  - **名称：** " + mdSafe(b.name));
-    lines.push("  - **描述：** " + mdSafe(b.desc));
-    lines.push("  - **长度：** " + mdNum(b.length));
-    lines.push("  - **直径：** " + mdNum(b.diameter));
-    lines.push("  - **稳定度：** " + bStab);
-    lines.push("  - **位置：** " + mdSafe(b.position));
-    lines.push("  - **叶片：** " + (Number(b.leaves) || 0) + " / " + (Number(b.maxLeaves) || 0));
-    lines.push("  - **花朵：** " + formatFlowerText(b));
-    if (b.flowerState && b.flowerState !== "无") {
-      lines.push("    - **名称：** " + mdSafe(b.flowerName));
-      lines.push("    - **描述：** " + mdSafe(b.flowerDesc));
-    }
-    lines.push("  - **果实：** " + formatFruitText(b));
-    return lines.join("\n");
-  }).join("\n") || "- 无";
+    const rows = [];
+    rows.push("- **" + mdSafe(b.code, "α1") + "**");
+    rows.push("  - **名称：** " + mdSafe(b.name));
+    rows.push("  - **描述：** " + mdSafe(b.desc));
+    rows.push("  - **长度：** " + mdNum(b.length));
+    rows.push("  - **直径：** " + mdNum(b.diameter));
+    rows.push("  - **稳定度：** " + mdNum(calcStability(b.diameter, b.length)));
+    rows.push("  - **位置：** " + normalizeBranchPosition(c, b.position));
+    rows.push("  - **叶片：** " + (Number(b.leaves) || 0) + " / " + (Number(b.maxLeaves) || 0));
+    flowerLines(b).forEach(function (x) { rows.push(x); });
+    rows.push("  - **果实：** " + formatFruitText(b));
+    return rows.join("\n");
+  }).join("\n\n") || "- 无";
 
   function potionBlock(p) {
     return [
@@ -2891,14 +2958,16 @@ function buildCharMarkdown(c) {
     ].join("\n");
   }
   const actPot = c.activePotion ? potionBlock(c.activePotion) : "- 无";
-  const pastPot = (c.pastPotions && c.pastPotions.length) ? c.pastPotions.map(potionBlock).join("\n") : "- 无";
+  const pastPot = (c.pastPotions && c.pastPotions.length) ? c.pastPotions.map(potionBlock).join("\n\n") : "- 无";
 
   return [
     "# 个人信息",
     "",
     "**姓名：** " + mdSafe(c.name),
-    "**当前坐标：** (" + c.q + ", " + c.r + ") 第 " + d + " 圈层",
+    "**当前坐标：** (" + c.q + ", " + c.r + ") 第 " + torusHexDist(c.q, c.r, 0, 0) + " 圈层",
+    "",
     "**精神土壤：** " + mdSafe(c.soil),
+    "",
     "**播种仪式：** " + mdSafe(c.ritual),
     "",
     "---",
@@ -3026,34 +3095,31 @@ function renderLeft() {
       <h2 style="font-size:13px;color:var(--accent-gold);margin:10px 0 6px;">魔药库存 (${G.mother.potions.length})</h2>
       ${pots}
     `;
-  } else {
-    el.innerHTML = G.logs.map(l => {
-      const cls = l.type === "danger" ? "log-danger" : l.type === "good" ? "log-good" : l.type === "mystic" ? "log-mystic" : "";
-      return `<div class="log-item ${cls}"><span class="log-day">[第${l.day}天]</span>${esc(l.text)}</div>`;
-    }).join("");
   }
 }
 
 function renderRight() {
   if (!G) return;
   const el = document.getElementById("rightBody");
-  if (rightTab === "bosses") {
-    const visibleBosses = G.bosses.filter(b => visibleSet.has(`${b.q},${b.r}`));
-    const hiddenCount = G.bosses.length - visibleBosses.length;
-    let html = `<div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">仅显示处于麾下超凡者或圣树<strong>当前视野内</strong>的失控灾厄${hiddenCount > 0 ? `（另有 ${hiddenCount} 尊灾厄潜伏于战争迷雾中）` : ""}。</div>`;
-    if (visibleBosses.length === 0) {
-      html += `<div class="doc-box">当前视野范围内未侦测到失控灾厄。</div>`;
-    } else {
-      html += visibleBosses.map(bs => `
-        <div class="doc-box" style="border-color:var(--accent-blood);">
-          <h1 style="color:#ff8787;">☠️ ${esc(bs.name)}</h1>
-          <div class="doc-row"><span class="doc-label">坐标：</span>(${bs.q}, ${bs.r}) · 距圣树 ${torusHexDist(bs.q,bs.r,0,0)} 格</div>
-          <div class="doc-row"><span class="doc-label">战力估值：</span>${fmt(calcTotalCP(bs))}</div>
-          <div class="doc-row"><span class="doc-label">主干：</span>${esc(bs.trunk.name)} · 高度 ${fmt(bs.trunk.height)}</div>
-          <button style="margin-top:6px;" onclick="focusHex(${bs.q},${bs.r})">定位视野目标</button>
-        </div>
-      `).join("");
+  if (rightTab === "log") {
+    const visibleBosses = G.bosses.filter(b => visibleSet.has(b.q + "," + b.r));
+    const hidden = G.bosses.length - visibleBosses.length;
+    let html = "";
+    if (G.bosses.length > 0) {
+      html += '<div class="doc-box" style="border-color:var(--accent-blood);">' +
+        '<h1 style="color:#ff8787;">☠️ 视野内灾厄</h1>' +
+        '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">仅显示当前视野内的失控灾厄' + (hidden > 0 ? '（另有 ' + hidden + ' 尊潜伏于战争迷雾中）' : '') + '</div>' +
+        (visibleBosses.length
+          ? visibleBosses.map(bs => '<div class="doc-row"><b>' + esc(bs.name) + '</b> · (' + bs.q + ', ' + bs.r + ') 距圣树 ' + torusHexDist(bs.q, bs.r, 0, 0) + ' 格 · 战力 ' + fmt(calcTotalCP(bs)) + ' · <a href="javascript:void(0)" style="color:#8be8b9" onclick="focusHex(' + bs.q + ',' + bs.r + ')">定位</a></div>').join("")
+          : '<div class="doc-row" style="color:var(--text-muted);">当前视野内未侦测到失控灾厄。</div>') +
+        '</div>';
     }
+    html += G.logs.length
+      ? G.logs.map(l => {
+          const cls = l.type === "danger" ? "log-danger" : l.type === "good" ? "log-good" : l.type === "mystic" ? "log-mystic" : "";
+          return '<div class="log-item ' + cls + '"><span class="log-day">[第' + l.day + '天]</span>' + esc(l.text) + '</div>';
+        }).join("")
+      : '<div class="doc-box">编年史尚为空白。</div>';
     el.innerHTML = html;
     return;
   }
@@ -3229,6 +3295,7 @@ function renderAll() {
   renderHexInspector();
   drawMap();
   if (typeof renderMapRoster === "function") renderMapRoster();
+  if (typeof updateAdvanceBtn === "function") updateAdvanceBtn();
 }
 
 /* ==================== 文明6风格视口裁剪六边形渲染引擎（千圈流畅无缝环绕） ==================== */
@@ -3837,6 +3904,8 @@ async function createSquadFromPicks() {
     c.q = sq.q; c.r = sq.r;
   });
   G.squads.push(sq);
+  sq.ap = squadSpeed(sq);
+  mem.forEach(function (c) { c.ap = sq.ap; });
   squadPicks = [];
   G.selectedSquadId = sq.id;
   G.selectedCharId = sq.leaderId;
@@ -4005,17 +4074,19 @@ async function dispatchSquadTo(destQ, destR) {
   if (!sq) return alert("请先在上方名单里选中一支小队。");
   var mem = squadMembers(sq);
   if (!mem.length) return;
-  var spd = squadSpeed(sq);
+  var ap = squadAP(sq);
   var dist = torusHexDist(mem[0].q, mem[0].r, destQ, destR);
   if (dist === 0) return;
-  if (dist > spd) return alert("目标距离 " + dist + " 格，超出小队单日最大移动速度（" + spd + " 格/天，取全队最慢）。");
+  if (dist > ap) return alert("行动力不足：小队剩余 " + ap + " 格，目标距离 " + dist + " 格（上限取全队最慢者）。");
   if (mem.every(function (m) { return totalLeaves(m).cur <= 0; })) return alert("小队叶片已耗尽，请先驻扎冥想。");
   sq.mode = "idle";
-  mem.forEach(function (m) { m.mode = "idle"; });
+  sq.ap = Math.max(0, squadAP(sq) - dist);
+  mem.forEach(function (m) { m.mode = "idle"; m.ap = sq.ap; });
   setBusy(true, "小队「" + sq.name + "」正在向 (" + destQ + ", " + destR + ") 疾行……");
-  await moveSquadTo(sq, destQ, destR, spd);
+  await moveSquadTo(sq, destQ, destR, dist);
   setBusy(false);
-  await advanceDay();
+  saveGame(false);
+  renderAll();
 }
 
 /* --- 小队战斗：先算协同倍率，再交给 AI 裁定四结局 --- */
@@ -4120,7 +4191,8 @@ function renderMapRoster() {
     chips += '<div class="mr-chip ' + (act ? "active" : "") + '" onclick="selectUnit(&quot;squad&quot;,&quot;' + sq.id + '&quot;)">' +
       '<span class="mr-ic">🛡</span><b>' + esc(sq.name) + '</b>' +
       '<span class="mr-mode">' + mem.length + '人' + (icons[sq.mode] || "") + '</span>' +
-      '<span class="mr-cp">' + Math.round(squadPower(sq)) + '</span></div>';
+      '<span class="mr-cp">' + Math.round(squadPower(sq)) + '</span>' +
+      '<span class="mr-ap">⚡' + squadAP(sq) + '</span></div>';
   });
   G.chars.forEach(function (c) {
     if (getSquadOf(c)) return;
@@ -4128,7 +4200,8 @@ function renderMapRoster() {
     chips += '<div class="mr-chip ' + (act ? "active" : "") + '" onclick="selectUnit(&quot;char&quot;,&quot;' + c.id + '&quot;)">' +
       '<span class="mr-ic">🧙</span><b>' + esc(c.name) + '</b>' +
       '<span class="mr-mode">' + (icons[c.mode] || "") + '</span>' +
-      '<span class="mr-cp">' + Math.round(calcTotalCP(c)) + '</span></div>';
+      '<span class="mr-cp">' + Math.round(calcTotalCP(c)) + '</span>' +
+      '<span class="mr-ap">⚡' + charAP(c) + '</span></div>';
   });
   el.innerHTML = '<div class="mr-scroll">' + (chips || '<span style="font-size:11.5px;color:var(--text-muted);padding:4px 2px;">尚无超凡者</span>') + '</div>' +
     '<button class="mr-add" onclick="openSquadModal()">＋组队</button>';
@@ -4138,8 +4211,8 @@ function renderMapRoster() {
   var c = sq ? null : G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
   if (!sq && !c) { qk.innerHTML = ""; return; }
   var mode = sq ? sq.mode : c.mode;
-  var label = sq ? ('🛡 ' + sq.name + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格' + (sq.ai ? ' · ' + sq.ai.verdict + ' ×' + sq.ai.synergy.toFixed(2) : ''))
-                 : ('🧙 ' + c.name + ' · ' + calcCharSpeed(c) + ' 格/天 · 视野 ' + calcCharVision(c) + ' 格');
+  var label = sq ? ('🛡 ' + sq.name + ' · 行动力 ' + squadAP(sq) + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格' + (sq.ai ? ' · ' + sq.ai.verdict + ' ×' + sq.ai.synergy.toFixed(2) : ''))
+                 : ('🧙 ' + c.name + ' · 行动力 ' + charAP(c) + ' · 视野 ' + calcCharVision(c) + ' 格');
   qk.innerHTML = '<span class="q-name">' + esc(label) + '</span>' +
     '<button class="' + (mode === "explore" ? "on" : "") + '" onclick="setUnitMode(&quot;explore&quot;)">🧭 远航狩猎</button>' +
     '<button class="' + (mode === "meditate" ? "on" : "") + '" onclick="setUnitMode(&quot;meditate&quot;)">🧘 驻扎冥想</button>' +
