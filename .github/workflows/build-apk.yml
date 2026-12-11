@@ -35,7 +35,7 @@ jobs:
           cp index.html app/www/index.html
           cd app
           printf '%s' '{"name":"chaofan-mother-tree","version":"1.0.0","private":true,"dependencies":{"@capacitor/core":"^6.2.0","@capacitor/cli":"^6.2.0","@capacitor/android":"^6.2.0"}}' > package.json
-          printf '%s' '{"appId":"com.mothertree.chaofan","appName":"超凡母树","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}},"server":{"androidScheme":"https"},"android":{"allowMixedContent":true,"backgroundColor":"#070a09"}}' > capacitor.config.json
+          printf '%s' '{"appId":"com.mothertree.chaofan","appName":"黄金圣树","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}},"server":{"androidScheme":"https"},"android":{"allowMixedContent":true,"backgroundColor":"#070a09"}}' > capacitor.config.json
           npm install --no-audit --no-fund
           npx cap add android
 
@@ -52,13 +52,15 @@ jobs:
           if (!s.includes('screenOrientation')) {
             s = s.replace(/<activity\s/, '<activity android:screenOrientation="portrait" ');
           }
+          // 桌面图标下的应用名：直接写死在 Manifest，绕过 strings.xml 的任何缓存/差异
+          s = s.replace(/android:label="[^"]*"/g, 'android:label="黄金圣树"');
           fs.writeFileSync(mp, s);
           const sp = 'android/app/src/main/res/values/strings.xml';
           let t = fs.readFileSync(sp, 'utf8');
-          t = t.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">超凡母树</string>');
-          t = t.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">超凡母树</string>');
+          t = t.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">黄金圣树</string>');
+          t = t.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">黄金圣树</string>');
           fs.writeFileSync(sp, t);
-          console.log('补丁完成');
+          console.log('补丁完成：应用名 = 黄金圣树');
           JS
 
       - name: 6/9 编译 APK
@@ -81,7 +83,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: 超凡母树 APK v1.0.${{ github.run_number }}
+          name: 黄金圣树 APK v1.0.${{ github.run_number }}
           body: 下载下面的 chaofan-mother-tree.apk，传到手机点击安装即可。
           files: chaofan-mother-tree.apk
         env:
