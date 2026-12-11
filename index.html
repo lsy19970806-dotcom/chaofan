@@ -315,6 +315,16 @@
 .m-map-tools{display:none}
 @media (max-width: 900px){ .m-map-tools{display:flex} }
 
+/* ============ 事件弹窗 ============ */
+.event-stack{position:absolute;top:84px;right:8px;width:268px;max-width:62vw;display:flex;flex-direction:column;gap:6px;z-index:9;pointer-events:none}
+.event-card{pointer-events:auto;background:rgba(14,20,18,.96);border:1px solid var(--border-bright);border-left:3px solid var(--accent-tree);border-radius:8px;padding:7px 9px;font-size:11.5px;line-height:1.5;color:var(--text-main);box-shadow:0 6px 18px rgba(0,0,0,.55);animation:evIn .2s ease-out}
+.event-card.danger{border-left-color:var(--accent-blood)}
+.event-card.good{border-left-color:var(--accent-tree)}
+.event-card.mystic{border-left-color:var(--accent-purple)}
+.event-card .ev-head{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;color:var(--muted,#8ba39a);margin-bottom:2px}
+.event-card .ev-x{background:none;border:0;color:#8ba39a;font-size:13px;line-height:1;padding:0 2px}
+@keyframes evIn{from{transform:translateX(14px);opacity:0}to{transform:none;opacity:1}}
+
 /* ============ 顶部人物/小队名单 + 快捷指令 ============ */
 .map-roster{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:7}
 .mr-scroll{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none;padding:1px 0}
@@ -344,6 +354,7 @@
 .sq-tag.good{background:#1b3a2a;color:#7fe6b4}
 .sq-tag.bad{background:#3d1d1d;color:#ff9e9e}
 @media (max-width:900px){
+  .event-stack{top:104px;width:210px;font-size:11px}
   .map-hud{top:78px}
   .m-map-tools{top:116px}
   .mr-chip{font-size:11.5px;padding:5px 8px}
@@ -387,12 +398,13 @@
       <button onclick="centerMap();drawMap()">◎</button>
     </div>
 
+    <div class="event-stack" id="eventStack"></div>
     <div class="map-roster" id="mapRoster"></div>
     <div class="map-quick" id="mapQuick"></div>
     <div class="map-bottom">
       <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div>
       <div class="minimap-box">
-        <div style="font-size:11px;color:var(--text-muted);">全球环面微缩图 (点击跳转)</div>
+        <div style="font-size:11px;color:var(--text-muted);">全球微缩图 (点击跳转)</div>
         <canvas id="miniCanvas" width="168" height="112"></canvas>
       </div>
     </div>
@@ -496,6 +508,18 @@
     <div class="modal-footer">
       <button class="btn-primary" onclick="copyMarkdown()">一键复制 Markdown</button>
       <button onclick="closeModal('mdModal')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Recycle Potion Modal -->
+<div class="modal-backdrop" id="recycleModal">
+  <div class="modal">
+    <div class="modal-header"><span>拆解魔药 · 回炉为素材</span><button onclick="closeModal('recycleModal')">✕</button></div>
+    <div class="modal-content" id="recycleBody"></div>
+    <div class="modal-footer">
+      <button onclick="closeModal('recycleModal')">取消</button>
+      <button class="btn-primary" onclick="confirmRecycle()">确认拆解</button>
     </div>
   </div>
 </div>
@@ -1035,6 +1059,15 @@ function leafCostMultiplier(charCP, enemyPower) {
   return 1;
 }
 
+function powerLabel(power) {
+  var r = Number(power) / Math.max(1, baseCharCP());
+  if (r < 0.30) return "气息微弱";
+  if (r < 0.70) return "气息平常";
+  if (r < 1.20) return "气息凶险";
+  if (r < 2.50) return "气息骇人";
+  return "气息不可名状";
+}
+
 function calcStability(diam, lenOrHeight) {
   if (lenOrHeight <= 0.0001) return 0;
   return (diam / lenOrHeight) * 100;
@@ -1125,7 +1158,7 @@ function renderWizardStep() {
   } else if (wizardStep === 2) {
     const s = pendingMapSettings;
     body.innerHTML = `
-      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 环面无缝星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到城邦圣树 (0, 0)。</p>
+      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到城邦圣树 (0, 0)。</p>
       <div class="grid-2">
         <div>
           <label>大陆形态</label>
@@ -1684,15 +1717,32 @@ async function evaluateSelectedMaterialsOdds() {
 
 let aiComboNote = "";
 
+let pendingRecycleId = null;
+
 function recyclePotion(potId) {
   if (!G) return;
-  const idx = G.mother.potions.findIndex(p => p.id === potId);
-  if (idx < 0) return;
-  const p = G.mother.potions[idx];
+  const p = G.mother.potions.find(x => x.id === potId);
+  if (!p) return;
   if (G.chars.some(c => c.activePotion && c.activePotion.id === p.id)) {
     return alert("这瓶魔药正在被超凡者施用，请先停用再拆解。");
   }
-  if (!confirm("把【" + p.name + "】拆解回素材？\n它会以【" + p.grade + "级药渣】回到素材库，可用于二次乃至多次调配。")) return;
+  pendingRecycleId = potId;
+  document.getElementById("recycleBody").innerHTML =
+    '<div class="doc-box" style="border-color:#46335e;">' +
+      '<div><span class="grade-' + p.grade + '">[' + p.grade + ']</span> <strong>' + esc(p.name) + '</strong></div>' +
+      '<div class="doc-row"><span class="doc-label">配方：</span>' + esc(p.recipe) + '</div>' +
+      '<div class="doc-row"><span class="doc-label">药力剩余：</span>' + (p.daysLeft === undefined ? '—' : p.daysLeft) + ' / ' + (p.maxDays || '—') + ' 天</div>' +
+    '</div>' +
+    '<p style="font-size:13px;line-height:1.75;color:var(--text-main);">将这瓶魔药倒入研钵碾碎，它会化为 ' +
+    '<strong style="color:#c9a9ff;">【' + p.grade + ' 级药渣】</strong> 回到素材库。<br>药渣可以再次投入炼金锅，与其它素材一同参与二次、三次调配。</p>';
+  openModal("recycleModal");
+}
+
+function confirmRecycle() {
+  const potId = pendingRecycleId;
+  const idx = G.mother.potions.findIndex(x => x.id === potId);
+  if (idx < 0) { closeModal("recycleModal"); return; }
+  const p = G.mother.potions[idx];
   G.mother.potions.splice(idx, 1);
   const baseName = String(p.name).replace(/^药渣·/, "");
   const name = "药渣·" + baseName;
@@ -1709,6 +1759,8 @@ function recyclePotion(potId) {
   previewOdds = null;
   aiComboNote = "";
   addLog("♻️ 将【" + p.name + "】拆解为素材【" + name + "】，可回流进入二次调配。", "mystic");
+  pendingRecycleId = null;
+  closeModal("recycleModal");
   saveGame(false);
   renderAll();
 }
@@ -2386,7 +2438,7 @@ async function advanceDay() {
       const lf = totalLeaves(c);
       if (c.mode === "explore" && lf.max > 0 && lf.cur / lf.max < 0.20) {
         c.mode = torusHexDist(c.q, c.r, 0, 0) <= calcCharSpeed(c) * 3 ? "return" : "meditate";
-        addLog(`🍃 「${c.name}」叶片低于 20%，自动切换为${c.mode === "return" ? "返程回城" : "原地驻扎冥想"}。`, "normal");
+        addLog(`🍃 「${c.name}」叶片低于 20%，自动切换为${c.mode === "return" ? "返程回城" : "原地冥想"}。`, "normal");
       }
 
       const spd = calcCharSpeed(c);
@@ -2407,6 +2459,8 @@ async function advanceDay() {
         }
       } else if (c.mode === "meditate" || (c.mode === "idle" && c.q === 0 && c.r === 0)) {
         const rate = (c.q === 0 && c.r === 0) ? 12 : 6;        for (const b of c.branches) b.leaves = Math.min(b.maxLeaves, b.leaves + rate);
+      } else if (c.mode === "train") {
+        await trainTick(c);
       } else if (c.mode === "explore") {
         const cp = calcTotalCP(c);
         const vis = calcCharVision(c);
@@ -2439,7 +2493,7 @@ async function advanceDay() {
       }
     }
 
-    // 3. 同格驻扎冥想触发 AI 领悟 γ 枝条
+    // 3. 同格冥想触发 AI 领悟 γ 枝条
     const medGroups = {};
     for (const c of G.chars) {
       if (c.mode === "meditate" || (c.q === 0 && c.r === 0 && c.mode === "idle")) {
@@ -2538,12 +2592,20 @@ async function advanceDay() {
           if (visibleSet.has(destKey) && actionType === "flee") {
             addLog("👁️ 视野内的【" + m.name + "】察觉到「" + nearestChar.name + "」的气息威压，主动向远方逃遁。", "normal");
           }
-          // 若追击踏入超凡者所在格，立即爆发遭遇战！
-          if (m.q === nearestChar.q && m.r === nearestChar.r && G.chars.find(x => x.id === nearestChar.id)) {
-            addLog("🐺 视野敏锐的【" + m.name + "】主动追上并扑向了「" + nearestChar.name + "」！", "danger");
-            await resolveCombatByAI(nearestChar, m, false);
-          }
         }
+      }
+    }
+
+    // 4.5 怪物与超凡者同格 → 立刻爆发战斗
+    const clashKeys = Object.keys(G.monsters);
+    for (const ck of clashKeys) {
+      const cm = G.monsters[ck];
+      if (!cm) continue;
+      const victims = G.chars.filter(c => c.q === cm.q && c.r === cm.r);
+      for (const v of victims) {
+        if (!G.monsters[ck]) break;
+        addLog("⚔️ 【遭遇】「" + cm.name + "」撞进了「" + v.name + "」所在的格子，战斗爆发！", "danger");
+        await resolveCombatByAI(v, cm, false);
       }
     }
 
@@ -2655,7 +2717,7 @@ async function advanceDay() {
 async function aiGenerateGammaBranch(learner, teacher) {
   setBusy(true, `圣树意志正在推演「${learner.name}」与「${teacher.name}」同格交流催生的 γ 枝条……`);
   try {
-    const sys = `你是《黄金圣树》能力推演器。两名超凡者在同一地点共同驻扎冥想，其中一人窥探并参悟了另一人的道路，自身主干衍生出异种领悟枝条（γ）。
+    const sys = `你是《黄金圣树》能力推演器。两名超凡者在同一地点共同冥想，其中一人窥探并参悟了另一人的道路，自身主干衍生出异种领悟枝条（γ）。
 严禁包含任何括号或未来趋势预测词。天赋树抽象存在于精神世界，没有实体形态：枝条名称必须是能力名而非物件名，描述只写该能力当前能做到什么，严禁描写外形、颜色、材质、粗细、藤蔓状、生长或剥离过程。返回 JSON：
 {
   "name": "γ枝条能力名称",
@@ -2844,7 +2906,7 @@ async function dispatchSelectedCharTo(destQ, destR) {
   const dist = torusHexDist(c.q, c.r, destQ, destR);
   if (dist === 0) return;
   if (dist > ap) return alert("行动力不足：剩余 " + ap + " 格，目标距离 " + dist + " 格。");
-  if (totalLeaves(c).cur <= 0) return alert("该超凡者叶片已耗尽，请先原地驻扎冥想！");
+  if (totalLeaves(c).cur <= 0) return alert("该超凡者叶片已耗尽，请先原地冥想！");
 
   c.mode = "idle";
   c.ap = Math.max(0, ap - dist);
@@ -2909,6 +2971,19 @@ function selectChar(id) {
 function addLog(text, type = "normal") {
   G.logs.unshift({ day: G.day, type, text });
   if (G.logs.length > 220) G.logs.pop();
+  try { if (typeof pushEventPopup === "function") pushEventPopup(text, type); } catch (e) {}
+}
+
+function pushEventPopup(text, type) {
+  var stack = document.getElementById("eventStack");
+  if (!stack) return;
+  var card = document.createElement("div");
+  card.className = "event-card " + (type || "normal");
+  card.innerHTML = '<div class="ev-head"><span>第 ' + (G ? G.day : 1) + ' 天</span><button class="ev-x" onclick="this.closest(\'.event-card\').remove()">×</button></div>' +
+    '<div class="ev-body">' + esc(String(text || "")) + '</div>';
+  stack.appendChild(card);
+  while (stack.children.length > 4) stack.removeChild(stack.firstChild);
+  setTimeout(function () { try { card.remove(); } catch (e) {} }, 20000);
 }
 
 /* ==================== 第五部分标准 Markdown 模板（纯客观、无括号） ==================== */
@@ -2961,6 +3036,47 @@ async function fixBranchText(c, b) {
     if (res && res.desc) b.desc = cleanNoBracket(res.desc);
     addLog("📝 圣树意志修正了枝条【" + b.code + "】的名称与描述，使其符合天赋树规范。", "normal");
   } catch (e) {}
+}
+
+async function trainTick(c) {
+  if (!c || c.lignified) { if (c) c.mode = "meditate"; return; }
+  if (!c.trainPlan) {
+    setBusy(true, "圣树意志正在为「" + c.name + "」拟定锤炼计划……");
+    try {
+      var res = await callAI(
+        "你是《黄金圣树》的体魄锤炼裁判。超凡者以燃烧叶片为代价，日复一日锤炼主干与枝条，使其更加粗壮稳定。\n请给出每日训练的叶片消耗（6~22 的整数）与每日直径增长。直径增长必须微小，不得夸张。\n返回 JSON：\n{\"leafPerDay\":12,\"trunkDelta\":0.012,\"branchDelta\":0.004,\"note\":\"一句话描述锤炼方式\"}",
+        "超凡者：" + c.name + "，主干高度 " + fmt(c.trunk.height) + "，直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "，当前叶片 " + totalLeaves(c).cur + "/" + totalLeaves(c).max + "。",
+        0.8);
+      c.trainPlan = {
+        leafPerDay: Math.max(4, Math.min(24, Math.round(Number(res.leafPerDay) || 12))),
+        trunkDelta: Math.max(0.0005, Math.min(0.06, Number(res.trunkDelta) || 0.012)),
+        branchDelta: Math.max(0.0002, Math.min(0.02, Number(res.branchDelta) || 0.004)),
+        note: cleanNoBracket(res.note || "")
+      };
+    } catch (e) {
+      c.trainPlan = { leafPerDay: 10, trunkDelta: 0.01, branchDelta: 0.003, note: "" };
+    } finally {
+      setBusy(false);
+    }
+  }
+  var need = c.trainPlan.leafPerDay;
+  if (totalLeaves(c).cur < need) {
+    c.mode = "meditate"; c.trainPlan = null;
+    addLog("🍃 「" + c.name + "」的叶片不足以支撑锤炼，自动转入冥想。", "normal");
+    return;
+  }
+  consumeLeaves(c, need);
+  c.trunk.diameter = Number((c.trunk.diameter + c.trainPlan.trunkDelta).toFixed(4));
+  for (var i = 0; i < c.branches.length; i++) {
+    c.branches[i].diameter = Number((c.branches[i].diameter + c.trainPlan.branchDelta).toFixed(4));
+  }
+  checkUsurpationAndStability(c);
+  if (totalLeaves(c).cur <= 0) {
+    c.mode = "meditate"; c.trainPlan = null;
+    addLog("🍃 「" + c.name + "」叶片耗尽，锤炼中止，自动转入冥想。", "normal");
+  } else if (G.day % 4 === 0) {
+    addLog("🏋️ 「" + c.name + "」锤炼有成，主干直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "。", "normal");
+  }
 }
 
 async function maybeSproutNatural(c) {
@@ -3159,7 +3275,7 @@ function renderLeft() {
         <button class="btn-gold" onclick="absorbCorpses()" ${G.mother.corpses<=0?'disabled':''}>🦴 吸收尸骸 (${G.mother.corpses})</button>
       </div>
       <div class="doc-box">
-        <h1># 城邦圣树状态</h1>
+        <h1>城邦圣树状态</h1>
         <div class="doc-row"><span class="doc-label">所在坐标：</span>0, 0</div>
         <div class="doc-row"><span class="doc-label">圣树耐久：</span>${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}</div>
         <div class="doc-row"><span class="doc-label">尸骸养分：</span>${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}</div>
@@ -3203,7 +3319,7 @@ function renderLeft() {
 
     el.innerHTML = `
       <div class="doc-box">
-        <h1 style="color:#d0adff;"># 混沌魔药调配台</h1>
+        <h1 style="color:#d0adff;">混沌魔药调配台</h1>
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">点选 1~4 种素材后，先由圣树意志裁定成药概率（UR 极品 ~ N 纯副作用），再开炉炼制。</p>
         ${mats}
         ${aiComboNote ? '<div style="font-size:11.5px;color:#ffd479;margin:6px 0;">' + esc(aiComboNote) + '</div>' : ''}
@@ -3267,7 +3383,7 @@ function renderRight() {
   const lf = totalLeaves(c);
   const cp = calcTotalCP(c);
   const dist0 = torusHexDist(c.q, c.r, 0, 0);
-  const modeMap = { idle: "原地待命", explore: "自动远航探索", meditate: "驻扎冥想恢复", return: "返程回城" };
+  const modeMap = { idle: "原地待命", explore: "狩猎", meditate: "冥想", train: "训练", return: "返程回城" };
 
   const branchCards = c.branches.map(b => {
     const bStab = fmt(calcStability(b.diameter, b.length));
@@ -3311,8 +3427,8 @@ function renderRight() {
     <div class="doc-box" style="padding:9px 12px;background:#101c17;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:6px;">
         <span>战力 CP：<strong style="color:#79e2b0">${fmt(cp)}</strong></span>
-        <span>移速：<strong style="color:#ffd479">${spd} 格/天</strong> (上限33)</span>
-        <span>视野：<strong style="color:#7ce0ff">${vis} 格</strong> (上限33)</span>
+        <span>移速：<strong style="color:#ffd479">${spd} 格/天</strong></span>
+        <span>视野：<strong style="color:#7ce0ff">${vis} 格</strong></span>
         <span>叶片：<strong>${lf.cur}/${lf.max}</strong></span>
       </div>
       <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${modeMap[c.mode]}</strong></div>
@@ -3323,30 +3439,30 @@ function renderRight() {
     </div>
 
     <div class="doc-box">
-      <h1># 个人信息</h1>
+      <h1>个人信息</h1>
       <div class="doc-row"><span class="doc-label">姓名：</span>${esc(c.name)} ${c.trunk.height>=10000?'<span class="tag tag-gold">半神之躯</span>':''}</div>
       <div class="doc-row"><span class="doc-label">当前坐标：</span>${c.q}, ${c.r} 距圣树 ${dist0} 格</div>
       <div class="doc-row"><span class="doc-label">精神土壤：</span>${esc(c.soil)}</div>
       <div class="doc-row"><span class="doc-label">播种仪式：</span>${esc(c.ritual)}</div>
       <hr class="hr-sep">
-      <h1># 当前天赋树状态</h1>
-      <h2>## 根系</h2>
+      <h1>当前天赋树状态</h1>
+      <h2>根系</h2>
       <div class="doc-row"><span class="doc-label">扎根源头：</span>${esc(c.root.source)}</div>
       <div class="doc-row"><span class="doc-label">根系深度：</span>${fmt(c.root.depth)}</div>
       <div class="doc-row"><span class="doc-label">源头代价：</span>${esc(c.root.cost)}</div>
-      <h2>## 主干</h2>
+      <h2>主干</h2>
       <div class="doc-row"><span class="doc-label">名称：</span>${esc(c.trunk.name)}</div>
       <div class="doc-row"><span class="doc-label">描述：</span>${esc(c.trunk.desc)}</div>
       <div class="doc-row"><span class="doc-label">高度：</span>${fmt(c.trunk.height)}</div>
       <div class="doc-row"><span class="doc-label">直径：</span>${fmt(c.trunk.diameter)}</div>
       <div class="doc-row"><span class="doc-label">稳定度：</span><strong style="color:${tStab<1.2?'#ff7b7b':tStab>2.8?'#ffd479':'#79e2b0'}">${fmt(tStab)}</strong></div>
-      <h2>## 枝条</h2>
+      <h2>枝条</h2>
       ${branchCards}
       <hr class="hr-sep">
-      <h1># 魔药施用情况</h1>
-      <h2>## 正在使用的魔药</h2>
+      <h1>魔药施用情况</h1>
+      <h2>正在使用的魔药</h2>
       ${actPot}
-      <h2>## 曾经使用的魔药</h2>
+      <h2>曾经使用的魔药</h2>
       ${pastPot}
     </div>
   `;
@@ -3372,7 +3488,7 @@ function renderHexInspector() {
   if (isVis) {
     const m = G.monsters[k];
     if (m) {
-      html += `<div style="color:#ffd479;margin-top:3px;">👾 <strong>${esc(m.name)}</strong> · 强度 ${fmt(m.power)} · 视野 ${m.vision} 格<br><span style="color:var(--text-muted)">${esc(m.desc)} | 掉落：${esc(m.dropMat)}</span></div>`;
+      html += `<div style="color:#ffd479;margin-top:3px;">👾 <strong>${esc(m.name)}</strong> · ${powerLabel(m.power)} · 视野 ${m.vision} 格<br><span style="color:var(--text-muted)">${esc(m.desc)} | 掉落：${esc(m.dropMat)}</span></div>`;
     }
     const boss = G.bosses.filter(b => b.q === wq && b.r === wr);
     if (boss.length > 0) {
@@ -3580,7 +3696,7 @@ function drawMap() {
         ctx.font = `${Math.max(10, s * 0.46)}px sans-serif`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        ctx.fillText("🌳", px, py);
+        ctx.fillText("🏙️", px, py);
       }
 
       // Entities strictly rendered ONLY when inside active vision! (Req 10)
@@ -3591,7 +3707,7 @@ function drawMap() {
           ctx.font = `bold ${Math.max(9, s * 0.28)}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(`👾${Math.round(m.power)}`, px, py + s * 0.24);
+          ctx.fillText(`👾`, px, py + s * 0.24);
         }
 
         const boss = G.bosses.find(b => b.q === wq && b.r === wr);
@@ -4099,12 +4215,12 @@ function setUnitMode(mode) {
   if (sq) {
     sq.mode = mode;
     squadMembers(sq).forEach(function (m) { m.mode = mode; });
-    addLog("🛡 小队「" + sq.name + "」指令变更为：" + ({ explore: "远航狩猎", meditate: "驻扎冥想", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
+    addLog("🛡 小队「" + sq.name + "」指令变更为：" + ({ explore: "狩猎", meditate: "冥想", train: "锤炼体魄", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
   } else {
     var c = G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
     if (!c) return;
     c.mode = mode;
-    addLog("🧙 「" + c.name + "」指令变更为：" + ({ explore: "远航狩猎", meditate: "驻扎冥想", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
+    addLog("🧙 「" + c.name + "」指令变更为：" + ({ explore: "狩猎", meditate: "冥想", train: "锤炼体魄", return: "返程回城", idle: "原地待命" }[mode] || mode), "normal");
   }
   saveGame(false);
   renderAll();
@@ -4157,7 +4273,7 @@ async function squadDaily(sq) {
   if (sq.mode === "explore" && low) {
     sq.mode = torusHexDist(mem[0].q, mem[0].r, 0, 0) <= squadSpeed(sq) * 3 ? "return" : "meditate";
     mem.forEach(function (m) { m.mode = sq.mode; });
-    addLog("🍃 小队「" + sq.name + "」叶片不足，转为" + (sq.mode === "return" ? "返程回城" : "原地驻扎冥想") + "。", "normal");
+    addLog("🍃 小队「" + sq.name + "」叶片不足，转为" + (sq.mode === "return" ? "返程回城" : "原地冥想") + "。", "normal");
   }
   var spd = squadSpeed(sq);
   if (sq.mode === "return") {
@@ -4173,6 +4289,8 @@ async function squadDaily(sq) {
   } else if (sq.mode === "meditate" || (sq.mode === "idle" && mem[0].q === 0 && mem[0].r === 0)) {
     var rate = (mem[0].q === 0 && mem[0].r === 0) ? 12 : 6;
     mem.forEach(function (m) { for (var i = 0; i < m.branches.length; i++) m.branches[i].leaves = Math.min(m.branches[i].maxLeaves, m.branches[i].leaves + rate); });
+  } else if (sq.mode === "train") {
+    for (var ti = 0; ti < mem.length; ti++) { await trainTick(mem[ti]); }
   } else if (sq.mode === "explore") {
     var vis = squadVision(sq), cp = squadPower(sq);
     var best = null, bd = 999999;
@@ -4201,7 +4319,7 @@ async function dispatchSquadTo(destQ, destR) {
   var dist = torusHexDist(mem[0].q, mem[0].r, destQ, destR);
   if (dist === 0) return;
   if (dist > ap) return alert("行动力不足：小队剩余 " + ap + " 格，目标距离 " + dist + " 格（上限取全队最慢者）。");
-  if (mem.every(function (m) { return totalLeaves(m).cur <= 0; })) return alert("小队叶片已耗尽，请先驻扎冥想。");
+  if (mem.every(function (m) { return totalLeaves(m).cur <= 0; })) return alert("小队叶片已耗尽，请先冥想。");
   sq.mode = "idle";
   sq.ap = Math.max(0, squadAP(sq) - dist);
   mem.forEach(function (m) { m.mode = "idle"; m.ap = sq.ap; });
@@ -4305,7 +4423,7 @@ function renderMapRoster() {
   var qk = document.getElementById("mapQuick");
   if (!el || !G) return;
   ensureSquads();
-  var icons = { idle: "⏸", explore: "🧭", meditate: "🧘", return: "🏰" };
+  var icons = { idle: "⏸", explore: "🧭", meditate: "🧘", return: "🏰", train: "🏋️" };
   var chips = "";
   G.squads.forEach(function (sq) {
     var mem = squadMembers(sq);
@@ -4337,8 +4455,9 @@ function renderMapRoster() {
   var label = sq ? ('🛡 ' + sq.name + ' · 行动力 ' + squadAP(sq) + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格' + (sq.ai ? ' · ' + sq.ai.verdict + ' ×' + sq.ai.synergy.toFixed(2) : ''))
                  : ('🧙 ' + c.name + ' · 行动力 ' + charAP(c) + ' · 视野 ' + calcCharVision(c) + ' 格');
   qk.innerHTML = '<span class="q-name">' + esc(label) + '</span>' +
-    '<button class="' + (mode === "explore" ? "on" : "") + '" onclick="setUnitMode(&quot;explore&quot;)">🧭 远航狩猎</button>' +
-    '<button class="' + (mode === "meditate" ? "on" : "") + '" onclick="setUnitMode(&quot;meditate&quot;)">🧘 驻扎冥想</button>' +
+    '<button class="' + (mode === "explore" ? "on" : "") + '" onclick="setUnitMode(&quot;explore&quot;)">🧭 狩猎</button>' +
+    '<button class="' + (mode === "meditate" ? "on" : "") + '" onclick="setUnitMode(&quot;meditate&quot;)">🧘 冥想</button>' +
+    '<button class="' + (mode === "train" ? "on" : "") + '" onclick="setUnitMode(&quot;train&quot;)">🏋️ 训练</button>' +
     '<button class="' + (mode === "return" ? "on" : "") + '" onclick="setUnitMode(&quot;return&quot;)">🏰 返程</button>' +
     '<button onclick="focusUnit()">📍 定位</button>';
 }
