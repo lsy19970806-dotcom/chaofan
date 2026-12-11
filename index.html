@@ -475,7 +475,7 @@
 <div class="modal-backdrop" id="tokenModal">
   <div class="modal" style="width:440px;">
     <div class="modal-header">
-      <span>🪙 本局游戏 灵焰消耗统计</span>
+      <span>🪙 本局游戏 Token 消耗统计</span>
       <button onclick="closeModal('tokenModal')">✕</button>
     </div>
     <div class="modal-content" id="tokenModalBody"></div>
@@ -1513,6 +1513,34 @@ async function aiGenerateKeywords() {
 /* ==================== 播种仪式与初始超凡者 AI 生成（含移速/视野专精度评估） ==================== */
 const CN_SURNAMES = ["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎"];
 const CN_GIVEN = ["伟","芳","娜","敏","静","丽","强","磊","军","洋","勇","艳","杰","娟","涛","明","超","秀英","霞","平","刚","桂英","欣","悦","晨","阳","雪","琳","浩","宇","鑫","宁","嘉","怡","辰","菲","瑶","航","睿","佳","琪","泽","萱","博","楠","蕾","爽","子涵","雨桐","思远","一鸣"];
+function nameTaken(n) {
+  var s = String(n || "").trim();
+  if (!s) return true;
+  return (G.chars || []).some(function (c) { return String(c.name).trim() === s; });
+}
+function uniqueNameSync(base) {
+  var nm = String(base || "").trim() || randomChineseName();
+  if (!nameTaken(nm)) return nm;
+  for (var i = 0; i < 60; i++) { var c2 = randomChineseName(); if (!nameTaken(c2)) return c2; }
+  var k = 2, cand = nm + k;
+  while (nameTaken(cand)) { k++; cand = nm + k; }
+  return cand;
+}
+async function ensureUniqueName(aiName) {
+  var nm = cleanNoBracket(aiName || "");
+  if (nm && !nameTaken(nm)) return nm;
+  try {
+    var res = await callAI(
+      "只输出 JSON：{\"name\":\"一个人的姓名\"}。要求：2000至2010年间中国城市新生儿常见姓名风格，姓加名共2到3个汉字，用字日常自然，男女均可，严禁生僻字、复姓与西式译名；必须与给出的已有姓名全部不同。",
+      "已有姓名：" + ((G.chars || []).map(function (c) { return c.name; }).join("、") || "无"),
+      1.0
+    );
+    var nm2 = cleanNoBracket(res && res.name || "");
+    if (nm2 && !nameTaken(nm2)) return nm2;
+  } catch (e) {}
+  return uniqueNameSync(nm);
+}
+
 function randomChineseName() {
   const s = CN_SURNAMES[randInt(0, CN_SURNAMES.length - 1)];
   let g = CN_GIVEN[randInt(0, CN_GIVEN.length - 1)];
@@ -1534,6 +1562,7 @@ async function confirmSeed() {
   try {
     const sys = `你是《黄金圣树》核心角色创生器。
 规则：
+0. 天赋树抽象存在于角色的精神世界，没有实体形态。枝条只能写「能力」，严禁描写枝条的外形、颜色、材质、粗细、藤蔓状、生长或剥离过程。
 1. 必须将玩家提供的三个关键词彻底揉碎融合为单一统一的超凡能力体系，严禁拆成三个部位！
 2. 所有输出文本严禁使用任何括号，严禁出现“正在逐渐”、“高阶时”、“未来”等趋势预测词汇，仅客观陈述当下事实。
 3. 评估该能力体系在【移动速度】上的先天专精度 speedAffinity（0.20~1.00，唯有极度擅长空间/疾行/流体/光影遁行的能力才接近 1.00）和【视野侦查】上的先天专精度 visionAffinity（0.20~1.00，唯有极度擅长全知/观测/回声/星象/感知的能力才接近 1.00）。
@@ -1562,7 +1591,7 @@ async function confirmSeed() {
 
     const ch = {
       id: "c_" + Date.now() + "_" + randInt(10, 99),
-      name: cleanNoBracket(res.name || randomChineseName()),
+      name: await ensureUniqueName(res.name),
       q: 0, r: 0,
       mode: "idle",
       coMeditateDays: 0,
@@ -1761,8 +1790,10 @@ async function handleBrewPotion() {
   "daily_height_delta": 3.45,
   "daily_diameter_delta": 0.065,
   "optimal_days": 18,
-  "has_resistance": true
-}`;
+  "has_resistance": true,
+  "max_days": 90
+}
+其中 max_days 为该魔药药力可维持的总天数，由你随机设定，必须是 30 到 120 之间的整数。`;
     const res = await callAI(sys, `投入素材：${usedNames.join("、")}；抽中等级：${rolledGrade}（原概率分布 UR:${savedOdds.UR}% SSR:${savedOdds.SSR}% SR:${savedOdds.SR}% R:${savedOdds.R}% N:${savedOdds.N}%）`, 0.9);
     let hd = Number(res.daily_height_delta || 0);
     let dd = Number(res.daily_diameter_delta || 0);
@@ -1779,6 +1810,8 @@ async function handleBrewPotion() {
       pharmacopoeia: cleanNoBracket(res.pharmacopoeia || ""),
       daysUsed: 0,
       compatibilityCache: {}, // charId -> { score, text, mult }
+      maxDays: Math.max(30, Math.min(120, Math.round(Number(res.max_days) || 90))),
+      daysLeft: Math.max(30, Math.min(120, Math.round(Number(res.max_days) || 90))),
       hidden: {
         daily_height_delta: hd,
         daily_diameter_delta: dd,
@@ -1871,7 +1904,8 @@ function renderFeedModalContent() {
   document.getElementById("feedModalBody").innerHTML =
     '<div class="doc-box"><div><span class="grade-' + pot.grade + '">[' + pot.grade + ']</span> <strong>' + esc(pot.name) + '</strong></div>' +
     '<div class="doc-row"><span class="doc-label">配方：</span>' + esc(pot.recipe) + '</div>' +
-    '<div class="doc-row"><span class="doc-label">用法：</span>' + esc(pot.usage) + '</div></div>' +
+    '<div class="doc-row"><span class="doc-label">用法：</span>' + esc(pot.usage) + '</div>' +
+    '<div class="doc-row"><span class="doc-label">药力剩余：</span>' + (pot.daysLeft === undefined ? '—' : pot.daysLeft) + ' / ' + (pot.maxDays || '—') + ' 天</div></div>' +
     (pot.bestReason ? '<div style="font-size:12px;color:var(--accent-gold);margin:-4px 0 8px;">圣树意志裁定：最适配「' + esc(bestChar ? bestChar.name : '') + '」——' + esc(pot.bestReason) + '</div>' : '') +
     '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">全部超凡者适配度（已按契合度排序，点选一位喂服）：</div>' + rows;
   const btn = document.getElementById("confirmFeedBtn");
@@ -1910,6 +1944,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
     const sys = `你是《黄金圣树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
 规则：
 1. 严禁任何括号，严禁趋势预测词（如“正在逐渐”），只写当下客观切面状态。
+1.5 天赋树抽象存在于精神世界，没有实体。枝条名称必须是能力名，不得是物件名，严禁以枝、条、藤、蔓、根结尾；枝条描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程。
 2. 如果是 N 级魔药或适配度低于 35%，变化必须偏向负面侵蚀、精神土壤恶化、或催生未掌握的异种 β 杂质枝条！
 3. 如果是 UR/SSR/SR 且适配良好，可深化精神土壤与主干表现，或催生新 α 自然衍生枝条、催熟花朵/果实，并微调 speedAffinity / visionAffinity。
 返回 JSON：
@@ -1921,9 +1956,9 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
   "diameterImmediateDelta": 0.032,
   "spawnBranch": null 或 {
     "type": "α 或 β",
-    "name": "新枝条名称（无括号）",
-    "desc": "新枝条能力具体客观描述（无括号）",
-    "position": "生长在主干的具体位置",
+    "name": "新枝条能力名称（无括号，不得是物件名）",
+    "desc": "该能力当前能做到什么的具体效果（无括号，禁止外形描写）",
+    "position": "主干高度 X 处",
     "flowerName": "该枝条花朵极意名",
     "flowerDesc": "花朵爆发能力描述"
   },
@@ -1971,6 +2006,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
         fruitDaysLeft: 0,
         fruitCount: 0
       });
+      await fixBranchText(c, c.branches[c.branches.length - 1]);
     }
     if (res.bloomExistingBranch && c.branches.length > 0) {
       const targetB = c.branches.find(b => b.flowerState !== "已绽放") || c.branches[0];
@@ -2320,6 +2356,11 @@ async function advanceDay() {
       if (c.activePotion && !c.lignified) {
         const p = c.activePotion;
         p.daysUsed += 1;
+        if (p.daysLeft === undefined || p.daysLeft === null) {
+          p.maxDays = Math.max(30, Math.min(120, Math.round(Number(p.maxDays) || 90)));
+          p.daysLeft = Math.max(0, p.maxDays - (p.daysUsed - 1));
+        }
+        p.daysLeft = Math.max(0, p.daysLeft - 1);
         const mult = p.appliedCompat?.mult || 1.0;
         const overOpt = p.hidden.has_resistance && p.daysUsed > p.hidden.optimal_days;
         let hd = p.hidden.daily_height_delta * mult;
@@ -2333,7 +2374,13 @@ async function advanceDay() {
         if (p.daysUsed % 5 === 0) {
           await triggerAIPotionMutation(c, p, false);
         }
+        if (p.daysLeft <= 0) {
+          c.pastPotions.unshift(Object.assign({}, p, { exhausted: true }));
+          c.activePotion = null;
+          addLog("🧪 「" + c.name + "」的魔药【" + p.name + "】药力耗尽，已停止施用（共施用 " + p.daysUsed + " 天）。", "normal");
+        }
       }
+      if (typeof maybeSproutNatural === "function") { try { await maybeSproutNatural(c); } catch (e) {} }
       if (!checkUsurpationAndStability(c)) continue;
 
       const lf = totalLeaves(c);
@@ -2609,7 +2656,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
   setBusy(true, `圣树意志正在推演「${learner.name}」与「${teacher.name}」同格交流催生的 γ 枝条……`);
   try {
     const sys = `你是《黄金圣树》能力推演器。两名超凡者在同一地点共同驻扎冥想，其中一人窥探并参悟了另一人的道路，自身主干衍生出异种领悟枝条（γ）。
-严禁包含任何括号或未来趋势预测词。返回 JSON：
+严禁包含任何括号或未来趋势预测词。天赋树抽象存在于精神世界，没有实体形态：枝条名称必须是能力名而非物件名，描述只写该能力当前能做到什么，严禁描写外形、颜色、材质、粗细、藤蔓状、生长或剥离过程。返回 JSON：
 {
   "name": "γ枝条能力名称",
   "desc": "融合双方特质的客观具体用法描述",
@@ -2643,6 +2690,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
       fruitDaysLeft: 0,
       fruitCount: 0
     });
+    await fixBranchText(learner, learner.branches[learner.branches.length - 1]);
     addLog(`✨ 【领悟催生】「${learner.name}」与「${teacher.name}」同格冥想交流，参悟长出新枝条【${code} ${cleanNoBracket(res.name)}】！`, "mystic");
   } catch (e) {
     console.warn("γ枝条生成失败:", e);
@@ -2726,7 +2774,7 @@ async function awakenWithInheritedFruit(fruitId) {
     const maxLv = randInt(28, 48);
     const ch = {
       id: "c_" + Date.now(),
-      name: cleanNoBracket(res.name || randomChineseName()),
+      name: await ensureUniqueName(res.name),
       q: 0, r: 0, mode: "idle", coMeditateDays: 0, lignified: false, demigodAnnounced: false,
       speedAffinity: Math.min(1, Math.max(0.15, Number(res.speedAffinity) || 0.45)),
       visionAffinity: Math.min(1, Math.max(0.15, Number(res.visionAffinity) || 0.45)),
@@ -2897,6 +2945,80 @@ function mdNum(v, digits) {
   var n = Number(v);
   if (!isFinite(n)) n = 0;
   return n.toFixed(digits === undefined ? 2 : digits);
+}
+
+async function fixBranchText(c, b) {
+  if (!b) return;
+  var d = String(b.desc || "");
+  var looksPhysical = /(枝条|藤蔓|藤|根须|表面|纹路|颜色|剥离|粗细|卷须)/.test(d) && !/(使|令|将|可|能|造成|产生|引发)/.test(d);
+  var badName = /(枝|条|藤|蔓|根)$/.test(String(b.name || ""));
+  if (!looksPhysical && !badName) return;
+  try {
+    var res = await callAI(
+      "你是《黄金圣树》天赋树校对者。天赋树抽象存在于精神世界，没有实体形态。请把给定的枝条改写成符合规范的能力条目：名称是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，禁止外形、颜色、材质、粗细、生长或剥离过程，禁止括号与趋势词，80字以内。返回 JSON：{\"name\":\"能力名称\",\"desc\":\"能力效果\"}",
+      "原名称：" + b.name + "\n原描述：" + b.desc, 0.6);
+    if (res && res.name) b.name = cleanNoBracket(res.name);
+    if (res && res.desc) b.desc = cleanNoBracket(res.desc);
+    addLog("📝 圣树意志修正了枝条【" + b.code + "】的名称与描述，使其符合天赋树规范。", "normal");
+  } catch (e) {}
+}
+
+async function maybeSproutNatural(c) {
+  if (!G || !c || c.lignified) return;
+  if (G.chars.indexOf(c) < 0) return;
+  if (c.branches.length >= 9) return;
+  if (G.day - (Number(c.lastSproutCheck) || 0) < 2) return;
+  if (Math.random() > 0.5) return;
+  c.lastSproutCheck = G.day;
+  setBusy(true, "圣树意志正在审视「" + c.name + "」的枝干是否到了抽枝的时节……");
+  try {
+    var lf = totalLeaves(c);
+    var res = await callAI(
+      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"type\":\"α 或 β\",\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
+      "超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
+      0.8);
+    if (res && res.sprout) {
+      var bType = res.type === "β" ? "β" : "α";
+      var code = nextBranchCode(c, bType);
+      var bLen = Math.max(4.5, Number((c.trunk.height * rand(0.18, 0.4)).toFixed(2)));
+      var bStab = bType === "β" ? randNonRound(0.95, 1.65) : randNonRound(1.35, 2.25);
+      var maxLv = randInt(24, 50);
+      var nb = {
+        code: code, type: bType, parsed: bType !== "β", parseProgress: bType === "β" ? 0 : 100,
+        name: cleanNoBracket(res.name || "新抽枝脉"), desc: cleanNoBracket(res.desc || ""),
+        length: bLen, diameter: Number((bLen * bStab / 100).toFixed(4)),
+        position: normalizeBranchPosition(c, res.position),
+        leaves: maxLv, maxLeaves: maxLv,
+        flowerState: "无", flowerCount: 0,
+        flowerName: cleanNoBracket(res.flowerName || "极意绽放"),
+        flowerDesc: cleanNoBracket(res.flowerDesc || res.desc || ""),
+        fruitState: "无", fruitDaysLeft: 0, fruitCount: 0
+      };
+      c.branches.push(nb);
+      c.lastSproutDay = G.day;
+      await fixBranchText(c, nb);
+      addLog("🌿 【抽枝】「" + c.name + "」抽出新枝【" + nb.code + " " + nb.name + "】。", "good");
+    }
+  } catch (e) {} finally {
+    setBusy(false);
+  }
+}
+
+async function sanitizeExistingBranches() {
+  if (!G || !G.chars) return;
+  var fixed = 0;
+  for (var i = 0; i < G.chars.length && fixed < 6; i++) {
+    var c = G.chars[i];
+    for (var j = 0; j < c.branches.length && fixed < 6; j++) {
+      var b = c.branches[j];
+      var d = String(b.desc || "");
+      if (/(枝条|藤蔓|藤|根须|表面|纹路|颜色|剥离|粗细|卷须)/.test(d) && !/(使|令|将|可|能|造成|产生|引发)/.test(d)) {
+        await fixBranchText(c, b);
+        fixed++;
+      }
+    }
+  }
+  if (fixed > 0) { saveGame(false); renderAll(); }
 }
 
 function nextBranchCode(c, type) {
@@ -3070,7 +3192,7 @@ function renderLeft() {
     const pots = G.mother.potions.map(p => `
       <div class="doc-box" style="border-color:#46335e;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span><span class="grade-${p.grade}">[${p.grade}]</span> <strong>${esc(p.name)}</strong></span>
+          <span><span class="grade-${p.grade}">[${p.grade}]</span> <strong>${esc(p.name)}</strong> <span style="font-size:11px;color:var(--text-muted);">剩余 ${p.daysLeft === undefined ? "—" : p.daysLeft} / ${p.maxDays || "—"} 天</span></span>
           <span style="white-space:nowrap;"><button class="btn-primary" onclick="openFeedPotionModal('${p.id}')">鉴定适配度并喂服</button>
             <button style="margin-left:6px" onclick="recyclePotion('${p.id}')">♻️ 拆解回素材</button></span>
         </div>
@@ -3633,11 +3755,11 @@ function openModal(id) {
     document.getElementById("tokenModalBody").innerHTML = `
       <div class="doc-box">
         <div class="doc-row"><span class="doc-label">当前调用模型：</span>${esc(apiConfig.model || "未设置")}</div>
-        <div class="doc-row"><span class="doc-label">本局推演次数：</span><strong>${ts.calls}</strong> 次</div>
-        <div class="doc-row"><span class="doc-label">输入灵焰：</span>${ts.prompt.toLocaleString()}</div>
-        <div class="doc-row"><span class="doc-label">输出灵焰：</span>${ts.completion.toLocaleString()}</div>
+        <div class="doc-row"><span class="doc-label">本局请求次数：</span><strong>${ts.calls}</strong> 次</div>
+        <div class="doc-row"><span class="doc-label">输入 Token：</span>${ts.prompt.toLocaleString()}</div>
+        <div class="doc-row"><span class="doc-label">输出 Token：</span>${ts.completion.toLocaleString()}</div>
         <hr class="hr-sep">
-        <div class="doc-row" style="font-size:15px;"><span class="doc-label">本局总计消耗灵焰：</span><strong style="color:var(--accent-gold)">${ts.total.toLocaleString()}</strong></div>
+        <div class="doc-row" style="font-size:15px;"><span class="doc-label">本局总计消耗 Token：</span><strong style="color:var(--accent-gold)">${ts.total.toLocaleString()}</strong></div>
       </div>
       <p style="font-size:12px;color:var(--text-muted);">注：若服务端返回精确 usage 字段则直接采用官方统计值；若部分兼容网关未返回 usage，则按字符长度自动折算估算。</p>
     `;
@@ -3683,6 +3805,7 @@ function saveGame(notify = false) {
         centerMap();
         renderAll();
         renderMiniMap();
+        setTimeout(function () { if (G && typeof sanitizeExistingBranches === "function") sanitizeExistingBranches(); }, 900);
         return;
       }
     } catch (e) {}
