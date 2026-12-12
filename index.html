@@ -1837,8 +1837,8 @@ async function confirmSeed() {
   "trunkDesc": "当前阶段主干核心能力的客观表现",
   "branchName": "初始α1枝条名称",
   "branchDesc": "初始α1枝条当前具体能力效果",
-  "flowerName": "α1花朵极意名称",
-  "flowerDesc": "α1花朵爆发效果客观描述",
+  "flowerName": "α1花朵极意名称（2~5字草木意象）",
+  "flowerDesc": "α1花朵的消耗性大招效果，80~160字，写清作用范围、持续或强度、命中效果与燃尽后的代价，无括号",
   "speedAffinity": 0.45,
   "visionAffinity": 0.55
 }`;
@@ -2286,8 +2286,8 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
     "name": "新枝条能力名称（无括号，不得是物件名）",
     "desc": "该能力当前能做到什么的具体效果（无括号，禁止外形描写）",
     "position": "主干高度 X 处",
-    "flowerName": "该枝条花朵极意名",
-    "flowerDesc": "花朵爆发能力描述"
+    "flowerName": "该枝条花朵极意名（2~5字）",
+    "flowerDesc": "该花作为消耗性大招的详细效果：作用范围、持续或强度、命中效果、燃尽后的代价，80~160字"
   },
   "bloomExistingBranch": false,
   "ripenFruitExistingBranch": false,
@@ -2319,7 +2319,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
         type: bType,
         parsed: bType !== "β",
         parseProgress: bType === "β" ? 0 : 100,
-        name: cleanNoBracket(res.spawnBranch.name || "新生枝脉"),
+        name: cleanNoBracket(res.spawnBranch.name || "新生脉络"),
         desc: cleanNoBracket(res.spawnBranch.desc || "未知衍生能力"),
         length: bLen,
         diameter: Number((bLen * bStab / 100).toFixed(4)),
@@ -2718,10 +2718,9 @@ async function advanceDay() {
         if (b.fruitState === "孕育中") {
           b.fruitDaysLeft = Math.max(0, b.fruitDaysLeft - 1);
           if (b.fruitDaysLeft === 0) {
-            b.fruitState = "无";
-            b.fruitCount = 0;
-            b.fruitCooldownDay = G.day + randInt(30, 60);
-            if (typeof depositFruit === "function") depositFruit(c, b);
+            b.fruitState = "已成熟";
+            b.fruitCount = 1;
+            addLog("🍎 【果熟】「" + c.name + "」的 " + b.code + " 结出一颗成熟果实，可在档案里采摘。", "good");
           }
         }
       }
@@ -3089,8 +3088,8 @@ async function aiGenerateGammaBranch(learner, teacher) {
   "name": "γ枝条能力名称",
   "desc": "融合双方特质的客观具体用法描述",
   "position": "生长在主干的位置",
-  "flowerName": "花朵极意名称",
-  "flowerDesc": "花朵爆发客观效果"
+  "flowerName": "花朵极意名称（2~5字）",
+  "flowerDesc": "该花作为消耗性大招的详细效果：作用范围、持续或强度、命中效果、燃尽后的代价，80~160字"
 }`;
     const usr = `参悟者：「${learner.name}」主干【${learner.trunk.name}】（${learner.trunk.desc}）；交流对象：「${teacher.name}」主干【${teacher.trunk.name}】（${teacher.trunk.desc}）。`;
     const res = await callAI(sys, usr, 0.9);
@@ -3104,7 +3103,7 @@ async function aiGenerateGammaBranch(learner, teacher) {
       type: "γ",
       parsed: true,
       parseProgress: 100,
-      name: cleanNoBracket(res.name || "他山领悟枝"),
+      name: cleanNoBracket(res.name || "他山领悟"),
       desc: cleanNoBracket(res.desc || "借由同伴灵感催生的异种技法"),
       length: bLen,
       diameter: Number((bLen * bStab / 100).toFixed(4)),
@@ -3171,16 +3170,23 @@ function harvestBranchFruit(charId, branchCode) {
   const c = G.chars.find(x => x.id === charId);
   const b = c?.branches.find(x => x.code === branchCode);
   if (!b || b.fruitState !== "已成熟") return;
-  b.fruitState = "孕育中";
+  b.fruitState = "无";
   b.fruitCount = 0;
-  b.fruitDaysLeft = randInt(30, 58);
+  b.fruitDaysLeft = 0;
+  b.fruitCooldownDay = G.day + randInt(30, 60);
   G.mother.inheritedFruits.push({
-    id: "if_" + Date.now(),
-    name: `${c.name}采摘的${b.name}之果`,
-    desc: b.desc,
-    refLength: Number((b.length * 0.55).toFixed(2))
+    id: "if_" + Date.now() + "_" + randInt(10, 99),
+    name: (b.name || "能力") + "之果",
+    desc: (b.desc || "") + "；源自「" + c.name + "」的能力序列 " + b.code,
+    refLength: Number((Number(b.length) * 0.55).toFixed(2)),
+    refPower: Number((calcBranchCP(b) * 0.55).toFixed(2)),
+    ownerId: c.id,
+    ownerName: c.name,
+    branchCode: b.code,
+    day: G.day,
+    compat: null
   });
-  addLog(`🍎 「${c.name}」主动采摘了枝条 ${b.code} 的成熟果实呈献圣树。`, "good");
+  addLog("🍎 「" + c.name + "」采摘了 " + b.code + " 的成熟果实，已收入【传承果实】。", "good");
   saveGame(false);
   renderAll();
 }
@@ -3408,7 +3414,12 @@ function buildMotherMarkdown() {
 }
 
 function formatFlowerText(b) {
-  return b.flowerState === "已绽放" ? `已绽放：${b.flowerCount}朵` : b.flowerState;
+  var open = Number(b.flowerOpen) || 0;
+  var bud = Number(b.flowerBud) || 0;
+  if (open > 0 && bud > 0) return open + "朵已绽放/" + bud + "朵在孕育";
+  if (open > 0) return open + "朵已绽放";
+  if (bud > 0) return bud + "朵在孕育";
+  return "无";
 }
 function formatFruitText(b) {
   if (b.fruitState === "孕育中") return "孕育中，剩余时间：" + (Number(b.fruitDaysLeft) || 0) + "天";
@@ -3515,7 +3526,7 @@ async function maybeSproutNatural(c) {
       : ("本条新枝从主干直接分出，必须是主干能力的一个新用法。");
     var siblingTxt = (c.branches || []).map(function (x) { return x.name + "（" + String(x.desc || "").slice(0, 18) + "）"; }).join("；");
     var res = await callAI(
-      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n枝条三型定义：\nα 自然衍生：主干能力自然延伸出的具体用法，与主干一体。\nβ 杂质催生：魔药杂质或异质环境催出的异种枝条，初次出现时尚未掌握，需要逐步解析。\nγ 领悟催生：从他人道路或天地异象中参悟出的异种技法。\n本次抽出的类型由圣树意志指定，请让名称与描述符合该型特征。\n严禁与已有枝条能力雷同；已有枝条：" + (siblingTxt || "无") + "。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
+      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n枝条三型定义：\nα 自然衍生：主干能力自然延伸出的具体用法，与主干一体。\nβ 杂质催生：魔药杂质或异质环境催出的异种枝条，初次出现时尚未掌握，需要逐步解析。\nγ 领悟催生：从他人道路或天地异象中参悟出的异种技法。\n本次抽出的类型由圣树意志指定，请让名称与描述符合该型特征。\n严禁与已有枝条能力雷同；已有枝条：" + (siblingTxt || "无") + "。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；严禁出现「枝」「花」「果实」这类象征物字眼（仅当主干能力本身与草木相关时例外）；更要禁止「这条枝条绽放花朵结出果实」这类描述树木自身的废话与元叙述，直接写能力本身能做到什么；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
       "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生 / γ 领悟催生）。" + parentTxt + "\n" +
       "\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
       0.8);
@@ -3528,7 +3539,7 @@ async function maybeSproutNatural(c) {
       var maxLv = randInt(24, 50);
       var nb = {
         code: code, type: bType, parsed: bType !== "β", parseProgress: bType === "β" ? 0 : 100,
-        name: cleanNoBracket(res.name || "新抽枝脉"), desc: cleanNoBracket(res.desc || ""),
+        name: cleanNoBracket(res.name || "新抽脉络"), desc: cleanNoBracket(res.desc || ""),
         length: bLen, diameter: Number((bLen * bStab / 100).toFixed(4)),
         position: placement.position,
         leaves: maxLv, maxLeaves: maxLv,
@@ -3633,12 +3644,8 @@ function buildCharMarkdown(c) {
 
   function flowerLines(b) {
     const open = Number(b.flowerOpen) || 0;
-    const bud = Number(b.flowerBud) || 0;
-    let head = "无";
-    if (open > 0) head = open + "朵已绽放";
-    else if (bud > 0) head = bud + "朵孕育中";
-    const out = ["  - **花朵：** " + head];
-    if (open > 0 || bud > 0) {
+    const out = ["  - **花朵：** " + formatFlowerText(b)];
+    if (open > 0) {                       /* 只有绽放后才写入名称与能力 */
       const sp = b.flowerSpecies || {};
       out.push("    - **名称：** " + mdSafe(sp.name || b.flowerName));
       out.push("    - **能力：** " + mdSafe(sp.desc || b.flowerDesc));
@@ -3872,7 +3879,7 @@ function renderRight() {
     const bStab = fmt(calcStability(b.diameter, b.length));
     const cls = b.type === "β" ? "beta" : b.type === "γ" ? "gamma" : b.type === "δ" ? "delta" : "";
     const unparsed = (b.type === "β" && !b.parsed) ? `<span class="tag tag-warn">未掌握 ${b.parseProgress}%</span>` : "";
-    const harv = b.fruitState === "已成熟" ? `<button class="btn-gold" style="padding:2px 6px;margin-left:6px;" onclick="harvestBranchFruit('${c.id}','${b.code}')">采摘果实</button>` : "";
+    const harv = b.fruitState === "已成熟" ? `<button class="btn-gold" style="padding:2px 6px;margin-left:6px;" onclick="harvestBranchFruit('${c.id}','${b.code}')">采摘</button>` : "";
     return `<div class="branch-card ${cls}">
       <div><strong>${esc(b.code)}</strong> ${unparsed}</div>
       <div class="doc-row"><span class="doc-label">名称：</span>${esc(b.name)}</div>
@@ -3880,21 +3887,8 @@ function renderRight() {
       <div class="doc-row"><span class="doc-label">长度：</span>${fmt(b.length)} | <span class="doc-label">直径：</span>${fmt(b.diameter)} | <span class="doc-label">稳定度：</span><strong>${bStab}</strong></div>
       <div class="doc-row"><span class="doc-label">位置：</span>${esc(b.position)}</div>
       <div class="doc-row"><span class="doc-label">叶片：</span>${b.leaves} / ${b.maxLeaves}</div>
-      <div class="doc-row"><span class="doc-label">花：</span>${(function(){
-        if (typeof ensureFlowerFields !== "function") return "无";
-        ensureFlowerFields(b);
-        var capN = maxFlowersOf(b);
-        var fl = flowerCPOf(b);
-        var base = calcBranchCP(b);
-        var pct = base > 0 ? (fl / base * 100).toFixed(1) : "0.0";
-        var s = (Number(b.flowerOpen)||0) + " / " + capN + " 朵 · +" + pct + "%（上限 " + Math.round(Number(b.flowerCapPct)*100) + "%）";
-        if (b.flowerSpecies && b.flowerSpecies.name && b.flowerSpecies.name !== "无名之花") s += " · " + b.flowerSpecies.name;
-        if (Number(b.flowerBud) > 0) s += " ｜ 含苞 " + b.flowerBud + " 朵，" + b.flowerBudDays + " 天后绽放";
-        if ((Number(b.flowerOpen)||0) === 0 && Number(b.flowerBud) === 0 && G.day < (Number(b.flowerCooldownDay)||0)) s += " ｜ 休眠至第 " + b.flowerCooldownDay + " 天";
-        return s;
-      })()}</div>
       <div class="doc-row"><span class="doc-label">花朵：</span>${esc(formatFlowerText(b))}</div>
-      ${b.flowerState !== "无" ? `<div style="padding-left:10px;color:#d6b4ff;"><div>· 名称：${esc(b.flowerName)}</div><div>· 描述：${esc(b.flowerDesc)}</div></div>` : ""}
+      ${(Number(b.flowerOpen) || 0) > 0 ? `<div style="padding-left:10px;color:#d6b4ff;"><div>· 名称：${esc((b.flowerSpecies && b.flowerSpecies.name) || b.flowerName)}</div><div>· 能力：${esc((b.flowerSpecies && b.flowerSpecies.desc) || b.flowerDesc)}</div></div>` : ""}
       <div class="doc-row"><span class="doc-label">果实：</span>${esc(formatFruitText(b))} ${harv}</div>
     </div>`;
   }).join("");
@@ -5249,16 +5243,20 @@ function flowerCPOf(b) {
 async function buildFlowerSpecies(c, b) {
   try {
     var res = await callAI(
-      "你是《黄金圣树》的花性命名者。每根枝条孕育的花，是【这条枝条自身能力】的终极爆发形态（大招）：只能比该枝条更强、更集中，绝不能是另一套与该枝条无关的能力。请据此起花名（2~5 字，可用草木意象）并描述它在战斗中一次性爆发时能做到什么；禁止括号与趋势词。返回 JSON：{\"name\":\"花名\",\"desc\":\"爆发效果\"}",
+      "你是《黄金圣树》的能力描述者。这根枝条即将绽放的「花」是它自身能力的【消耗性大招】：一次性燃尽、用后凋零、很长时间不能再起。\n请写一段 35~55 字的详细描写，必须写清：如何引爆、笼罩范围、持续多久、命中者身上发生什么、以及燃尽后施术者付出的代价。\n用词铁律：不要写「这根枝条开了一朵花」「绽放花朵」这类描述树木自身的废话与元叙述；「花」「枝」「果实」只是象征物，正文里不要出现这些字眼，直接写这次爆发能做到什么（仅当该角色主干能力本身与草木有关时才可用）。禁止括号与趋势词。返回 JSON：{\"name\":\"2~5字的爆发名\",\"desc\":\"35~55字描写\"}",
       "枝条：" + b.code + " " + b.name + "（" + b.desc + "）；超凡者：" + c.name + "，主干：" + c.trunk.name,
       0.85);
     var nm = cleanNoBracket((res && res.name) || "");
     var used = {};
     (c.branches || []).forEach(function (x) { if (x !== b && x.flowerSpecies && x.flowerSpecies.name) used[x.flowerSpecies.name] = 1; });
-    if (!nm || used[nm]) nm = (b.name || "枝") + "之花";
-    b.flowerSpecies = { name: nm, desc: cleanNoBracket((res && res.desc) || b.desc || ""), ai: true };
+    if (!nm || used[nm]) nm = (b.name || "能力") + "·终式";
+    var dsc = cleanNoBracket((res && res.desc) || "");
+    if (!dsc || dsc.length < 20) {
+      dsc = "引爆瞬间，以「" + (b.name || "这条能力") + "」为核心炸开一圈力场，笼罩十步、持续数息；被卷入者动作与感知被拖慢，表层随之崩解。一次燃尽，施术者短暂失聪。";
+    }
+    b.flowerSpecies = { name: nm, desc: dsc, ai: true };
   } catch (e) {
-    b.flowerSpecies = b.flowerSpecies || { name: (b.name || "枝") + "之花", desc: b.desc || "" };
+    b.flowerSpecies = b.flowerSpecies || { name: (b.name || "能力") + "·终式", desc: "引爆瞬间炸开一圈力场，笼罩十步、持续数息；被卷入者动作与感知被拖慢，表层崩解。一次燃尽，施术者短暂失去一种感官。" };
   }
 }
 
@@ -5270,6 +5268,10 @@ async function flowerTick(c) {
   for (var i = 0; i < c.branches.length; i++) {
     var b = c.branches[i];
     ensureFlowerFields(b);
+    if (!b._descFix && b.flowerSpecies && (!b.flowerSpecies.ai || String(b.flowerSpecies.desc || "").length < 60)) {
+      b._descFix = true;
+      try { await buildFlowerSpecies(c, b); } catch (e) {}
+    }
     var capN = maxFlowersOf(b);
     if (b.flowerBud > 0) {
       b.flowerBudDays = Math.max(0, (Number(b.flowerBudDays) || 0) - 1);
@@ -5325,7 +5327,7 @@ function flowerHintText(enemyPower, myCP, openTotal, maxUse) {
 function depositFruit(c, b) {
   var f = {
     id: "if_" + Date.now() + "_" + randInt(10, 99),
-    name: (b.name || "枝") + "之果",
+    name: (b.name || "能力") + "之果",
     desc: (b.desc || "") + "；源自「" + c.name + "」的枝条 " + b.code,
     refLength: Number((Number(b.length) * 0.55).toFixed(2)),
     refPower: Number((calcBranchCP(b) * 0.55).toFixed(2)),
@@ -5366,14 +5368,12 @@ function renderFruitTab(el) {
   }
   el.innerHTML = list.map(function (f) {
     return '<div class="doc-box" style="border-color:#4a6b3f;">' +
-      '<div><strong>' + esc(f.name) + '</strong> <span class="tag">' + esc(f.ownerName || "") + ' · ' + esc(f.branchCode || "") + '</span></div>' +
-      '<div class="doc-row"><span class="doc-label">核心印记：</span>' + esc(f.desc || "") + '</div>' +
-      '<div class="doc-row"><span class="doc-label">参考：</span>长度 ' + fmt(f.refLength || 0) + ' · 战力 ' + fmt(f.refPower || 0) + '</div>' +
-      (f.compat ? '<div class="doc-row"><span class="doc-label">适配：</span>' + esc(f.compat.summary || "") + '</div>' : "") +
-      '<div class="action-grid" style="margin-top:6px;">' +
+      '<div style="font-family:var(--font-serif);font-size:16px;font-weight:bold;color:#eafaf1;margin-bottom:6px;">' + esc(f.name) + '</div>' +
+      '<div class="doc-row"><span class="doc-label">来源：</span>' + esc(f.ownerName || "") + ' · ' + esc(f.branchCode || "") + '</div>' +
+      '<div class="doc-row"><span class="doc-label">印记：</span>' + esc(f.desc || "") + '</div>' +
+      '<div class="action-grid" style="margin-top:8px;margin-bottom:0;">' +
         '<button class="btn-primary" onclick="fruitAwaken(\'' + f.id + '\')">为凡人播种</button>' +
-        '<button onclick="fruitEvaluate(\'' + f.id + '\')">鉴定适配度</button>' +
-        '<button onclick="openFruitGraft(\'' + f.id + '\')">嫁接</button>' +
+        '<button onclick="openFruitCompat(\'' + f.id + '\')">鉴定适配度</button>' +
       '</div></div>';
   }).join("");
 }
@@ -5409,11 +5409,63 @@ async function fruitEvaluate(fid) {
   } finally {
     var best = null;
     list.forEach(function (c) { if (!best || byChar[c.id].score > byChar[best].score) best = c.id; });
-    f.compat = { byChar: byChar, summary: "已鉴定 " + list.length + " 人" + (best ? ("，最契合：" + (list.filter(function (c) { return c.id === best; })[0] || {}).name) : ""), at: G.day };
+    f.compat = { byChar: byChar, bestId: best, summary: "已鉴定 " + list.length + " 人" + (best ? ("，最契合：" + (list.filter(function (c) { return c.id === best; })[0] || {}).name) : ""), at: G.day };
     setBusy(false);
     saveGame(false);
     renderLeft();
   }
+}
+
+var fruitPick = { fid: null, charId: null };
+
+async function openFruitCompat(fid) {
+  var f = fruitById(fid);
+  if (!f) return;
+  var list = G.chars.filter(function (c) { return c.id !== f.ownerId && !c.lignified; });
+  if (!list.length) return alert("除果实来源者外，没有其他超凡者可供鉴定。");
+  openModal("fruitModal");
+  document.getElementById("fruitModalBody").innerHTML = '<div style="padding:14px;color:var(--text-muted);">圣树意志正在鉴定这枚果实与所有人能力的相性……</div>';
+  if (!f.compat || !f.compat.byChar) {
+    await fruitEvaluate(fid);
+  }
+  fruitPick = { fid: fid, charId: (f.compat && f.compat.bestId) || list[0].id };
+  renderFruitCompatBody();
+}
+
+function renderFruitCompatBody() {
+  var f = fruitById(fruitPick.fid);
+  if (!f) return;
+  var list = G.chars.filter(function (c) { return c.id !== f.ownerId && !c.lignified; });
+  var by = (f.compat && f.compat.byChar) || {};
+  list = list.slice().sort(function (a, b) { return ((by[b.id] || {}).score || 0) - ((by[a.id] || {}).score || 0); });
+  var bestId = f.compat && f.compat.bestId;
+  var rows = list.map(function (c) {
+    var cp = by[c.id] || { score: 0, verdict: "未鉴定", reason: "" };
+    var color = cp.score >= 75 ? "#79e2b0" : cp.score >= 45 ? "#ffd479" : "#ff7b7b";
+    var isBest = c.id === bestId, isSel = c.id === fruitPick.charId;
+    return '<div class="sq-row" style="' + (isSel ? 'border-color:var(--accent-purple);background:#231b33;' : '') + '" onclick="pickFruitTarget(\'' + c.id + '\')">' +
+      '<span class="sq-nm">' + esc(c.name) + (isBest ? ' <span class="sq-tag good">最适配</span>' : '') +
+      '<div style="font-size:11px;color:var(--text-muted);">' + esc(cp.reason || "") + '</div></span>' +
+      '<span class="sq-tag" style="color:' + color + ';border-color:' + color + ';">' + cp.score + '% ' + esc(cp.verdict) + '</span></div>';
+  }).join("");
+  var sel = list.filter(function (c) { return c.id === fruitPick.charId; })[0] || list[0];
+  document.getElementById("fruitModalBody").innerHTML =
+    '<div class="doc-box"><div style="font-size:15px;margin-bottom:4px;"><strong>' + esc(f.name) + '</strong></div>' +
+    '<div class="doc-row"><span class="doc-label">来源：</span>' + esc(f.ownerName || "") + ' · ' + esc(f.branchCode || "") + '</div>' +
+    '<div class="doc-row"><span class="doc-label">印记：</span>' + esc(f.desc || "") + '</div></div>' +
+    '<div style="font-size:12px;color:var(--text-muted);margin:8px 0 6px;">全部超凡者适配度（已按契合度排序，点选一位嫁接）：</div>' + rows +
+    '<div class="modal-footer" style="padding:10px 0 0;"><button onclick="closeModal(\'fruitModal\')">取消</button>' +
+    '<button class="btn-primary" onclick="confirmFruitGraft()">嫁接给「' + esc(sel ? sel.name : "") + '」</button></div>';
+}
+
+function pickFruitTarget(charId) {
+  fruitPick.charId = charId;
+  renderFruitCompatBody();
+}
+
+function confirmFruitGraft() {
+  if (!fruitPick.fid || !fruitPick.charId) return;
+  graftWithCompat(fruitPick.fid, fruitPick.charId);
 }
 
 function openFruitGraft(fid) {
@@ -5440,7 +5492,6 @@ function graftWithCompat(fid, charId) {
   var c = G.chars.filter(function (x) { return x.id === charId; })[0];
   if (!f || !c) return;
   var sc = (f.compat && f.compat.byChar && f.compat.byChar[c.id]) ? Number(f.compat.byChar[c.id].score) : randInt(0, 100);
-  if (!confirm("以适配度 " + sc + "% 嫁接【" + f.name + "】给「" + c.name + "」？\n适配度越低，永久稳定度惩罚越重。")) return;
   /* 消耗果实 */
   G.mother.inheritedFruits = G.mother.inheritedFruits.filter(function (x) { return x.id !== fid; });
   /* 永久稳定度惩罚：0%→50%，90%→10%，线性 + 小波动 */
