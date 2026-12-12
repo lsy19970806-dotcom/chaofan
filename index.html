@@ -441,11 +441,11 @@
 <div class="modal-backdrop" id="seedModal">
   <div class="modal">
     <div class="modal-header">
-      <span>赐予初始果实 · 开启播种仪式</span>
+      <span>赐予圣树果实 · 开启播种仪式</span>
       <button onclick="closeModal('seedModal')">✕</button>
     </div>
     <div class="modal-content">
-      <p style="color:var(--text-muted);margin-bottom:10px;">请输入三个关键词，或点击下方按钮由圣树意志实时构思三个诡秘概念进行深度融合（消耗 1 颗初始果实）。</p>
+      <p style="color:var(--text-muted);margin-bottom:10px;">请输入三个关键词，或点击下方按钮由圣树意志实时构思三个诡秘概念进行深度融合（消耗 1 颗圣树果实）。</p>
       <label>关键词一</label>
       <input id="kw1" placeholder="点击下方由圣树意志降下，或自行输入" maxlength="14">
       <label>关键词二</label>
@@ -1146,6 +1146,16 @@ function leafCostMultiplier(charCP, enemyPower) {
   return 1;
 }
 
+function rndPick(a) { return a[randInt(0, a.length - 1)]; }
+var FALL_TRUNK = ["寂灭回廊", "无声钟室", "盐蚀之息", "灰白裂隙", "锈骨低语", "倒悬星晷", "裂帛余音", "空壳花冠"];
+var FALL_BRANCH = ["熄灭之触", "回声缠束", "骨质折光", "静默垂枝", "盐蚀之刺", "裂痕蔓延", "无声推移"];
+var FALL_FLOWER = ["终末一响", "无声爆裂", "归墟之息", "万籁俱寂", "锈色坍缩"];
+var FALL_DESC = [
+  "以自身为核心凝出一片无声力场，使其中物体的运动与感知被强行迟滞",
+  "令接触者的表层结构沿细密裂纹自行崩解",
+  "将周围介质转化为一种粘稠的静默，任何动作都被拖慢",
+  "使目标体内的回响被反复折叠，痛觉与时间感同时错位"
+];
 function powerLabel(power) {
   var r = Number(power) / Math.max(1, baseCharCP());
   if (r < 0.30) return "气息微弱";
@@ -1438,7 +1448,7 @@ async function wizardStartGenesis() {
     await populateMonstersNear(0, 0, 5);
 
     addLog(`🌍 星球创世完成：${G.worldLore}`, "mystic");
-    addLog(`🌳 圣树枝头垂落着 2 颗初始果实。点击左侧【赐果播种】，让圣树意志降下关键词，开启无尽超凡纪元！`, "good");
+    addLog(`🌳 圣树枝头垂落着 2 颗圣树果实。点击左侧【赐果播种】，让圣树意志降下关键词，开启无尽超凡纪元！`, "good");
 
     document.getElementById("wizardScreen").classList.remove("show");
     centerMap();
@@ -1669,7 +1679,7 @@ function randomChineseName() {
 }
 
 async function confirmSeed() {
-  if (G.mother.initialFruits <= 0) return alert("库存初始果实不足！");
+  if (G.mother.initialFruits <= 0) return alert("库存圣树果实不足！");
   const k1 = document.getElementById("kw1").value.trim();
   const k2 = document.getElementById("kw2").value.trim();
   const k3 = document.getElementById("kw3").value.trim();
@@ -1683,7 +1693,11 @@ async function confirmSeed() {
     const sys = `你是《黄金圣树》核心角色创生器。
 规则：
 0. 天赋树抽象存在于角色的精神世界，没有实体形态。枝条只能写「能力」，严禁描写枝条的外形、颜色、材质、粗细、藤蔓状、生长或剥离过程。
-1. 必须将玩家提供的三个关键词彻底揉碎融合为单一统一的超凡能力体系，严禁拆成三个部位！
+1. 三个关键词只是原料，不是零件。最终必须呈现三者化学反应后涌现的全新意象，而不是把它们摆在一起。
+   铁律：trunkName / branchName / flowerName 中【绝不允许出现任何一个原关键词】，也绝不允许「A与B之C」「A·B·C」「A烛火同调之B」这类拼接命名。
+   反例：关键词为骨瓷、烛火、回声时，「骨瓷烛火同调之回声律」「骨瓷与烛火之回声」都算失败。
+   正例：应提炼出「余烬回廊」「哑瓷钟室」「熄声之晷」这类不含原词的新概念。
+2. 所有能力（主干、枝条、花朵）都必须从这一统一概念自然生长出来，彼此逻辑一致。
 2. 所有输出文本严禁使用任何括号，严禁出现“正在逐渐”、“高阶时”、“未来”等趋势预测词汇，仅客观陈述当下事实。
 3. 评估该能力体系在【移动速度】上的先天专精度 speedAffinity（0.20~1.00，唯有极度擅长空间/疾行/流体/光影遁行的能力才接近 1.00）和【视野侦查】上的先天专精度 visionAffinity（0.20~1.00，唯有极度擅长全知/观测/回声/星象/感知的能力才接近 1.00）。
 返回 JSON：
@@ -1702,7 +1716,33 @@ async function confirmSeed() {
   "speedAffinity": 0.45,
   "visionAffinity": 0.55
 }`;
-    const res = await callAI(sys, `融合关键词：${k1}、${k2}、${k3}`, 0.92);
+    let res = (await callAI(sys, `融合关键词：${k1}、${k2}、${k3}`, 0.92)) || {};
+    /* 关键词若被直接拼进能力名，先让 AI 改名；仍不行则用概念词兜底 */
+    var kws = [k1, k2, k3];
+    var hitKw = function (s) { return !!s && kws.some(function (w) { return String(s).indexOf(w) >= 0; }); };
+    if (hitKw(res.trunkName) || hitKw(res.branchName) || hitKw(res.flowerName)) {
+      try {
+        var fixed = await callAI(
+          "把给出的能力名称改写为不含禁用词的新概念名称，保持原意，禁止出现禁用词，禁止 A与B之C 这类拼接，禁止括号。返回 JSON：{\"trunkName\":\"\",\"branchName\":\"\",\"flowerName\":\"\"}",
+          "禁用词：" + kws.join("、") + "；原名：主干「" + (res.trunkName || "") + "」枝条「" + (res.branchName || "") + "」花朵「" + (res.flowerName || "") + "」",
+          0.8);
+        if (fixed) {
+          if (fixed.trunkName && !hitKw(fixed.trunkName)) res.trunkName = fixed.trunkName;
+          if (fixed.branchName && !hitKw(fixed.branchName)) res.branchName = fixed.branchName;
+          if (fixed.flowerName && !hitKw(fixed.flowerName)) res.flowerName = fixed.flowerName;
+        }
+      } catch (e) {}
+    }
+    if (!res.trunkName || hitKw(res.trunkName)) res.trunkName = rndPick(FALL_TRUNK);
+    if (!res.branchName || hitKw(res.branchName)) res.branchName = rndPick(FALL_BRANCH);
+    if (!res.flowerName || hitKw(res.flowerName)) res.flowerName = rndPick(FALL_FLOWER);
+    if (!res.trunkDesc) res.trunkDesc = rndPick(FALL_DESC);
+    if (!res.branchDesc) res.branchDesc = rndPick(FALL_DESC);
+    if (!res.flowerDesc) res.flowerDesc = rndPick(FALL_DESC);
+    if (!res.soil) res.soil = "情绪长期压抑，对周遭保持疏离，睡眠极浅";
+    if (!res.ritual) res.ritual = "在无光密室中将" + k1 + "的碎屑与" + k2 + "的余烬混合咽下，于" + k3 + "般的耳鸣中静坐到天明";
+    if (!res.rootSource) res.rootSource = "圣树根脉深处的无名裂隙";
+    if (!res.rootCost) res.rootCost = "每次汲取力量时耳内都会泛起短促的尖鸣";
     const height = randNonRound(10.15, 13.85);
     const initStab = randNonRound(1.35, 2.35);
     const bLen = randNonRound(6.50, 9.80);
@@ -2859,8 +2899,23 @@ async function aiGenerateGammaBranch(learner, teacher) {
 /* ==================== 圣树操作、传承果实 AI 觉醒/嫁接与手动派遣 ==================== */
 function absorbCorpses() {
   if (G.mother.corpses <= 0) return;
-  const gain = G.mother.corpseNutrientsPool;
+  const total = G.mother.corpses;
+  const perCorpseNut = G.mother.corpseNutrientsPool / total;
+  let usedForHeal = 0;
+  let healed = 0;
+  /* 逐具消耗：先拿尸骸填耐久，填满后剩下的才转成养分 */
+  while (usedForHeal < total) {
+    const missing = Number((G.mother.maxHp - G.mother.hp).toFixed(2));
+    if (missing <= 0.001) break;
+    const h = Math.min(missing, 1 + Math.random() * 2);
+    G.mother.hp = Number((G.mother.hp + h).toFixed(2));
+    healed += h;
+    usedForHeal++;
+  }
+  const remain = total - usedForHeal;
+  const gain = Number((perCorpseNut * remain).toFixed(2));
   G.mother.nutrients = Number((G.mother.nutrients + gain).toFixed(2));
+
   let made = 0;
   while (G.mother.nutrients >= G.mother.nextFruitCost) {
     G.mother.nutrients = Number((G.mother.nutrients - G.mother.nextFruitCost).toFixed(2));
@@ -2868,7 +2923,12 @@ function absorbCorpses() {
     G.mother.nextFruitCost = Number((G.mother.nextFruitCost * 1.30).toFixed(2));
     made++;
   }
-  addLog(`🌳 圣树吞噬了 ${G.mother.corpses} 具怪物尸骸，汲取 ${fmt(gain)} 养分${made > 0 ? `，新结出 ${made} 颗【初始果实】` : ""}！`, "good");
+
+  let msg = "🌳 圣树吞噬了 " + total + " 具怪物尸骸";
+  if (usedForHeal > 0) msg += "：其中 " + usedForHeal + " 具用于修复耐久 " + fmt(healed);
+  msg += (usedForHeal > 0 ? "，其余 " + remain + " 具" : "") + "提供养分 " + fmt(gain);
+  if (made > 0) msg += "，新结出 " + made + " 颗【圣树果实】";
+  addLog(msg + "！", "good");
   G.mother.corpses = 0;
   G.mother.corpseNutrientsPool = 0;
   saveGame(false);
@@ -3029,7 +3089,14 @@ function stopCurrentPotion(charId) {
   const c = G.chars.find(x => x.id === charId);
   if (!c || !c.activePotion) return;
   const back = c.activePotion;
-  addLog(`🛑 「${c.name}」停用了魔药【${back.name}】（累计施用 ${back.daysUsed} 天，剩余药力 ${back.daysLeft === undefined ? "—" : back.daysLeft} 天），已放回魔药库存。`, "normal");
+  /* 曾经使用的魔药：留一条记录（含施用时长） */
+  c.pastPotions = c.pastPotions || [];
+  c.pastPotions.unshift({
+    name: back.name, grade: back.grade, recipe: back.recipe, usage: back.usage,
+    pharmacopoeia: back.pharmacopoeia, daysUsed: back.daysUsed, maxDays: back.maxDays,
+    daysLeft: back.daysLeft, returned: true
+  });
+  addLog("🛑 「" + c.name + "」停用了魔药【" + back.name + "】（累计施用 " + back.daysUsed + " 天，剩余药力 " + (back.daysLeft === undefined ? "—" : back.daysLeft) + " 天），已放回魔药库存。", "normal");
   back.appliedCompat = null;
   G.mother.potions.unshift(back);
   c.activePotion = null;
@@ -3095,7 +3162,7 @@ function buildMotherMarkdown() {
 **所在坐标：** 0, 0
 **圣树耐久：** ${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}
 **尸骸养分：** ${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}
-**库存初始果实：** ${G.mother.initialFruits}
+**库存圣树果实：** ${G.mother.initialFruits}
 **库存传承果实：** ${inh}
 **库存炼金素材：** ${mats}`;
 }
@@ -3394,7 +3461,7 @@ function renderLeft() {
         <div class="doc-row"><span class="doc-label">所在坐标：</span>0, 0</div>
         <div class="doc-row"><span class="doc-label">圣树耐久：</span>${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}</div>
         <div class="doc-row"><span class="doc-label">尸骸养分：</span>${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}</div>
-        <div class="doc-row"><span class="doc-label">库存初始果实：</span>${G.mother.initialFruits}</div>
+        <div class="doc-row"><span class="doc-label">库存圣树果实：</span>${G.mother.initialFruits}</div>
         <div class="doc-row"><span class="doc-label">库存传承果实：</span>${inhHtml}</div>
         <div class="doc-row"><span class="doc-label">库存炼金素材：</span><div style="margin-top:4px;">${matHtml}</div></div>
       </div>
@@ -3826,10 +3893,10 @@ function drawMap() {
         const m = G.monsters[k];
         if (m) {
           ctx.fillStyle = "#ffd479";
-          ctx.font = `bold ${Math.max(9, s * 0.28)}px sans-serif`;
+          ctx.font = `bold ${Math.max(12, s * 0.55)}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText(`👾`, px, py + s * 0.24);
+          ctx.fillText(`👾`, px, py + s * 0.34);
         }
 
         const boss = G.bosses.find(b => b.q === wq && b.r === wr);
@@ -3859,15 +3926,19 @@ function drawMap() {
           unitsHere.push({ kind: "char", label: c.name });
         });
         if (unitsHere.length) {
-          var baseY = (wq === 0 && wr === 0) ? py - s * 0.62 : py - s * 0.12;
-          var lh = Math.max(11, s * 0.28);
+          var availH = s * 1.32;                 /* 约占单元格高度 65% */
+          var lh = availH / unitsHere.length;
+          var baseY = (wq === 0 && wr === 0) ? py - s * 0.55 : py - s * 0.02;
           var startY = baseY - (unitsHere.length - 1) * lh / 2;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           unitsHere.forEach(function (u, ui) {
             var yy = startY + ui * lh;
-            ctx.font = (u.kind === "squad" ? "bold " : "600 ") + Math.max(9, s * (u.kind === "squad" ? 0.36 : 0.24)) + "px sans-serif";
-            ctx.lineWidth = Math.max(2, s * 0.07);
+            var fs;
+            if (u.kind === "squad") fs = Math.min(lh * 0.98, s * 1.15);
+            else fs = Math.min(lh * 0.98, (s * 1.55) / Math.max(1, u.label.length), s * 0.7);
+            ctx.font = (u.kind === "squad" ? "bold " : "700 ") + Math.max(10, fs) + "px sans-serif";
+            ctx.lineWidth = Math.max(2, s * 0.09);
             ctx.strokeStyle = "rgba(4,8,6,0.92)";
             ctx.strokeText(u.label, px, yy);
             ctx.fillStyle = u.kind === "squad" ? "#ffd479" : "#8fe4ff";
