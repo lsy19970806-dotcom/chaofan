@@ -1196,21 +1196,23 @@ function checkLowStability(c) {
 }
 
 /* 训练系数：按药等级与适配度做断崖式衰减 */
+/* 锤炼常数：直径日增 = 0.018 × 该药每日拔高 × 契合系数（与高度无关） */
+
 function trainingFactor(grade, score) {
   /* S 型曲线：以 sigmoid 归一化，中点与陡峭度按魔药等级设定 */
-  var cfg = { UR: [85, 3.2], SSR: [78, 4.2], SR: [68, 5.6], R: [55, 7.5], N: [95, 2.4] };
+  var cfg = { UR: [88, 3.4], SSR: [80, 4.4], SR: [70, 5.8], R: [60, 7.6], N: [97, 2.4] };
   var g = cfg[grade];
-  if (!g) return 0.6;
+  if (!g) return 1.0;
   var mid = g[0], k = g[1];
   var s = Math.max(0, Math.min(100, Number(score) || 0));
   var sig = function (x) { return 1 / (1 + Math.exp(-x)); };
   var lo = sig(-mid / k);
   var hi = sig((100 - mid) / k);
-  var norm = (sig((s - mid) / k) - lo) / Math.max(1e-6, hi - lo);   /* 0 ~ 1 */
-  norm = Math.max(0, Math.min(1, norm));
-  return Number((0.04 + 1.56 * norm).toFixed(3));                    /* 0.04 ~ 1.60 */
+  var atMid = (0.5 - lo) / Math.max(1e-6, hi - lo);
+  var norm = (sig((s - mid) / k) - lo) / Math.max(1e-6, hi - lo);
+  var f = norm / Math.max(1e-6, atMid);          /* 临界点正好 = 1.00 */
+  return Number(Math.max(0.03, Math.min(1.35, f)).toFixed(3));
 }
-
 
 function leafCostMultiplier(charCP, enemyPower) {
   const ratio = Number(enemyPower) / Math.max(1, Number(charCP) || 1);
@@ -2708,6 +2710,9 @@ async function advanceDay() {
         if (c.resumeHunt && lf2.max > 0 && lf2.cur / lf2.max >= 0.80) {
           c.mode = "explore"; c.resumeHunt = false;
           addLog("🧭 【恢复狩猎】「" + c.name + "」叶片已回到八成，自动重新踏上狩猎。", "good");
+        } else if (c.resumeTrain && lf2.max > 0 && lf2.cur / lf2.max >= 0.60) {
+          c.mode = "train"; c.resumeTrain = false;
+          addLog("🏋️ 【恢复锤炼】「" + c.name + "」叶片回到六成，自动重新开始锤炼。", "good");
         }
       } else if (c.mode === "guard") {
         c.guardDays = (Number(c.guardDays) || 0) + 1;
@@ -3339,7 +3344,7 @@ async function trainTick(c) {
     setBusy(true, "圣树意志正在为「" + c.name + "」拟定锤炼计划……");
     try {
       var res = await callAI(
-        "你是《黄金圣树》的体魄锤炼裁判。超凡者以燃烧叶片为代价，日复一日锤炼主干与枝条，使其更加粗壮稳定。\n请给出每日训练的叶片消耗（6~22 的整数）与每日直径增长。直径增长必须微小，不得夸张。\n返回 JSON：\n{\"leafPerDay\":12,\"trunkDelta\":0.012,\"branchDelta\":0.004,\"note\":\"一句话描述锤炼方式\"}",
+        "你是《黄金圣树》的体魄锤炼裁判。超凡者以燃烧叶片为代价，日复一日锤炼主干与枝条，使其更加粗壮稳定。\n请给出每日训练的叶片消耗（4~12 的整数）与每日直径增长。直径增长必须微小，不得夸张。\n返回 JSON：\n{\"leafPerDay\":12,\"trunkDelta\":0.012,\"branchDelta\":0.004,\"note\":\"一句话描述锤炼方式\"}",
         "超凡者：" + c.name + "，主干高度 " + fmt(c.trunk.height) + "，直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "，当前叶片 " + totalLeaves(c).cur + "/" + totalLeaves(c).max + "。",
         0.8);
       c.trainPlan = {
@@ -3354,10 +3359,10 @@ async function trainTick(c) {
       setBusy(false);
     }
   }
-  var need = c.trainPlan.leafPerDay;
+  var need = Math.max(4, Math.min(24, Math.round(Number(c.trainPlan.leafPerDay) || 10)));
   if (totalLeaves(c).cur < need) {
-    c.mode = "meditate"; c.trainPlan = null;
-    addLog("🍃 「" + c.name + "」的叶片不足以支撑锤炼，自动转入冥想。", "normal");
+    c.mode = "meditate"; c.trainPlan = null; c.resumeTrain = true;
+    addLog("🍃 「" + c.name + "」叶片不足以支撑锤炼，训练中断，转入冥想。", "normal");
     return;
   }
   consumeLeaves(c, need);
@@ -3365,15 +3370,20 @@ async function trainTick(c) {
   var compat = (c.activePotion && c.activePotion.appliedCompat) ? c.activePotion.appliedCompat : null;
   var fac = 0.6;
   if (compat) fac = trainingFactor(c.activePotion.grade, Number(compat.score) || 0);
-  var tGain = Number((c.trainPlan.trunkDelta * fac).toFixed(4));
-  var bGain = Number((c.trainPlan.branchDelta * fac).toFixed(4));
-  c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(4));
+  /* 维持稳定所需的直径增量 = 直径 × 当日长高量 ÷ 高度；factor 1.0 即刚好持平 */
+  /* 锤炼强度只由「这瓶药每天拔多高」与契合度决定，与树有多高无关：
+     这样在任何高度，临界契合度都是同一条线（f=1 时稳定度收敛到 1.8） */
+  var potP = (c.activePotion && c.activePotion.hidden) ? Math.max(0, Number(c.activePotion.hidden.daily_height_delta) || 0) : 0;
+  var C = potP > 0 ? 0.018 * potP : 0.006;   /* 0.018P 正好抵消该药带来的稳定度损失 */
+  var tGain = Math.max(0.0001, C * fac);
+  var bGain = Math.max(0.00002, tGain * 0.28);
+  c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(5));
   for (var i = 0; i < c.branches.length; i++) {
-    c.branches[i].diameter = Number((c.branches[i].diameter + bGain).toFixed(4));
+    c.branches[i].diameter = Number((c.branches[i].diameter + bGain).toFixed(5));
   }
   checkUsurpationAndStability(c);
   if (totalLeaves(c).cur <= 0) {
-    c.mode = "meditate"; c.trainPlan = null;
+    c.mode = "meditate"; c.trainPlan = null; c.resumeTrain = true;
     addLog("🍃 「" + c.name + "」叶片耗尽，锤炼中止，自动转入冥想。", "normal");
   } else if (G.day % 4 === 0) {
     addLog("🏋️ 「" + c.name + "」锤炼有成（药性契合度 " + (compat ? compat.score + "%" : "无药") + "），主干直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "。", "normal");
