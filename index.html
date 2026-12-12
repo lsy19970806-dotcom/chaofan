@@ -336,6 +336,8 @@
 .mr-chip.active{border-color:var(--accent-tree);background:#193328;color:#fff;box-shadow:0 0 0 1px var(--accent-tree) inset}
 .mr-chip .mr-ic{font-size:12px}
 .mr-chip .mr-cp{font-size:10.5px;color:var(--accent-gold)}
+.mr-emblem-ic{font-size:22px;line-height:1;display:inline-block}
+.mr-chip.mr-emblem{padding:2px 9px}
 .mr-chip .mr-ap{font-size:10.5px;color:#7ce0ff}
 .mr-chip .mr-mode{font-size:11px;opacity:.85}
 .mr-add{flex:0 0 auto;padding:6px 11px;border-radius:999px;background:#1d4d35;border:1px solid var(--accent-tree);
@@ -3384,7 +3386,7 @@ function renderLeft() {
     el.innerHTML = `
       <div class="doc-box">
         <h1 style="color:#d0adff;">混沌魔药调配台</h1>
-        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">点选 1~4 种素材后，先由圣树意志裁定成药概率（UR 极品 ~ N 纯副作用），再开炉炼制。</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px;">点选素材后，先由圣树意志裁定成药概率（UR 极品 ~ N 纯副作用），再开炉炼制。</p>
         ${mats}
         ${aiComboNote ? '<div style="font-size:11.5px;color:#ffd479;margin:6px 0;">' + esc(aiComboNote) + '</div>' : ''}
         ${oddsHtml}
@@ -4197,13 +4199,13 @@ function disbandSquad(id) {
   squadMembers(sq).forEach(function (m) { m.squadId = null; m.ap = 0; });
   G.squads = G.squads.filter(function (s) { return s.id !== id; });
   if (G.selectedSquadId === id) G.selectedSquadId = null;
-  addLog("🛡 小队「" + sq.name + "」已解散（当日行动力清零）。", "normal");
+  addLog("🛡 小队「" + sq.name + "」已解散。", "normal");
   saveGame(false);
   renderAll();
   if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
 }
 
-var SQUAD_EMBLEMS = ["🛡", "⚔️", "🌙", "🔥", "🌿", "🕸️", "🩸", "❄️", "⚡", "🕯️", "🐍", "👁️", "🜂", "🝆"];
+var SQUAD_EMBLEMS = ["♚","♔","♛","♕","♜","♖","♝","♞","♘","♙","✿","❀","❁","❅","❆","✵","✷","✶","✮","✭","✬","✫","✪","✯","✡︎","✩","★","☆","✦","✧","❄︎","✸","❉","✹","✼","✺","✽","✻","❊","✱","❈","✲","✴︎","✾","✳︎","❃","❋","※","☾","✢","☽","✣","☼","✤","✥"];
 var pendingRenameId = null, pendingEmblem = "🛡";
 
 function showSynergyModal(sq) {
@@ -4218,37 +4220,39 @@ function showSynergyModal(sq) {
   openModal("synergyModal");
 }
 
+function renderEmblemPicker() {
+  var el = document.getElementById("emblemPick");
+  if (!el) return;
+  el.innerHTML = SQUAD_EMBLEMS.map(function (e, i) {
+    var sel = (e === pendingEmblem);
+    return '<button type="button" onclick="pickEmblemIdx(' + i + ')" style="width:42px;height:42px;font-size:21px;line-height:1;border-radius:9px;border:1px solid ' +
+      (sel ? "#d4a24c" : "#273a33") + ';background:' + (sel ? "#423114" : "#141d1a") + ';color:#e6f2ec;">' + e + '</button>';
+  }).join("");
+}
+function pickEmblemIdx(i) { pendingEmblem = SQUAD_EMBLEMS[i]; renderEmblemPicker(); }
 function renameSquad(id) {
   var sq = (G.squads || []).filter(function (s) { return s.id === id; })[0];
   if (!sq) return;
   pendingRenameId = id;
-  pendingEmblem = sq.emblem || "🛡";
-  document.getElementById("renameInput").value = sq.name || "";
-  document.getElementById("emblemPick").innerHTML = SQUAD_EMBLEMS.map(function (e) {
-    return '<button onclick="pickEmblem(\'' + e + '\')" style="width:38px;height:38px;font-size:17px;border-radius:9px;border:1px solid ' + (e === pendingEmblem ? "var(--accent-gold)" : "var(--border)") + ';background:' + (e === pendingEmblem ? "#423114" : "#141d1a") + ';">' + e + '</button>';
-  }).join("");
+  pendingEmblem = sq.emblem || SQUAD_EMBLEMS[0];
+  var inp = document.getElementById("renameInput");
+  if (inp) inp.value = sq.name || "";
+  renderEmblemPicker();
   openModal("renameModal");
-}
-function pickEmblem(e) { pendingEmblem = e; renameSquadRefresh(); }
-function renameSquadRefresh() {
-  var sq = (G.squads || []).filter(function (s) { return s.id === pendingRenameId; })[0];
-  document.getElementById("emblemPick").innerHTML = SQUAD_EMBLEMS.map(function (e) {
-    return '<button onclick="pickEmblem(\'' + e + '\')" style="width:38px;height:38px;font-size:17px;border-radius:9px;border:1px solid ' + (e === pendingEmblem ? "var(--accent-gold)" : "var(--border)") + ';background:' + (e === pendingEmblem ? "#423114" : "#141d1a") + ';">' + e + '</button>';
-  }).join("");
 }
 function confirmRenameSquad() {
   var sq = (G.squads || []).filter(function (s) { return s.id === pendingRenameId; })[0];
   if (!sq) { closeModal("renameModal"); return; }
-  var nm = document.getElementById("renameInput").value.trim();
+  var inp = document.getElementById("renameInput");
+  var nm = inp ? String(inp.value || "").trim() : "";
   if (nm) sq.name = nm.slice(0, 12);
-  sq.emblem = pendingEmblem || "🛡";
+  if (pendingEmblem) sq.emblem = pendingEmblem;
+  pendingRenameId = null;
   closeModal("renameModal");
   saveGame(false);
   renderAll();
   if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
 }
-
-function pickEmblemSafe() {}
 
 function toggleSquadPick(id) {
   var i = squadPicks.indexOf(id);
@@ -4323,7 +4327,7 @@ async function createSquadFromPicks() {
   squadPicks = [];
   G.selectedSquadId = sq.id;
   G.selectedCharId = sq.leaderId;
-  addLog("🛡 编成小队「" + sq.name + "」：" + mem.map(function (c) { return c.name; }).join("、") + "（整队当日行动力清零）", "mystic");
+  addLog("🛡 编成小队「" + sq.name + "」：" + mem.map(function (c) { return c.name; }).join("、"), "mystic");
   closeModal("squadModal");
   renderAll();
   await aiEvaluateSquad(sq);
@@ -4612,11 +4616,8 @@ function renderMapRoster() {
     var mem = squadMembers(sq);
     if (!mem.length) return;
     var act = G.selectedSquadId === sq.id;
-    chips += '<div class="mr-chip ' + (act ? "active" : "") + '" onclick="selectUnit(&quot;squad&quot;,&quot;' + sq.id + '&quot;)">' +
-      '<span class="mr-ic">' + (sq.emblem || "🛡") + '</span><b>' + esc(sq.name) + '</b>' +
-      '<span class="mr-mode">' + mem.length + '人' + (icons[sq.mode] || "") + '</span>' +
-      '<span class="mr-cp">' + Math.round(squadPower(sq)) + '</span>' +
-      '<span class="mr-ap">⚡' + squadAP(sq) + '</span></div>';
+    chips += '<div class="mr-chip mr-emblem ' + (act ? "active" : "") + '" title="' + esc(sq.name + ' · ' + mem.length + ' 人 · 战力 ' + Math.round(squadPower(sq))) + '" onclick="selectUnit(&quot;squad&quot;,&quot;' + sq.id + '&quot;)">' +
+      '<span class="mr-emblem-ic" style="' + (act ? "color:#d4a24c" : "color:#dfeee7") + '">' + (sq.emblem || "♚") + '</span></div>';
   });
   G.chars.forEach(function (c) {
     if (getSquadOf(c)) return;
@@ -4635,7 +4636,7 @@ function renderMapRoster() {
   var c = sq ? null : G.chars.filter(function (x) { return x.id === G.selectedCharId; })[0];
   if (!sq && !c) { qk.innerHTML = ""; return; }
   var mode = sq ? sq.mode : c.mode;
-  var label = sq ? ((sq.emblem || "🛡") + ' ' + sq.name + ' · 行动力 ' + squadAP(sq) + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格')
+  var label = sq ? ((sq.emblem || "♚") + ' ' + sq.name + ' · ' + squadMembers(sq).length + ' 人 · 战力 ' + Math.round(squadPower(sq)) + ' · 行动力 ' + squadAP(sq) + ' · 均速 ' + squadSpeed(sq) + ' 格 · 视野 ' + squadVision(sq) + ' 格')
                  : ('🧙 ' + c.name + ' · 行动力 ' + charAP(c) + ' · 视野 ' + calcCharVision(c) + ' 格');
   qk.innerHTML = '<div class="q-line">' + esc(label) + '</div><div class="q-btns">' +
     '<button class="' + (mode === "explore" ? "on" : "") + '" onclick="setUnitMode(&quot;explore&quot;)">🧭 狩猎</button>' +
