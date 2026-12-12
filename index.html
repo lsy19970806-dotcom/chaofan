@@ -1734,8 +1734,13 @@ async function aiGenerateKeywords() {
 }
 
 /* ==================== 播种仪式与初始超凡者 AI 生成（含移速/视野专精度评估） ==================== */
-const CN_SURNAMES = ["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎","顾","褚","卫","蒋","穆","阮","闵","季","裘","缪","宗","翁","闻","卓","简","雍","瞿","邬","嵇","步","宣","路","娄","危","江","童","颜","钮","龚","盛","裴","查","费","廉","岑","霍","虞","万","支","柯","昝","管","舒","屈","项","祝","阳","骆","詹","束","龙","幸","司","韶","郜","黎","蓟","薄","印","宿","白","怀","蒲","邰","从","索","咸","籍","赖","蔺","屠","蒙","池","乔","阴","郁","胥","能","苍","双","冉","莘","毕","贡","都","桂","钮","蓬"];
-const CN_GIVEN_CHARS = "衍砚辞舟屿衡澈琢珩砚昀朔弈焯晏烬焰砺岑崧嶂澹瀛溯洄汀澜霭霁霄琮玦珂瑄琦瑾璇瓒杳朐殷殳芫苓芍荞菀莼葭蓼蔚蘅覃覃祈祺祾稷穑窈窕竑笙笳箜篌篪篁纾绮缜缈翀翙耔聿肜膂舸艨苡茝荇莘蕤蕴";
+const CN_SURNAMES = (function(){ var raw = ["王","李","张","刘","陈","杨","赵","黄","周","吴","徐","孙","胡","朱","高","林","何","郭","马","罗","梁","宋","郑","谢","韩","唐","冯","于","董","萧","程","曹","袁","邓","许","傅","沈","曾","彭","吕","苏","卢","蒋","蔡","贾","丁","魏","薛","叶","阎","顾","褚","卫","蒋","穆","阮","闵","季","裘","缪","宗","翁","闻","卓","简","雍","瞿","邬","嵇","步","宣","路","娄","危","江","童","颜","钮","龚","盛","裴","查","费","廉","岑","霍","虞","万","支","柯","昝","管","舒","屈","项","祝","阳","骆","詹","束","龙","幸","司","韶","郜","黎","蓟","薄","印","宿","白","怀","蒲","邰","从","索","咸","籍","赖","蔺","屠","蒙","池","乔","阴","郁","胥","能","苍","双","冉","莘","毕","贡","都","桂","钮","蓬"];; var seen = {}, out = []; for (var i = 0; i < raw.length; i++) { if (!seen[raw[i]]) { seen[raw[i]] = 1; out.push(raw[i]); } } return out; })();
+const CN_GIVEN_CHARS = (function () {
+  var src = "衍砚辞舟屿衡澈琢珩昀朔弈焯晏烬焰砺岑崧嶂澹瀛溯洄汀澜霭霁霄琮玦珂瑄琦瑾璇瓒杳朐殷殳芫苓芍荞菀莼葭蓼蔚蘅覃祈祺祾稷穑窈窕竑笙笳箜篌篪篁纾绮缜缈翀翙耔聿肜膂舸艨苡茝荇莘蕤蕴淮桁栩栎檀汐泠沅沚泓洌滢潇濯瑨璟璎琬琰瑭皓皖祁岐峤崚嵬";
+  var seen = {}, out = "";
+  for (var i = 0; i < src.length; i++) { var ch = src.charAt(i); if (!seen[ch]) { seen[ch] = 1; out += ch; } }
+  return out;
+})();
 function pickGivenChar() { return CN_GIVEN_CHARS.charAt(randInt(0, CN_GIVEN_CHARS.length - 1)); }
 function randomChineseName() {
   var usedFull = {}, usedGiven = {};
@@ -1743,7 +1748,7 @@ function randomChineseName() {
     usedFull[c.name] = 1;
     usedGiven[String(c.name).slice(1)] = 1;
   });
-  for (var i = 0; i < 300; i++) {
+  for (var i = 0; i < 800; i++) {
     var s = CN_SURNAMES[randInt(0, CN_SURNAMES.length - 1)];
     var g;
     var r = Math.random();
@@ -1752,10 +1757,24 @@ function randomChineseName() {
     else g = CN_GIVEN_CHARS.charAt(randInt(0, 40)) + pickGivenChar();
     if (g.length === 2 && g.charAt(0) === g.charAt(1)) continue;
     if (usedGiven[g] || usedFull[s + g]) continue;
+    if (nameOverused(s + g)) continue;
     if (/伟|强|敏|静|丽|军|勇|艳|杰|娟|涛|超|霞|刚|桂|兰|芳|磊|洋|明/.test(g)) continue;
     return s + g;
   }
   return CN_SURNAMES[randInt(0, CN_SURNAMES.length - 1)] + pickGivenChar() + pickGivenChar();
+}
+function nameOverused(nm) {
+  var s = String(nm || "").slice(0, 1);
+  var g = String(nm || "").slice(1);
+  var sCount = 0;
+  (G.chars || []).forEach(function (c) { if (String(c.name || "").charAt(0) === s) sCount++; });
+  if (sCount >= 2) return true;
+  for (var i = 0; i < g.length; i++) {
+    var ch = g.charAt(i), cnt = 0;
+    (G.chars || []).forEach(function (c) { if (String(c.name || "").slice(1).indexOf(ch) >= 0) cnt++; });
+    if (cnt >= 2) return true;
+  }
+  return false;
 }
 function nameTaken(n) {
   var s = String(n || "").trim();
@@ -1772,15 +1791,15 @@ function uniqueNameSync(base) {
 }
 async function ensureUniqueName(aiName) {
   var nm = cleanNoBracket(aiName || "");
-  if (nm && !nameTaken(nm)) return nm;
+  if (nm && !nameTaken(nm) && !nameOverused(nm)) return nm;
   try {
     var res = await callAI(
-      "只输出 JSON：{\"name\":\"一个人的姓名\"}。要求：2000至2010年间中国城市新生儿姓名风格，姓加名共2到3个汉字，用字讲究且有辨识度，男女均可，严禁生僻字、复姓与西式译名，严禁 伟强敏静丽军勇艳杰娟涛超霞刚兰芳磊洋明 等高频烂大街字；必须与给出的已有姓名全部不同。",
+      "只输出 JSON：{\"name\":\"一个人的姓名\"}。要求：2000至2010年间中国城市新生儿姓名风格，姓加名共2到3个汉字，用字讲究且有辨识度，男女均可，严禁生僻字、复姓与西式译名，严禁 伟强敏静丽军勇艳杰娟涛超霞刚兰芳磊洋明 等高频烂大街字；必须与给出的已有姓名全部不同，并且不得与已有角色共用姓氏、也不得复用他们名字里的任何一个字。",
       "已有姓名：" + ((G.chars || []).map(function (c) { return c.name; }).join("、") || "无"),
       1.0
     );
     var nm2 = cleanNoBracket(res && res.name || "");
-    if (nm2 && !nameTaken(nm2)) return nm2;
+    if (nm2 && !nameTaken(nm2) && !nameOverused(nm2)) return nm2;
   } catch (e) {}
   return uniqueNameSync(nm);
 }
@@ -1804,7 +1823,7 @@ async function confirmSeed() {
 1. 三个关键词是「原料」而不是「零件」：请设计一个真正自洽的异能，再给它起一个像异能名称的名字。
    可以自然地用到关键词里的字眼，但严禁机械堆砌——凡是「骨瓷烛火同调之回声律」「骨瓷与烛火之回声」「骨瓷·烛火·回声」这类把词摆在一起的写法都算失败。
    正例：「烬瓷回响」「钟室残音」「盐霜息壤」——读起来是一个能力，而不是一串名词。
-2. 所有能力（主干、枝条、花朵）都必须从这一统一概念自然生长出来，彼此逻辑一致。
+2. 所有能力（主干、枝条、花朵）都必须从这一统一概念自然生长出来，彼此逻辑一致：α1 枝条是主干能力的第一个具体用法，花则是 α1 枝条能力的终极爆发形态，只能更强更集中。
 2. 所有输出文本严禁使用任何括号，严禁出现“正在逐渐”、“高阶时”、“未来”等趋势预测词汇，仅客观陈述当下事实。
 3. 评估该能力体系在【移动速度】上的先天专精度 speedAffinity（0.20~1.00，唯有极度擅长空间/疾行/流体/光影遁行的能力才接近 1.00）和【视野侦查】上的先天专精度 visionAffinity（0.20~1.00，唯有极度擅长全知/观测/回声/星象/感知的能力才接近 1.00）。
 返回 JSON：
@@ -2631,19 +2650,38 @@ function canAdvance() {
   for (const sq of (G.squads || [])) { if (sq.pending) continue; if (blocks(sq.mode, squadAP(sq))) return false; }
   return true;
 }
+function pendingUnits() {
+  var out = [];
+  (G.chars || []).forEach(function (c) {
+    if (c.squadId) return;
+    if (c.mode === "idle" && charAP(c) > 0) out.push({ type: "char", id: c.id, name: c.name });
+  });
+  (G.squads || []).forEach(function (sq) {
+    if (!sq.pending && sq.mode === "idle" && squadAP(sq) > 0) out.push({ type: "squad", id: sq.id, name: sq.name });
+  });
+  return out;
+}
 function updateAdvanceBtn() {
   const btn = document.getElementById("nextDayBtn");
   if (!btn) return;
   const ok = canAdvance();
-  btn.disabled = !ok || isBusy;
-  btn.textContent = ok ? "推进下一天 (Space)" : "行动力未用完";
-  btn.title = ok ? "" : "所有待命中的超凡者与小队把行动力用完后才能推进（自动远航/返程/冥想的单位会自动消耗）";
+  btn.disabled = !!isBusy;                 /* 没行动完也能点，点了会跳到未行动的单位 */
+  btn.textContent = ok ? "推进下一天 (Space)" : "行动力未用完（点此切换单位）";
+  btn.title = ok ? "" : "还有单位没花完行动力，点击会自动切到其中一个";
 }
 
 async function advanceDay() {
   if (!G || G.gameOver || isBusy) return;
   if (!canAdvance()) {
-    alert("还有待命中的超凡者或小队没把行动力用完。\n请先给他们下达移动/远航/冥想指令，或让他们在原地待命到行动力耗尽。");
+    var pend = (typeof pendingUnits === "function") ? pendingUnits() : [];
+    if (pend.length > 0) {
+      var u = pend[0];
+      if (u.type === "squad") selectUnit("squad", u.id); else selectUnit("char", u.id);
+      if (typeof focusUnit === "function") focusUnit();
+      addLog("⏳ 还有 " + pend.length + " 个单位未用完行动力，已切换到「" + u.name + "」。", "normal");
+    } else {
+      alert("还有待命中的单位没把行动力用完。");
+    }
     return;
   }
   setBusy(true, `正在推演纪元第 ${G.day + 1} 天……`);
@@ -3373,8 +3411,8 @@ function formatFlowerText(b) {
   return b.flowerState === "已绽放" ? `已绽放：${b.flowerCount}朵` : b.flowerState;
 }
 function formatFruitText(b) {
-  if (b.fruitState === "孕育中") return `孕育中，剩余时间：${b.fruitDaysLeft}天`;
-  if (b.fruitState === "已成熟") return `已成熟：${b.fruitCount}颗`;
+  if (b.fruitState === "孕育中") return "孕育中，剩余时间：" + (Number(b.fruitDaysLeft) || 0) + "天";
+  if (b.fruitState === "已成熟") return "已成熟：" + (Number(b.fruitCount) || 0) + "颗";
   return "无";
 }
 
@@ -3471,13 +3509,19 @@ async function maybeSproutNatural(c) {
   try {
     var lf = totalLeaves(c);
     var planType = pickBranchType(c.activePotion ? "impure" : null);
+    var prePlace = branchPlacement(c, planType);
+    var parentTxt = prePlace.parent
+      ? ("本条新枝将从【" + prePlace.parent.code + " " + prePlace.parent.name + "】上分出，因此必须是该枝条能力的细化、延伸或补强，绝不能另起一套不相关的能力。")
+      : ("本条新枝从主干直接分出，必须是主干能力的一个新用法。");
+    var siblingTxt = (c.branches || []).map(function (x) { return x.name + "（" + String(x.desc || "").slice(0, 18) + "）"; }).join("；");
     var res = await callAI(
-      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n枝条三型定义：\nα 自然衍生：主干能力自然延伸出的具体用法，与主干一体。\nβ 杂质催生：魔药杂质或异质环境催出的异种枝条，初次出现时尚未掌握，需要逐步解析。\nγ 领悟催生：从他人道路或天地异象中参悟出的异种技法。\n本次抽出的类型由圣树意志指定，请让名称与描述符合该型特征。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
-      "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生 / γ 领悟催生）；\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
+      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n枝条三型定义：\nα 自然衍生：主干能力自然延伸出的具体用法，与主干一体。\nβ 杂质催生：魔药杂质或异质环境催出的异种枝条，初次出现时尚未掌握，需要逐步解析。\nγ 领悟催生：从他人道路或天地异象中参悟出的异种技法。\n本次抽出的类型由圣树意志指定，请让名称与描述符合该型特征。\n严禁与已有枝条能力雷同；已有枝条：" + (siblingTxt || "无") + "。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
+      "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生 / γ 领悟催生）。" + parentTxt + "\n" +
+      "\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
       0.8);
     if (res && res.sprout) {
       var bType = planType;
-      var placement = branchPlacement(c, bType);
+      var placement = prePlace;
       var code = placement.code;
       var bLen = Math.max(4.5, Number((c.trunk.height * rand(0.18, 0.4)).toFixed(2)));
       var bStab = bType === "β" ? randNonRound(0.95, 1.65) : randNonRound(1.35, 2.25);
@@ -3588,14 +3632,16 @@ function buildCharMarkdown(c) {
   const tStab = mdNum(stabOf(c));
 
   function flowerLines(b) {
-    const state = String(b.flowerState || "无");
-    const head = "  - **花朵：** " + (state === "已绽放" ? ("已绽放：" + (Number(b.flowerCount) || 0) + "朵") : state);
-    const out = [head];
-    if (state === "已绽放" || state === "已枯萎") {
-      out.push("    - **花·能力名称：** " + mdSafe(b.flowerName));
-      let desc = mdSafe(b.flowerDesc);
-      if (state === "已枯萎") desc = "该花当前已枯萎，无法使用。原本对应的能力是：" + desc;
-      out.push("    - **花·能力描述：** " + desc);
+    const open = Number(b.flowerOpen) || 0;
+    const bud = Number(b.flowerBud) || 0;
+    let head = "无";
+    if (open > 0) head = open + "朵已绽放";
+    else if (bud > 0) head = bud + "朵孕育中";
+    const out = ["  - **花朵：** " + head];
+    if (open > 0 || bud > 0) {
+      const sp = b.flowerSpecies || {};
+      out.push("    - **名称：** " + mdSafe(sp.name || b.flowerName));
+      out.push("    - **能力：** " + mdSafe(sp.desc || b.flowerDesc));
     }
     return out;
   }
@@ -5203,7 +5249,7 @@ function flowerCPOf(b) {
 async function buildFlowerSpecies(c, b) {
   try {
     var res = await callAI(
-      "你是《黄金圣树》的花性命名者。为一条枝条孕育的花系起名并描述它的爆发效果。名称是花名，2~5 字，可用草木意象；描述只写在战斗中一次性爆发时能做到什么，禁止括号与趋势词。返回 JSON：{\"name\":\"花名\",\"desc\":\"爆发效果\"}",
+      "你是《黄金圣树》的花性命名者。每根枝条孕育的花，是【这条枝条自身能力】的终极爆发形态（大招）：只能比该枝条更强、更集中，绝不能是另一套与该枝条无关的能力。请据此起花名（2~5 字，可用草木意象）并描述它在战斗中一次性爆发时能做到什么；禁止括号与趋势词。返回 JSON：{\"name\":\"花名\",\"desc\":\"爆发效果\"}",
       "枝条：" + b.code + " " + b.name + "（" + b.desc + "）；超凡者：" + c.name + "，主干：" + c.trunk.name,
       0.85);
     var nm = cleanNoBracket((res && res.name) || "");
@@ -5315,7 +5361,7 @@ async function fruitTick(c) {
 function renderFruitTab(el) {
   var list = G.mother.inheritedFruits || [];
   if (!list.length) {
-    el.innerHTML = '<div class="doc-box">暂无传承果实。<br>条件：枝条已解析、长度达到主干高度的 35% 以上、叶片保持七成以上，每 7 天有一次结果的机会。</div>';
+    el.innerHTML = '<div class="doc-box">暂无传承果实</div>';
     return;
   }
   el.innerHTML = list.map(function (f) {
