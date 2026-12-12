@@ -2287,7 +2287,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
     c.visionAffinity = Math.min(1.0, Math.max(0.15, c.visionAffinity + Number(res.visionAffinityDelta || 0)));
 
     if (res.spawnBranch && c.branches.length < 9) {
-      const bType = res.spawnBranch.type === "β" ? "β" : "α";
+      const bType = pickBranchType(pot.grade === "N" ? "impure" : null);
       const placement = branchPlacement(c, bType);
       const newCode = placement.code;
       const bLen = Math.max(4.5, Number((c.trunk.height * rand(0.24, 0.46)).toFixed(2)));
@@ -2688,7 +2688,7 @@ async function advanceDay() {
           p.hidden.daily_height_delta = hdBase;
         }
         const overOpt = p.hidden.has_resistance && p.daysUsed > p.hidden.optimal_days;
-        let hd = hdBase;   /* 契合度不再放大拔高速度：只影响首日冲击与训练效率 */
+        let hd = hdBase * (1 + (Math.random() * 2 - 1) * 0.03);   /* 每日药性有 ±3% 的自然波动 */
         if (overOpt) hd = hd > 0 ? 0 : hd * 2;
         if (overOpt && !p.resistNoted) {
           p.resistNoted = true;
@@ -3423,7 +3423,7 @@ async function trainTick(c) {
   if (compat && fac < 0.15 && (G.day % 5 === 0)) {
     addLog("⚠️ 「" + c.name + "」与当前魔药契合仅 " + Math.round(compat.score) + "%，锤炼系数仅 " + fac.toFixed(2) + "，稳定度会持续下滑。", "danger");
   }
-  var tGain = Math.max(0.0001, C * fac);
+  var tGain = Math.max(0.0001, C * fac * (1 + (Math.random() * 2 - 1) * 0.04));
   var bGain = Math.max(0.00002, tGain * 0.28);
   c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(5));
   for (var i = 0; i < c.branches.length; i++) {
@@ -3448,12 +3448,13 @@ async function maybeSproutNatural(c) {
   setBusy(true, "圣树意志正在审视「" + c.name + "」的枝干是否到了抽枝的时节……");
   try {
     var lf = totalLeaves(c);
+    var planType = pickBranchType(c.activePotion ? "impure" : null);
     var res = await callAI(
-      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"type\":\"α 或 β\",\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
-      "超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
+      "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n枝条三型定义：\nα 自然衍生：主干能力自然延伸出的具体用法，与主干一体。\nβ 杂质催生：魔药杂质或异质环境催出的异种枝条，初次出现时尚未掌握，需要逐步解析。\nγ 领悟催生：从他人道路或天地异象中参悟出的异种技法。\n本次抽出的类型由圣树意志指定，请让名称与描述符合该型特征。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
+      "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生 / γ 领悟催生）；\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
       0.8);
     if (res && res.sprout) {
-      var bType = res.type === "β" ? "β" : "α";
+      var bType = planType;
       var placement = branchPlacement(c, bType);
       var code = placement.code;
       var bLen = Math.max(4.5, Number((c.trunk.height * rand(0.18, 0.4)).toFixed(2)));
@@ -3514,6 +3515,17 @@ function nextBranchCode(c, type, parent) {
   });
   return prefix + type + (count + 1);
 }
+/* 枝条类型掷骰：α 自然衍生为主，β 杂质 / γ 领悟各约 α 的 1/5 */
+function pickBranchType(bias) {
+  var wA = 1, wB = 0.18, wG = 0.18;
+  if (bias === "impure") { wB = 0.55; wA = 1; }      /* 魔药/劣质环境更容易催生 β */
+  if (bias === "insight") { wG = 0.55; }
+  var r = Math.random() * (wA + wB + wG);
+  if (r < wA) return "α";
+  if (r < wA + wB) return "β";
+  return "γ";
+}
+
 function branchPlacement(c, type) {
   var parent = pickBranchParent(c);
   var code = nextBranchCode(c, type, parent);
@@ -3834,7 +3846,7 @@ function renderRight() {
         <span>叶片：<strong>${lf.cur}/${lf.max}</strong></span>
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.7;">
-        高度 <strong style="color:#e8f6ee">${Number(c.trunk.height).toFixed(4)}</strong> ·
+        高度 <strong style="color:#e8f6ee">${Number(c.trunk.height).toFixed(2)}</strong> ·
         直径 <strong style="color:#e8f6ee">${Number(c.trunk.diameter).toFixed(2)}</strong> ·
         稳定度 <strong style="color:${tStab < 1.2 ? '#ff7b7b' : tStab < 1.5 ? '#ffd479' : '#79e2b0'}">${fmt(tStab)}</strong>
         ${c.activePotion && c.activePotion.hidden && c.activePotion.hidden.has_resistance && c.activePotion.daysUsed > c.activePotion.hidden.optimal_days ? '<span style="color:#ff9e9e">　药性抗性：主干已停止拔高</span>' : ''}
@@ -3842,7 +3854,6 @@ function renderRight() {
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
         昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(4)}</strong>
         · 直径 <strong style="color:#a9f0c9">${(Number(c._dD) || 0) >= 0 ? '+' : ''}${(Number(c._dD) || 0).toFixed(4)}</strong>
-        ${c.mode === 'train' && Math.abs(Number(c._dD) || 0) < 0.0002 ? '<span style="color:#ff9e9e">（训练几乎没产生直径，检查契合度或叶片）</span>' : ''}
       </div>
       <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${modeMap[c.mode]}</strong></div>
       
