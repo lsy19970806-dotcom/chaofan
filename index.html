@@ -685,6 +685,10 @@ function torusHexDist(q1, r1, q2 = 0, r2 = 0) {
 const hexKey = (q, r) => `${wrapCoord(q)},${wrapCoord(r)}`;
 const rand = (a, b) => a + Math.random() * (b - a);
 const randInt = (a, b) => Math.floor(rand(a, b + 1));
+function rand4(min, max) {
+  var v = min + Math.random() * (max - min);
+  return Number(v.toFixed(4));
+}
 function randNonRound(min, max) {
   let v = rand(min, max);
   let c = Math.round((v % 1) * 100);
@@ -1148,18 +1152,28 @@ function guardBonusSquad(sq) {
   if (!sq || sq.mode !== "guard") return 0;
   return Math.min(0.5, 0.03 * d);
 }
-/* 通用：按百分比临时削稳定度（以直径形式扣，随后若干天恢复） */
+/* 临时稳定度压制：只作用于“稳定度”，不改动直径；随后若干天线性恢复 */
 function applyStabShock(c, pct, days) {
   if (!c || G.chars.indexOf(c) < 0) return 0;
-  pct = Math.max(0, Math.min(0.6, pct));
-  var lost = Number((c.trunk.diameter * pct).toFixed(4));
-  if (lost <= 0) return 0;
-  c.trunk.diameter = Math.max(0.01, Number((c.trunk.diameter - lost).toFixed(4)));
-  var prev = c.stabShock && c.stabShock.left > 0 ? c.stabShock : null;
-  var total = Number(((prev ? prev.left : 0) + lost).toFixed(4));
-  var d2 = Math.max(days, prev ? prev.days : 0);
-  c.stabShock = { left: total, days: d2, per: Number((total / d2).toFixed(5)), pct: pct };
+  pct = Math.max(0, Math.min(0.7, pct));
+  if (pct <= 0) return 0;
+  var cur = c.stabDebuff || { pct: 0, days: 0, leftDays: 0 };
+  var remain = cur.days > 0 ? cur.pct * (cur.leftDays / cur.days) : 0;
+  var merged = Math.min(0.75, remain + pct);
+  var totalDays = Math.max(days || 0, cur.leftDays || 0, 1);
+  c.stabDebuff = { pct: merged, days: totalDays, leftDays: totalDays };
   return pct;
+}
+/* 当前受压制后的稳定度 */
+function stabPenalty(c) {
+  if (!c || !c.stabDebuff) return 0;
+  var d = c.stabDebuff;
+  if (!d.days || d.leftDays <= 0) return 0;
+  return Math.max(0, Math.min(0.75, d.pct * (d.leftDays / d.days)));
+}
+function stabOf(c) {
+  if (!c) return 0;
+  return calcStability(c.trunk.diameter, c.trunk.height) * (1 - stabPenalty(c));
 }
 
 /* 击败怪物：战力差越大掉得越少（1%~30%）；溃逃：30%~50% */
@@ -1186,7 +1200,7 @@ function applyKillShock(c, enemyPower, myPower, fled) {
 /* 稳定度跌破 1.5 时的提醒（每条命只提醒一次） */
 function checkLowStability(c) {
   if (!c || G.chars.indexOf(c) < 0) return;
-  var st = calcStability(c.trunk.diameter, c.trunk.height);
+  var st = stabOf(c);
   if (st < 1.5 && !c.lowStabWarned) {
     c.lowStabWarned = true;
     addLog("⚠️ 【稳定预警】「" + c.name + "」稳定度已降至 " + fmt(st) + "，低于 1.00 将当场失控！请立刻停药/训练/冥想。", "danger");
@@ -1841,7 +1855,7 @@ async function confirmSeed() {
     if (!res.ritual) res.ritual = "在无光密室中将" + k1 + "的碎屑与" + k2 + "的余烬混合咽下，于" + k3 + "般的耳鸣中静坐到天明";
     if (!res.rootSource) res.rootSource = "圣树根脉深处的无名裂隙";
     if (!res.rootCost) res.rootCost = "每次汲取力量时耳内都会泛起短促的尖鸣";
-    const height = randNonRound(10.15, 13.85);
+    const height = rand4(10.15, 13.85);
     const initStab = randNonRound(1.35, 2.35);
     const bLen = randNonRound(6.50, 9.80);
     const bStab = randNonRound(1.38, 2.32);
@@ -2069,7 +2083,7 @@ async function handleBrewPotion() {
     /* 药性只作用于主干高度：等级越高每日长得越多；粗度一律由训练提供 */
     const GRADE_GROWTH = { UR: [3.2, 4.8], SSR: [2.0, 3.0], SR: [1.1, 1.7], R: [0.35, 0.55], N: [-1.2, -0.5] };
     const gr = GRADE_GROWTH[rolledGrade] || GRADE_GROWTH.SR;
-    const hd = randNonRound(Math.min(gr[0], gr[1]), Math.max(gr[0], gr[1]));
+    const hd = rand4(Math.min(gr[0], gr[1]), Math.max(gr[0], gr[1]));
     const dd = 0;
     const pot = {
       id: "pot_" + Date.now(),
@@ -2123,6 +2137,16 @@ function pickCompatReason(score) {
 }
 
 /* 适配与否完全随机：与超凡者强弱无关，避免强者通吃 */
+function rollCompat(c, pot) {
+  var score = randInt(0, 100);
+  return {
+    score: score,
+    verdict: score >= 75 ? "高度契合" : score >= 45 ? "勉强相容" : "剧烈排斥",
+    reason: pickCompatReason(score),
+    mult: Number((0.25 + (score / 100) * 1.75).toFixed(2))
+  };
+}
+
 function evaluatePotionForAll(pot) {
   var list = G.chars.filter(function (c) { return !c.lignified; });
   if (!list.length) return;
@@ -2158,7 +2182,8 @@ function renderFeedModalContent() {
   const rows = list.slice().sort(function (a, b) {
     return ((pot.compatibilityCache[b.id] || {}).score || 0) - ((pot.compatibilityCache[a.id] || {}).score || 0);
   }).map(function (c) {
-    const cp = pot.compatibilityCache[c.id] || { score: 0, verdict: "未鉴定", reason: "", mult: 1 };
+    let cp = pot.compatibilityCache[c.id];
+    if (!cp) { cp = rollCompat(c, pot); pot.compatibilityCache[c.id] = cp; }
     const color = cp.score >= 75 ? "#79e2b0" : cp.score >= 45 ? "#ffd479" : "#ff7b7b";
     const isBest = c.id === pot.bestCharId;
     const isSel = c.id === pendingFeed.charId;
@@ -2248,7 +2273,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
   "speedAffinityDelta": 0.02,
   "visionAffinityDelta": 0.01
 }`;
-    const usr = `超凡者：${c.name}，当前高度：${fmt(c.trunk.height)}，稳定度：${fmt(calcStability(c.trunk.diameter, c.trunk.height))}，主干：${c.trunk.name}（${c.trunk.desc}），现有枝条数：${c.branches.length}。
+    const usr = `超凡者：${c.name}，当前高度：${fmt(c.trunk.height)}，稳定度：${fmt(stabOf(c))}，主干：${c.trunk.name}（${c.trunk.desc}），现有枝条数：${c.branches.length}。
 魔药：[${pot.grade}级] ${pot.name}（${pot.recipe}），适配度：${pot.appliedCompat?.score ?? 50}%，${isInitialDose ? "首次服药冲击" : `已连续施用 ${pot.daysUsed} 天`}。`;
     const res = await callAI(sys, usr, 0.9);
 
@@ -2256,7 +2281,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
     if (res.newTrunkDesc) c.trunk.desc = cleanNoBracket(res.newTrunkDesc);
     const hDelta = Number(res.heightImmediateDelta || 0);
     const dDelta = 0;  /* 粗度只由训练提供 */
-    c.trunk.height = Math.max(1.0, Number((c.trunk.height + hDelta).toFixed(2)));
+    c.trunk.height = Math.max(1.0, Number((c.trunk.height + hDelta).toFixed(4)));
     c.trunk.diameter = Math.max(0.01, Number((c.trunk.diameter + dDelta).toFixed(4)));
     c.speedAffinity = Math.min(1.0, Math.max(0.15, c.speedAffinity + Number(res.speedAffinityDelta || 0)));
     c.visionAffinity = Math.min(1.0, Math.max(0.15, c.visionAffinity + Number(res.visionAffinityDelta || 0)));
@@ -2474,7 +2499,7 @@ function checkUsurpationAndStability(c) {
     }
   }
 
-  const stab = calcStability(c.trunk.diameter, c.trunk.height);
+  const stab = stabOf(c);
   if (stab < 1.00) {
     addLog(`⚠️ 【彻底失控】「${c.name}」主干稳定度跌破阈值（${fmt(stab)}），在 (${c.q}, ${c.r}) 异化为敌对【失控灾厄 Boss】！`, "danger");
     G.bosses.push({
@@ -2573,14 +2598,18 @@ function squadAP(sq) { return Math.max(0, Math.floor(Number(sq && sq.ap) || 0));
 function resetDailyAP() {
   if (!G) return;
   for (const c of G.chars) { if (!squadOfChar(c)) c.ap = calcCharSpeed(c); }
-  for (const sq of (G.squads || [])) { sq.ap = squadSpeed(sq); squadMembers(sq).forEach(m => { m.ap = sq.ap; }); }
+  for (const sq of (G.squads || [])) {
+    if (sq.pending) { sq.ap = 0; squadMembers(sq).forEach(m => { m.ap = 0; }); continue; }
+    sq.ap = squadSpeed(sq);
+    squadMembers(sq).forEach(m => { m.ap = sq.ap; });
+  }
   updateAdvanceBtn();
 }
 function canAdvance() {
   if (!G || G.gameOver) return false;
   const blocks = (mode, ap) => (mode === "idle" && ap > 0);
   for (const c of G.chars) { if (squadOfChar(c)) continue; if (blocks(c.mode, charAP(c))) return false; }
-  for (const sq of (G.squads || [])) { if (blocks(sq.mode, squadAP(sq))) return false; }
+  for (const sq of (G.squads || [])) { if (sq.pending) continue; if (blocks(sq.mode, squadAP(sq))) return false; }
   return true;
 }
 function updateAdvanceBtn() {
@@ -2665,7 +2694,7 @@ async function advanceDay() {
           p.resistNoted = true;
           addLog("🧪 「" + c.name + "」对这瓶【" + p.name + "】产生了药性抗性，主干已停止拔高（继续施用只能维持）。", "normal");
         }
-        c.trunk.height = Math.max(1.0, Number((c.trunk.height + hd).toFixed(2)));
+        c.trunk.height = Math.max(1.0, Number((c.trunk.height + hd).toFixed(4)));
         /* 粗度不受魔药影响，只由训练提供 */
         if (p.daysUsed % 5 === 0) {
           await triggerAIPotionMutation(c, p, false);
@@ -2676,12 +2705,9 @@ async function advanceDay() {
           addLog("🧪 「" + c.name + "」的魔药【" + p.name + "】药力耗尽，已停止施用（共施用 " + p.daysUsed + " 天）。", "normal");
         }
       }
-      if (c.stabShock && c.stabShock.left > 0) {
-        const back = Math.min(c.stabShock.left, c.stabShock.per);
-        c.trunk.diameter = Number((c.trunk.diameter + back).toFixed(4));
-        c.stabShock.left = Number((c.stabShock.left - back).toFixed(5));
-        c.stabShock.days = Math.max(0, c.stabShock.days - 1);
-        if (c.stabShock.left <= 0.0001 || c.stabShock.days <= 0) c.stabShock = null;
+      if (c.stabDebuff) {
+        c.stabDebuff.leftDays = Math.max(0, (Number(c.stabDebuff.leftDays) || 0) - 1);
+        if (c.stabDebuff.leftDays <= 0) c.stabDebuff = null;
       }
       if (typeof checkLowStability === "function") checkLowStability(c);
       if (typeof maybeSproutNatural === "function") { try { await maybeSproutNatural(c); } catch (e) {} }
@@ -3132,7 +3158,7 @@ async function awakenWithInheritedFruit(fruitId) {
       0.9
     );
     G.mother.inheritedFruits.splice(idx, 1);
-    const h = randNonRound(11.10, 15.20);
+    const h = rand4(11.10, 15.20);
     const st = randNonRound(1.35, 2.25);
     const maxLv = randInt(28, 48);
     const ch = {
@@ -3364,7 +3390,7 @@ async function trainTick(c) {
     try {
       var res = await callAI(
         "你是《黄金圣树》的体魄锤炼裁判。超凡者以燃烧叶片为代价，日复一日锤炼主干与枝条，使其更加粗壮稳定。\n请给出每日训练的叶片消耗（4~12 的整数）与每日直径增长。直径增长必须微小，不得夸张。\n返回 JSON：\n{\"leafPerDay\":12,\"trunkDelta\":0.012,\"branchDelta\":0.004,\"note\":\"一句话描述锤炼方式\"}",
-        "超凡者：" + c.name + "，主干高度 " + fmt(c.trunk.height) + "，直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "，当前叶片 " + totalLeaves(c).cur + "/" + totalLeaves(c).max + "。",
+        "超凡者：" + c.name + "，主干高度 " + fmt(c.trunk.height) + "，直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(stabOf(c)) + "，当前叶片 " + totalLeaves(c).cur + "/" + totalLeaves(c).max + "。",
         0.8);
       c.trainPlan = {
         leafPerDay: Math.max(4, Math.min(24, Math.round(Number(res.leafPerDay) || 12))),
@@ -3408,7 +3434,7 @@ async function trainTick(c) {
     c.mode = "meditate"; c.trainPlan = null; c.resumeTrain = true;
     addLog("🍃 「" + c.name + "」叶片耗尽，锤炼中止，自动转入冥想。", "normal");
   } else if (G.day % 4 === 0) {
-    addLog("🏋️ 「" + c.name + "」锤炼有成（药性契合度 " + (compat ? compat.score + "%" : "无药") + "），主干直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "。", "normal");
+    addLog("🏋️ 「" + c.name + "」锤炼有成（药性契合度 " + (compat ? compat.score + "%" : "无药") + "），主干直径 " + fmt(c.trunk.diameter) + "，稳定度 " + fmt(stabOf(c)) + "。", "normal");
   }
 }
 
@@ -3424,7 +3450,7 @@ async function maybeSproutNatural(c) {
     var lf = totalLeaves(c);
     var res = await callAI(
       "你是《黄金圣树》的枝干生长判定者。天赋树像真实树木一样抽枝：需要主干长到一定高度、叶片储备充足、状态稳定、且距离上次抽枝有足够间隔，条件不足时不应抽枝。\n天赋树抽象存在于精神世界，没有实体形态。枝条名称必须是能力名，不得是物件名，不得以枝、条、藤、蔓、根结尾；描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程；禁止括号与趋势词；位置写「主干高度 X 处」。\n返回 JSON：\n{\"sprout\":true,\"type\":\"α 或 β\",\"name\":\"能力名称\",\"desc\":\"能力效果\",\"position\":\"主干高度 X 处\",\"reason\":\"一句话说明为何此时抽枝\"}",
-      "超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(calcStability(c.trunk.diameter, c.trunk.height)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
+      "超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，稳定度 " + fmt(stabOf(c)) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
       0.8);
     if (res && res.sprout) {
       var bType = res.type === "β" ? "β" : "α";
@@ -3525,7 +3551,7 @@ function sortedBranches(c) {
 }
 
 function buildCharMarkdown(c) {
-  const tStab = mdNum(calcStability(c.trunk.diameter, c.trunk.height));
+  const tStab = mdNum(stabOf(c));
 
   function flowerLines(b) {
     const state = String(b.flowerState || "无");
@@ -3753,7 +3779,7 @@ function renderRight() {
   const soloPills = G.chars.filter(x => !x.squadId).map(pillOf).join("");
   const pills = squadFrames + soloPills;
 
-  const tStab = calcStability(c.trunk.diameter, c.trunk.height);
+  const tStab = stabOf(c);
   const spd = calcCharSpeed(c);
   const vis = calcCharVision(c);
   const lf = totalLeaves(c);
@@ -3802,20 +3828,19 @@ function renderRight() {
     <div class="roster-list">${pills}</div>
     <div class="doc-box" style="padding:9px 12px;background:#101c17;">
       <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:12px;margin-bottom:6px;">
-        <span>战力 CP：<strong style="color:#79e2b0">${fmt(cp)}</strong></span>
+        <span>战力：<strong style="color:#79e2b0">${fmt(cp)}</strong></span>
         <span>移速：<strong style="color:#ffd479">${spd} 格/天</strong></span>
         <span>视野：<strong style="color:#7ce0ff">${vis} 格</strong></span>
         <span>叶片：<strong>${lf.cur}/${lf.max}</strong></span>
       </div>
       <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.7;">
-        高度 <strong style="color:#e8f6ee">${Number(c.trunk.height).toFixed(2)}</strong> ·
-        直径 <strong style="color:#e8f6ee">${Number(c.trunk.diameter).toFixed(4)}</strong> ·
+        高度 <strong style="color:#e8f6ee">${Number(c.trunk.height).toFixed(4)}</strong> ·
+        直径 <strong style="color:#e8f6ee">${Number(c.trunk.diameter).toFixed(2)}</strong> ·
         稳定度 <strong style="color:${tStab < 1.2 ? '#ff7b7b' : tStab < 1.5 ? '#ffd479' : '#79e2b0'}">${fmt(tStab)}</strong>
-        ${c.activePotion ? '　｜　契合 <strong>' + (c.activePotion.appliedCompat ? Math.round(c.activePotion.appliedCompat.score) : '—') + '%</strong> · 锤炼系数 <strong>' + (c.activePotion.appliedCompat ? trainingFactor(c.activePotion.grade, Number(c.activePotion.appliedCompat.score) || 0).toFixed(2) : '—') + '</strong>' : '　｜　未施用魔药'}
         ${c.activePotion && c.activePotion.hidden && c.activePotion.hidden.has_resistance && c.activePotion.daysUsed > c.activePotion.hidden.optimal_days ? '<span style="color:#ff9e9e">　药性抗性：主干已停止拔高</span>' : ''}
       </div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
-        昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(2)}</strong>
+        昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(4)}</strong>
         · 直径 <strong style="color:#a9f0c9">${(Number(c._dD) || 0) >= 0 ? '+' : ''}${(Number(c._dD) || 0).toFixed(4)}</strong>
         ${c.mode === 'train' && Math.abs(Number(c._dD) || 0) < 0.0002 ? '<span style="color:#ff9e9e">（训练几乎没产生直径，检查契合度或叶片）</span>' : ''}
       </div>
@@ -4659,7 +4684,8 @@ async function createSquadFromPicks() {
     if (old) removeMemberFromSquad(old, c.id);
     c.squadId = sq.id;
     c.mode = "idle";
-    c.q = sq.q; c.r = sq.r;
+    /* 已经在同一格才直接归位；异地图要自己走过去集结，不能瞬移 */
+    if (!offGrid.length) { c.q = sq.q; c.r = sq.r; }
   });
   G.squads.push(sq);
   /* 组队会耗尽当日行动力：防止反复组队/解散刷出无限行动力 */
@@ -4817,18 +4843,6 @@ async function moveSquadTo(sq, destQ, destR, maxSteps) {
 async function squadDaily(sq) {
   var mem = syncSquad(sq);
   if (sq.pending) {
-    sq.pendingDays = (Number(sq.pendingDays) || 0) + 1;
-    var stuckCount = mem.filter(function (m) {
-      var far = (m.q !== wrapCoord(sq.rally.q) || m.r !== wrapCoord(sq.rally.r));
-      return far && totalLeaves(m).cur <= 0;
-    }).length;
-    if (sq.pendingDays > 6 || stuckCount === mem.length) {
-      mem.forEach(function (m) { m.squadId = null; m.travel = null; m.ap = 0; });
-      G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; });
-      if (G.selectedSquadId === sq.id) G.selectedSquadId = null;
-      addLog("⚠️ 小队「" + sq.name + "」集结失败（成员叶片耗尽或路程过长），已自动解散，成员恢复独立行动。", "danger");
-      return;
-    }
     /* 集结阶段：成员各自赶路，全部到齐才算成队 */
     for (var ri = 0; ri < mem.length; ri++) {
       var rm = mem[ri];
