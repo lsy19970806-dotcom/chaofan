@@ -3890,30 +3890,23 @@ function drawMap() {
 
       // Entities strictly rendered ONLY when inside active vision! (Req 10)
       if (isVis) {
-        const m = G.monsters[k];
-        if (m) {
-          ctx.fillStyle = "#ffd479";
-          ctx.font = `bold ${Math.max(12, s * 0.55)}px sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(`👾`, px, py + s * 0.34);
-        }
-
         const boss = G.bosses.find(b => b.q === wq && b.r === wr);
         if (boss) {
           ctx.fillStyle = "#d93838";
           ctx.beginPath();
-          ctx.arc(px, py - s * 0.1, s * 0.32, 0, Math.PI * 2);
+          ctx.arc(px, py - s * 0.55, Math.max(6, s * 0.26), 0, Math.PI * 2);
           ctx.fill();
           ctx.fillStyle = "#fff";
-          ctx.font = `bold ${Math.max(9, s * 0.3)}px sans-serif`;
+          ctx.font = `bold ${Math.max(9, s * 0.28)}px sans-serif`;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
-          ctx.fillText("☠", px, py - s * 0.1);
+          ctx.fillText("☠", px, py - s * 0.55);
         }
 
-        /* 队伍与超凡者标记：队伍显示队徽，个人显示完整姓名，同格多个上下排列 */
+        /* 怪物 / 队伍 / 姓名统一排版：整体作为一块，在单元格内居中 */
         var unitsHere = [];
+        var mm0 = G.monsters[k];
+        if (mm0) unitsHere.push({ kind: "monster", label: "👾" });
         if (typeof getSquadOf === "function" && typeof squadMembers === "function") {
           (G.squads || []).forEach(function (sq) {
             var mm = squadMembers(sq);
@@ -3926,23 +3919,27 @@ function drawMap() {
           unitsHere.push({ kind: "char", label: c.name });
         });
         if (unitsHere.length) {
-          var availH = s * 1.32;                 /* 约占单元格高度 65% */
-          var lh = availH / unitsHere.length;
-          var baseY = (wq === 0 && wr === 0) ? py - s * 0.55 : py - s * 0.02;
-          var startY = baseY - (unitsHere.length - 1) * lh / 2;
+          var n = unitsHere.length;
+          var cols = n <= 2 ? 1 : 2;
+          var rows = Math.ceil(n / cols);
+          var cellH = (s * 1.34) / rows;
+          var cellW = (s * 1.58) / cols;
           ctx.textAlign = "center";
           ctx.textBaseline = "middle";
           unitsHere.forEach(function (u, ui) {
-            var yy = startY + ui * lh;
+            var rr = Math.floor(ui / cols), cc = ui % cols;
+            var rowCount = Math.min(cols, n - rr * cols);   /* 最后一行可能不满，单独居中 */
+            var xx = px + (cc - (rowCount - 1) / 2) * cellW;
+            var yy = py + (rr - (rows - 1) / 2) * cellH;
             var fs;
-            if (u.kind === "squad") fs = Math.min(lh * 0.98, s * 1.15);
-            else fs = Math.min(lh * 0.98, (s * 1.55) / Math.max(1, u.label.length), s * 0.7);
-            ctx.font = (u.kind === "squad" ? "bold " : "700 ") + Math.max(10, fs) + "px sans-serif";
+            if (u.kind === "char") fs = Math.min(cellH * 0.86, (cellW * 0.92) / Math.max(1, u.label.length), s * 0.7);
+            else fs = Math.min(cellH * 0.92, cellW * 0.8, s * 1.05);
+            ctx.font = "bold " + Math.max(9, fs) + "px sans-serif";
             ctx.lineWidth = Math.max(2, s * 0.09);
             ctx.strokeStyle = "rgba(4,8,6,0.92)";
-            ctx.strokeText(u.label, px, yy);
-            ctx.fillStyle = u.kind === "squad" ? "#ffd479" : "#8fe4ff";
-            ctx.fillText(u.label, px, yy);
+            ctx.strokeText(u.label, xx, yy);
+            ctx.fillStyle = u.kind === "char" ? "#8fe4ff" : "#ffd479";
+            ctx.fillText(u.label, xx, yy);
           });
         }
       }
