@@ -2602,6 +2602,8 @@ async function advanceDay() {
 
   try {
     G.day += 1;
+    /* 记录当日快照，便于观察每天到底有没有长 */
+    G.chars.forEach(function (x) { x._h0 = x.trunk.height; x._d0 = x.trunk.diameter; });
 
     // 1. Respawn expired monster tiles (Req 5)
     const dueRespawns = [];
@@ -2647,9 +2649,22 @@ async function advanceDay() {
         }
         p.daysLeft = Math.max(0, p.daysLeft - 1);
         const mult = p.appliedCompat?.mult || 1.0;
+        if (!p.hidden) p.hidden = {};
+        if (p.hidden.optimal_days === undefined) p.hidden.optimal_days = 30;
+        if (p.hidden.has_resistance === undefined) p.hidden.has_resistance = true;
+        let hdBase = Number(p.hidden.daily_height_delta);
+        if (!isFinite(hdBase) || hdBase === 0) {
+          hdBase = ({ UR: 4.0, SSR: 2.5, SR: 1.4, R: 0.45, N: -0.8 })[p.grade];
+          if (!hdBase) hdBase = 1.0;
+          p.hidden.daily_height_delta = hdBase;
+        }
         const overOpt = p.hidden.has_resistance && p.daysUsed > p.hidden.optimal_days;
-        let hd = p.hidden.daily_height_delta * mult;
+        let hd = hdBase;   /* 契合度不再放大拔高速度：只影响首日冲击与训练效率 */
         if (overOpt) hd = hd > 0 ? 0 : hd * 2;
+        if (overOpt && !p.resistNoted) {
+          p.resistNoted = true;
+          addLog("🧪 「" + c.name + "」对这瓶【" + p.name + "】产生了药性抗性，主干已停止拔高（继续施用只能维持）。", "normal");
+        }
         c.trunk.height = Math.max(1.0, Number((c.trunk.height + hd).toFixed(2)));
         /* 粗度不受魔药影响，只由训练提供 */
         if (p.daysUsed % 5 === 0) {
@@ -2965,6 +2980,10 @@ async function advanceDay() {
       }
     }
 
+    G.chars.forEach(function (x) {
+      x._dH = Number((x.trunk.height - (x._h0 === undefined ? x.trunk.height : x._h0)).toFixed(4));
+      x._dD = Number((x.trunk.diameter - (x._d0 === undefined ? x.trunk.diameter : x._d0)).toFixed(6));
+    });
     rebuildVision();
     resetDailyAP();
     saveGame(false);
@@ -3375,6 +3394,9 @@ async function trainTick(c) {
      这样在任何高度，临界契合度都是同一条线（f=1 时稳定度收敛到 1.8） */
   var potP = (c.activePotion && c.activePotion.hidden) ? Math.max(0, Number(c.activePotion.hidden.daily_height_delta) || 0) : 0;
   var C = potP > 0 ? 0.018 * potP : 0.006;   /* 0.018P 正好抵消该药带来的稳定度损失 */
+  if (compat && fac < 0.15 && (G.day % 5 === 0)) {
+    addLog("⚠️ 「" + c.name + "」与当前魔药契合仅 " + Math.round(compat.score) + "%，锤炼系数仅 " + fac.toFixed(2) + "，稳定度会持续下滑。", "danger");
+  }
   var tGain = Math.max(0.0001, C * fac);
   var bGain = Math.max(0.00002, tGain * 0.28);
   c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(5));
@@ -3785,6 +3807,18 @@ function renderRight() {
         <span>视野：<strong style="color:#7ce0ff">${vis} 格</strong></span>
         <span>叶片：<strong>${lf.cur}/${lf.max}</strong></span>
       </div>
+      <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px;line-height:1.7;">
+        高度 <strong style="color:#e8f6ee">${Number(c.trunk.height).toFixed(2)}</strong> ·
+        直径 <strong style="color:#e8f6ee">${Number(c.trunk.diameter).toFixed(4)}</strong> ·
+        稳定度 <strong style="color:${tStab < 1.2 ? '#ff7b7b' : tStab < 1.5 ? '#ffd479' : '#79e2b0'}">${fmt(tStab)}</strong>
+        ${c.activePotion ? '　｜　契合 <strong>' + (c.activePotion.appliedCompat ? Math.round(c.activePotion.appliedCompat.score) : '—') + '%</strong> · 锤炼系数 <strong>' + (c.activePotion.appliedCompat ? trainingFactor(c.activePotion.grade, Number(c.activePotion.appliedCompat.score) || 0).toFixed(2) : '—') + '</strong>' : '　｜　未施用魔药'}
+        ${c.activePotion && c.activePotion.hidden && c.activePotion.hidden.has_resistance && c.activePotion.daysUsed > c.activePotion.hidden.optimal_days ? '<span style="color:#ff9e9e">　药性抗性：主干已停止拔高</span>' : ''}
+      </div>
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
+        昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(2)}</strong>
+        · 直径 <strong style="color:#a9f0c9">${(Number(c._dD) || 0) >= 0 ? '+' : ''}${(Number(c._dD) || 0).toFixed(4)}</strong>
+        ${c.mode === 'train' && Math.abs(Number(c._dD) || 0) < 0.0002 ? '<span style="color:#ff9e9e">（训练几乎没产生直径，检查契合度或叶片）</span>' : ''}
+      </div>
       <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${modeMap[c.mode]}</strong></div>
       
       <div class="action-grid" style="margin-bottom:2px;">
@@ -3880,14 +3914,15 @@ function renderHexInspector() {
 
 function renderAll() {
   if (!G) return;
+  var safe = function (fn, name) { try { fn(); } catch (e) { console.error("渲染失败: " + name, e); } };
   document.getElementById("dayNum").textContent = G.day;
-  updateTopTokenUI();
-  renderLeft();
-  renderRight();
-  renderHexInspector();
-  drawMap();
-  if (typeof renderMapRoster === "function") renderMapRoster();
-  if (typeof updateAdvanceBtn === "function") updateAdvanceBtn();
+  safe(updateTopTokenUI, "token");
+  safe(renderLeft, "left");
+  safe(renderRight, "right");
+  safe(renderHexInspector, "inspector");
+  safe(drawMap, "map");
+  if (typeof renderMapRoster === "function") safe(renderMapRoster, "roster");
+  if (typeof updateAdvanceBtn === "function") safe(updateAdvanceBtn, "advance");
 }
 
 /* ==================== 文明6风格视口裁剪六边形渲染引擎（千圈流畅无缝环绕） ==================== */
@@ -4782,6 +4817,18 @@ async function moveSquadTo(sq, destQ, destR, maxSteps) {
 async function squadDaily(sq) {
   var mem = syncSquad(sq);
   if (sq.pending) {
+    sq.pendingDays = (Number(sq.pendingDays) || 0) + 1;
+    var stuckCount = mem.filter(function (m) {
+      var far = (m.q !== wrapCoord(sq.rally.q) || m.r !== wrapCoord(sq.rally.r));
+      return far && totalLeaves(m).cur <= 0;
+    }).length;
+    if (sq.pendingDays > 6 || stuckCount === mem.length) {
+      mem.forEach(function (m) { m.squadId = null; m.travel = null; m.ap = 0; });
+      G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; });
+      if (G.selectedSquadId === sq.id) G.selectedSquadId = null;
+      addLog("⚠️ 小队「" + sq.name + "」集结失败（成员叶片耗尽或路程过长），已自动解散，成员恢复独立行动。", "danger");
+      return;
+    }
     /* 集结阶段：成员各自赶路，全部到齐才算成队 */
     for (var ri = 0; ri < mem.length; ri++) {
       var rm = mem[ri];
