@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>黄金圣树 1.0：无尽纪元（星球沙盒）</title>
+<title>黄金圣树 · 无尽纪元｜失落地理志</title>
 <style>
   :root {
     --bg-deep: #070a09;
@@ -365,6 +365,7 @@
   .mr-chip{font-size:11.5px;padding:5px 8px}
   .map-quick button{font-size:11px;padding:5px 8px}
 }
+#nightAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.day-box #phase{display:block;font-size:10px;line-height:1.3;color:#cebf94;letter-spacing:1px}.day-box{text-align:center}.atlasIntro{border:1px solid #6e6346;border-radius:9px;padding:17px;background:radial-gradient(ellipse at 90% 0,#41392b88,transparent 72%),#0b1513;margin-bottom:12px;color:#b5c4ba;font-size:12px;line-height:1.8}.atlasIntro h2{font:600 23px serif;letter-spacing:2px;color:#ead298;margin:6px 0}.fieldNote small,.relic small,.archiveEntry small,.atlasIntro small{font-size:11px;display:block;color:#aca488;letter-spacing:.5px}.archiveEntry{border-left:2px solid #b3965a;background:#10201c;margin-bottom:9px;padding:12px;border-radius:0 8px 8px 0}.relic{border-top:1px solid #60573e75;margin-top:6px;padding:6px 0;line-height:1.65;font-size:12px}.relic strong,#siteTitle{color:#efd395;letter-spacing:1px}.relic p{color:#c5d4cd;margin:5px 0}.archiveEntry button,.hex-inspector button{font-size:12px;margin-top:5px;max-width:100%;white-space:normal;overflow-wrap:anywhere}.tiers{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.tiers span{border:1px solid #4a5243;border-radius:5px;padding:2px 6px;font-size:11px}.fieldNote{margin:9px 0;line-height:1.75}.fieldNote small{color:#dabc80}#plateView{width:100%;height:auto;border-radius:8px;background:radial-gradient(ellipse,#283331,#080f10);border:1px solid #594e36}.hex-inspector{max-height:32vh;overflow-y:auto;min-width:0;overflow-wrap:anywhere}.hex-inspector .btn-primary{display:block;width:100%;min-height:36px}.panel-right .tab{font-size:12px;padding:10px 3px;white-space:nowrap}.map-quick,.map-roster{pointer-events:none}.map-quick button,.map-roster .mr-scroll,.map-roster button{pointer-events:auto}.map-quick .q-line{pointer-events:auto}.map-wrap .map-bottom{z-index:6}.map-bottom .hex-inspector{max-width:min(440px,100%)}@media(max-width:900px){.top-controls .day-box{padding:2px 4px}.hex-inspector{max-height:28vh}.day-box #phase{font-size:9px}.panel-right .tab{font-size:13px}.map-quick .q-line{font-size:11px}.map-bottom .minimap-box{flex-shrink:0}}
 </style>
 </head>
 <body>
@@ -378,7 +379,7 @@
     </div>
   </div>
   <div class="top-controls">
-    <div class="day-box">纪元第 <span id="dayNum">1</span> 天</div>
+    <div class="day-box">纪元第 <span id="dayNum">1</span> 天<span id="phase"></span></div>
     <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">推进下一天 (Space)</button>
     <button onclick="focusHex(0,0)">定位圣树(0,0)</button>
     <button onclick="openSaveModal()">存档</button>
@@ -398,6 +399,7 @@
 
   <section class="map-wrap" id="mapWrap">
     <canvas id="hexCanvas"></canvas>
+<canvas id="nightAir" aria-hidden="true"></canvas>
 
     <div class="m-map-tools">
       <button onclick="cam.zoom=Math.min(2.2,cam.zoom*1.25);drawMap()">＋</button>
@@ -420,6 +422,7 @@
   <section class="panel panel-right">
     <div class="tabs">
       <div class="tab active" onclick="switchRightTab('archive', this)">超凡者档案</div>
+<div class="tab" onclick="switchRightTab('wonders',this)">世界奇观</div>
       <div class="tab" onclick="switchRightTab('log', this)">纪元编年史</div>
     </div>
     <div class="panel-body" id="rightBody"></div>
@@ -491,6 +494,7 @@
 </div>
 
 <!-- Token Stats Modal -->
+<div class="modal-backdrop" id="siteModal"><div class="modal"><div class="modal-header"><span id="siteTitle"></span><button onclick="closeModal('siteModal')">✕</button></div><div class="modal-content" id="siteBody"></div><div class="modal-footer" id="siteFoot"></div></div></div>
 <div class="modal-backdrop" id="tokenModal">
   <div class="modal" style="width:440px;">
     <div class="modal-header">
@@ -535,7 +539,20 @@
 </div>
 
 <!-- Save Slots Modal -->
-<div id="saveAlert" role="alert" hidden style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:99999;width:min(92vw,510px);padding:10px;background:#42201e;color:#ffe7ca;border:1px solid #db8a62;border-radius:8px;font-size:13px"><span id="saveAlertText"></span> <button onclick="exportWorld()">导出备份</button> <button onclick="this.parentElement.hidden=true">关闭</button></div>
+<div id="saveAlert" role="alert" hidden style="position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:410;width:min(92vw,510px);padding:10px;background:#42201e;color:#ffe7ca;border:1px solid #db8a62;border-radius:8px;font-size:13px"><span id="saveAlertText"></span> <button onclick="exportWorld()">导出备份</button> <button onclick="this.parentElement.hidden=true">关闭</button></div>
+<style>
+#backupDialog{z-index:450}#backupDialog .modal{width:min(540px,96vw);max-height:90vh;max-height:90dvh}#backupDialog .modal-content{min-height:0;overflow:auto}#backupDialog [hidden]{display:none!important}.backupActions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.backupActions button{flex:1 1 auto;padding:10px 9px;min-height:42px}#backupDialog textarea{display:block;width:100%;max-width:100%;height:125px;resize:vertical;user-select:text;-webkit-user-select:text;overflow:auto;overflow-wrap:anywhere;font:13px/1.5 monospace;white-space:pre-wrap}#backupDialog p{font-size:13px;color:#b8c9c1;margin:7px 0}#backupDialog #backupStatus{color:#efcd8d;overflow-wrap:anywhere}#saveBody .sq-row{flex-wrap:wrap;gap:5px!important}#saveBody .sq-nm{min-width:94px}#saveBody .sq-row button{min-height:32px;padding:4px 7px!important}#saveModal .modal-footer button{flex:1 1 auto}
+</style>
+<div class="modal-backdrop" id="backupDialog" role="dialog" aria-modal="true" aria-labelledby="backupHeading">
+<div class="modal"><div class="modal-header"><span id="backupHeading">导出备份</span><button aria-label="关闭" onclick="closeBackup()">✕</button></div>
+<div class="modal-content">
+<section id="backupOut"><strong id="backupInfo"></strong>
+<div class="backupActions"><button class="btn-primary" id="nativeSave" onclick="nativeSaveWorld()">保存到手机…</button><button id="webSave" onclick="downloadBackup()">下载 JSON</button><button id="backupPicker" onclick="writeBackupFile()">另存为…</button><button id="backupShare" onclick="shareBackup()">系统分享</button></div>
+<p>安卓 App 请优先使用“保存到手机”。下载后请在“下载”或“文件”中确认。若没有文件，可复制下方全部文本，粘贴到备忘录保存。请保留原存档，直到备份验证成功。</p></section>
+<section id="backupIn"><div class="backupActions"><button class="btn-primary" onclick="document.getElementById('restoreFile').click()">选择 JSON 文件</button></div><p>也可以粘贴完整的存档文本。确认导入后将替换当前自动存档，保留手动存档槽。</p></section>
+<textarea id="backupText" autocorrect="off" spellcheck="false" autocapitalize="off" aria-label="完整存档 JSON" placeholder="在这里粘贴存档文本"></textarea>
+<div class="backupActions"><button id="backupCopy" onclick="copyBackup()">复制存档文本</button><button id="backupSelect" onclick="selectBackup()">全选文本</button><button id="backupRestore" class="btn-primary" onclick="importBackupText()">从文本导入</button></div>
+<p id="backupStatus" role="status" aria-live="polite"></p></div></div></div>
 <input hidden type="file" id="restoreFile" accept=".json,application/json" onchange="restoreWorld(this)">
 <div class="modal-backdrop" id="saveModal">
   <div class="modal">
@@ -803,7 +820,7 @@ function combatUnits(q,r){
  });
 }
 document.addEventListener('click',e=>{
- if(isBusy && !e.target.closest('#retryModal, #eventModal, #apiModal, #saveAlert') && e.target.closest('button,[onclick]')){
+ if(isBusy && !e.target.closest('#retryModal, #eventModal, #apiModal, #saveAlert, #backupDialog') && e.target.closest('button,[onclick]')){
   e.preventDefault();e.stopImmediatePropagation();
  }
 },true);
@@ -1424,6 +1441,7 @@ function regenLeaves(c, amount) {
 /* ==================== 战争迷雾与视野刷新 ==================== */
 function rebuildVision() {
   if (!G) return;
+  atlasInit();
   visibleSet.clear();
   // Mother Tree base sanctuary vision = 2 hexes
   markVisionDisk(0, 0, 2);
@@ -1433,10 +1451,10 @@ function rebuildVision() {
       const sq = getSquadOf(c);
       if (sq && typeof squadVision === "function") vr = Math.max(vr, squadVision(sq));
     }
-    markVisionDisk(c.q, c.r, vr);
+    markVisionDisk(c.q,c.r,vr,c);
   }
 }
-function markVisionDisk(cq, cr, radius) {
+function markVisionDisk(cq,cr,radius,who=null){
   for (let dq = -radius; dq <= radius; dq++) {
     const r1 = Math.max(-radius, -dq - radius);
     const r2 = Math.min(radius, -dq + radius);
@@ -1445,6 +1463,7 @@ function markVisionDisk(cq, cr, radius) {
       const wr = wrapCoord(cr + dr);
       const k = `${wq},${wr}`;
       visibleSet.add(k);
+      if(!G.explored[k])discoverTile(wq,wr,k,who);
       G.explored[k] = 1;
     }
   }
@@ -1538,6 +1557,7 @@ function renderWizardStep() {
           <input id="msSeed" type="number" value="${s.seed}">
         </div>
       </div>
+      <small style="color:#c3b991">探索新奇观时将自动调用已配置的 AI 接口，计入本局 Token 用量。</small>
     `;
     foot.innerHTML = `
       <button onclick="openWizard(1)">← 上一步</button>
@@ -1798,6 +1818,7 @@ async function aiSpawnMonsterBatch(tileList) {
 规则：
 1. 严禁使用套路化重复词，名称需富有诡秘奇幻质感，符合地形（例如海洋生成深海畸变体，雪原生成凛冬诡物，雨林生成毒瘴菌兽等）。
 2. 危险度必须严格遵守每个格子给出的 maxPower 硬上限：power 只能落在 maxPower 的 35%~100% 之间，绝对不得超过 maxPower。整体基调偏温和，近处怪物必须明显弱于超凡者，给玩家留出成长空间。${chaosDesc}
+请额外填写 iconKind 整数。人形0，兽1，虫2，幽灵3，植物4，海怪5，眼6，黏液阴影7，神性8。
 3. 怪物视野 vision 范围 1~15（感知敏锐或高阶怪物视野更大）。
 返回 JSON：
 {
@@ -1808,6 +1829,7 @@ async function aiSpawnMonsterBatch(tileList) {
       "desc": "怪物外观与习性一句话客观描述（无括号）",
       "power": 14.65,
       "vision": 2,
+      "iconKind": 0,
       "dropMat": "掉落炼金素材名（无括号，禁止出现「1阶」「2级」这类阶数前缀）",
       "matDesc": "素材性状简述（无括号）"
     }
@@ -1837,6 +1859,7 @@ async function aiSpawnMonsterBatch(tileList) {
         G.monsters[`${t.q},${t.r}`] = {
           q: t.q,
           r: t.r,
+          iconKind:Number.isInteger(sp.iconKind)&&sp.iconKind>=0&&sp.iconKind<9?sp.iconKind:undefined,
           name: cleanNoBracket(sp.name || `${t.terrainName}诡兽`),
           desc: cleanNoBracket(sp.desc || `栖息于${t.terrainName}的未知畸变生物`),
           power: pwr,
@@ -2847,6 +2870,7 @@ async function advanceDay() {
 
   try {
     G.day += 1;
+    atlasInit();skyAdvance();
     resetDailyAP();
     const actedSquads=new Set();
     /* 记录当日快照，便于观察每天到底有没有长 */
@@ -4099,6 +4123,7 @@ function renderLeft() {
 function renderRight() {
   if (!G) return;
   const el = document.getElementById("rightBody");
+  if(rightTab==='wonders'){atlasList(el);return;}
   if (rightTab === "log") {
     const visibleBosses = G.bosses.filter(b => visibleSet.has(b.q + "," + b.r));
     const hidden = G.bosses.length - visibleBosses.length;
@@ -4262,6 +4287,7 @@ function renderHexInspector() {
   const isExp = Boolean(G.explored[k]);
 
   if (!isExp && !isVis) {
+    if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}
     el.innerHTML = `<div><strong>未知迷雾海域/陆块 (${wq}, ${wr})</strong></div><div style="color:var(--text-muted)">尚未有超凡者的视野触及这片区域。</div>`;
     el.innerHTML+=routeControl(wq,wr);
     return;
@@ -4288,7 +4314,8 @@ function renderHexInspector() {
     html += `<div style="color:var(--text-muted);margin-top:3px;">当前不在任何超凡者视野内，无法获知地表怪物动向。</div>`;
   }
 
-  html+=routeControl(wq,wr);
+  if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}const relic=atlasCells.get(k);html='<small style="color:#c7b183">'+regions[zone(wq,wr)]+'</small>'+html;
+  html=routeControl(wq,wr)+html+(relic?sitePanel(relic):'');
 
 
 
@@ -4312,6 +4339,7 @@ function renderHexInspector() {
 
 function renderAll() {
   if (!G) return;
+  atlasInit();document.getElementById("phase").textContent="☾ "+skyNames[G.worldPhenomena.sky]+" · "+G.worldPhenomena.daysRemaining+"日";
   var safe = function (fn, name) { try { fn(); } catch (e) { console.error("渲染失败: " + name, e); } };
   document.getElementById("dayNum").textContent = G.day;
   safe(updateTopTokenUI, "token");
@@ -4365,190 +4393,412 @@ function hexPoly(cx, cy, r) {
   ctx.closePath();
 }
 
-function drawTerrainEmblem(cx, cy, s, pattern, accentColor) {
-  if (s < 14) return;
-  ctx.strokeStyle = accentColor;
-  ctx.fillStyle = accentColor;
-  ctx.lineWidth = 1.2;
-  if (pattern === "peak") {
-    ctx.beginPath();
-    ctx.moveTo(cx - s * 0.35, cy + s * 0.22);
-    ctx.lineTo(cx, cy - s * 0.32);
-    ctx.lineTo(cx + s * 0.35, cy + s * 0.22);
-    ctx.stroke();
-  } else if (pattern === "wave") {
-    ctx.beginPath();
-    ctx.arc(cx - s * 0.15, cy, s * 0.16, 0, Math.PI, false);
-    ctx.arc(cx + s * 0.17, cy, s * 0.16, Math.PI, 0, true);
-    ctx.stroke();
-  } else if (pattern === "forest") {
-    ctx.beginPath();
-    ctx.arc(cx, cy - s * 0.08, s * 0.22, 0, Math.PI * 2);
-    ctx.stroke();
-  } else if (pattern === "dune") {
-    ctx.beginPath();
-    ctx.moveTo(cx - s * 0.3, cy + s * 0.12);
-    ctx.quadraticCurveTo(cx, cy - s * 0.16, cx + s * 0.3, cy + s * 0.12);
-    ctx.stroke();
-  } else if (pattern === "rift") {
-    ctx.beginPath();
-    ctx.moveTo(cx - s * 0.18, cy - s * 0.25);
-    ctx.lineTo(cx + s * 0.08, cy);
-    ctx.lineTo(cx - s * 0.08, cy + s * 0.25);
-    ctx.stroke();
-  }
+/* 失落地理志：种子地块、发现、独立的世界档案 */
+const skyNames=['灰昼','薄暮','永夜','苍白之月','血月','黑日','黄金雨','群星错位','无光之日'],skyText=['铅灰的云层渐渐散开，天际重新有了微光。','地平线上只剩一线旧金。','夜色沉降，残星藏进了林间。','月色冷白，万物投下两道影子。','一轮赤月从地平线下升起。','黑色的日轮遮住了天光。','细小的金屑如雨落下。','群星偏离了古老的星图。','万籁俱寂，远处的光尽数熄灭。'];
+const regions=['黄金庇护区','失落郊野','无主荒原','禁忌边境','旧神遗域','现实裂隙','神弃之地','世界尽头'],bounds=[10,30,100,200,400,600,800,Infinity],cover=[0,.01,.03,.06,.1,.15,.22,.3],sizes=[[1,3,30],[4,12,28],[13,37,22],[38,91,12],[92,217,6],[218,469,1.8],[470,1261,.2]],scaleNames=['微型异常','小型奇观','中型奇观','大型奇观','巨型奇观','超巨型奇观','世界级奇观'];
+const lim=(x,a,b)=>Math.min(b,Math.max(a,x)),pi2=Math.PI*2;
+function atlasHash(a,b,c=0){let n=Math.imul(a,1597334677)^Math.imul(b,3812015801)^Math.imul(c,1103515245);n=Math.imul(n^n>>>16,0x7feb352d);n=Math.imul(n^n>>>15,0x846ca68b);return (n^n>>>16)>>>0;}
+function dice(seed){let n=seed;return ()=>atlasHash(++n,seed,957)/4294967296;}
+function zone(q,r){const d=torusHexDist(q,r);return bounds.findIndex(v=>d<=v);}
+function skyAdvance(){const z=G.worldPhenomena;if(--z.daysRemaining>0)return;const rng=dice(atlasHash(G.mapSettings.seed,++z.cycle,27));let x;do{const n=rng()*100;x=[35,55,70,80,87,92,96,99,100].findIndex(a=>a>n)}while(x===z.sky);z.sky=x;z.daysRemaining=2+Math.floor(rng()*6);addLog('☾ 【'+skyNames[x]+'】'+skyText[x],'mystic');}
+let atlasWorld=null,atlasCells=new Map(),siteCache=new Map(),sectorCache=new Map(),atlasEpoch=0,atlasPage=0;
+function atlasInit(){if(!G||atlasWorld===G)return;atlasWorld=G;atlasEpoch++;atlasPage=0;folio.clear();atlasCells.clear();siteCache.clear();sectorCache.clear();G.mapVisualVersion=1;G.worldPhenomena??={sky:0,daysRemaining:4,cycle:0};G.worldWonders??=[];G.wonderStats??={generated:0,failed:0,retries:0,tokens:0,calls:0};for(const [i,w] of G.worldWonders.entries()){if(!Array.isArray(w.tiles)||!w.tiles.length||!Array.isArray(w.known))throw Error('奇观记录不完整');w.id=i;if(w.design)w.design=validateDesign(w.design);for(const k of w.tiles)atlasCells.set(k,w);}scheduleAtlas();}
+function hexDisk(q,r,n,fn){for(let i=-n;i<=n;i++)for(let j=Math.max(-n,-n-i);j<=Math.min(n,n-i);j++)fn(wrapCoord(q+i),wrapCoord(r+j),i,j);}
+function cacheSet(cache,key,item,cap){if(cache.size>=cap)cache.delete(cache.keys().next().value);cache.set(key,item);return item;}
+// 87×87 sectors tile the torus exactly. Coordinates and sites are always computed before any AI request.
+function sector(i,j){i=(i+87)%87;j=(j+87)%87;const key=i*87+j;if(sectorCache.has(key))return sectorCache.get(key);
+ const list=[],seed=atlasHash(i,j,G.mapSettings.seed),rng=dice(seed);
+ for(let trial=0;trial<14;trial++){
+  const q=i*23-1000+Math.floor(rng()*23),r=j*23-1000+Math.floor(rng()*23),z=zone(q,r),roll=rng(),h=atlasHash(trial,key,seed);if(!z||roll>.68)continue;
+  const eligible=sizes.slice(0,Math.min(7,z+1)),weight=eligible.reduce((a,t)=>a+t[2],0),mean=eligible.reduce((a,t)=>a+t[2]*(t[0]+t[1])/2,0)/weight;
+  const d=torusHexDist(q,r),blend=lim((d-bounds[z-1])/Math.min(18,(bounds[z]-bounds[z-1])/3),0,1),rate=cover[z]*(.75+.25*blend)+cover[z-1]*.25*(1-blend);
+  if(roll>rate*529/mean/14*1.15)continue;
+  const rollSite=dice(h);let v=rollSite()*weight;let tier=eligible.findIndex(t=>(v-=t[2])<0);const [a,b]=sizes[tier],n=a+Math.floor(rollSite()*(b-a+1));
+  list.push({q,r,z,tier,h,n,axis:rollSite()*Math.PI,squeeze:1+rollSite()*.52,kind:Math.floor(rollSite()*5)});
+ }return cacheSet(sectorCache,key,list,260);
 }
-
-function drawMap() {
-  if (!G) return;
-  ctx.save();
-  ctx.scale(devicePixelRatio, devicePixelRatio);
-  const W = canvas.width / devicePixelRatio;
-  const H = canvas.height / devicePixelRatio;
-  ctx.fillStyle = "#050809";
-  ctx.fillRect(0, 0, W, H);
-
-  const s = cam.baseHex * cam.zoom;
-  const sq3 = Math.sqrt(3);
-  const colsHalf = Math.ceil(W / (s * sq3)) + 3;
-  const rowsHalf = Math.ceil(H / (s * 1.5)) + 3;
-
-  const baseR = Math.round(cam.centerR);
-  const baseQ = Math.round(cam.centerQ);
-  const fracR = cam.centerR - baseR;
-  const fracQ = cam.centerQ - baseQ;
-
-  const viewer=marchUnit(),selChar=viewer?walkers(viewer)[0]:null,selSpd=viewer?marchSpeed(viewer):0;
-
-
-  for (let dr = -rowsHalf; dr <= rowsHalf; dr++) {
-    const rUnwrapped = baseR + dr;
-    const qShift = Math.round(-dr / 2);
-    for (let dq = -colsHalf + qShift; dq <= colsHalf + qShift; dq++) {
-      const qUnwrapped = baseQ + dq;
-      const relQ = (qUnwrapped - baseQ) - fracQ;
-      const relR = (rUnwrapped - baseR) - fracR;
-
-      const px = W / 2 + s * sq3 * (relQ + relR / 2);
-      const py = H / 2 + s * 1.5 * relR;
-      if (px < -s * 1.5 || px > W + s * 1.5 || py < -s * 1.5 || py > H + s * 1.5) continue;
-
-      const wq = wrapCoord(qUnwrapped);
-      const wr = wrapCoord(rUnwrapped);
-      const k = `${wq},${wr}`;
-      const isVis = visibleSet.has(k);
-      const isExp = Boolean(G.explored[k]);
-
-      hexPoly(px, py, s - 0.8);
-      if (!isExp && !isVis) {
-        ctx.fillStyle = "#090d0f";
-        ctx.fill();
-        ctx.lineWidth = 0.8;
-        ctx.strokeStyle = "#121a1d";
-        if(wq===selectedHex.q&&wr===selectedHex.r){ctx.strokeStyle='#86edba';ctx.lineWidth=2.4;ctx.stroke();}
-        ctx.stroke();
-        continue;
-      }
-
-      const bio = getBiomeInfo(wq, wr);
-      ctx.fillStyle = bio.fill;
-      ctx.fill();
-      drawTerrainEmblem(px, py, s, bio.pattern, bio.accent);
-
-      // Explored but currently outside vision -> dim shroud
-      if (!isVis) {
-        hexPoly(px, py, s - 0.8);
-        ctx.fillStyle = "rgba(5, 8, 10, 0.56)";
-        ctx.fill();
-      }
-
-      // Highlight border (No ring numbers drawn per Req 1!)
-      const isSelected = (wq === wrapCoord(selectedHex.q) && wr === wrapCoord(selectedHex.r));
-      if (isSelected) {
-        ctx.lineWidth = 2.4;
-        ctx.strokeStyle = "#79e2b0";
-      } else if (selChar && torusHexDist(selChar.q, selChar.r, wq, wr) === selSpd && s >= 16) {
-        ctx.lineWidth = 1.2;
-        ctx.strokeStyle = "rgba(212, 162, 76, 0.45)";
-      } else {
-        ctx.lineWidth = 0.85;
-        ctx.strokeStyle = isVis ? "rgba(95, 135, 120, 0.35)" : "rgba(40, 55, 50, 0.3)";
-      }
-      ctx.stroke();
-
-      // Mother Tree at (0, 0)
-      if (wq === 0 && wr === 0) {
-        ctx.fillStyle = "#3ca370";
-        ctx.beginPath();
-        ctx.arc(px, py, s * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.font = `${Math.max(10, s * 0.46)}px sans-serif`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🏙️", px, py);
-      }
-
-      // Entities strictly rendered ONLY when inside active vision! (Req 10)
-      if (isVis) {
-        const boss = G.bosses.find(b => b.q === wq && b.r === wr);
-        if (boss) {
-          ctx.fillStyle = "#d93838";
-          ctx.beginPath();
-          ctx.arc(px, py - s * 0.55, Math.max(6, s * 0.26), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = "#fff";
-          ctx.font = `bold ${Math.max(9, s * 0.28)}px sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText("☠", px, py - s * 0.55);
-        }
-
-        /* 怪物 / 队伍 / 姓名统一排版：整体作为一块，在单元格内居中 */
-        var unitsHere = [];
-        var mm0 = G.monsters[k];
-        if (mm0) unitsHere.push({ kind: "monster", label: "👾" });
-        if (typeof getSquadOf === "function" && typeof squadMembers === "function") {
-          (G.squads || []).forEach(function (sq) {
-            if (sq.pending) return;
-            var mm = squadMembers(sq);
-            if (mm.length && mm[0].q === wq && mm[0].r === wr) unitsHere.push({ kind: "squad", label: sq.emblem || "♚" });
-          });
-        }
-        G.chars.forEach(function (c) {
-          if (c.q !== wq || c.r !== wr) return;
-          if (typeof getSquadOf === "function") { var _sq = getSquadOf(c); if (_sq && !_sq.pending) return; }
-          unitsHere.push({ kind: "char", label: c.name });
-        });
-        if (unitsHere.length) {
-          var n = unitsHere.length;
-          var cols = n <= 2 ? 1 : 2;
-          var rows = Math.ceil(n / cols);
-          var cellH = (s * 1.34) / rows;
-          var cellW = (s * 1.58) / cols;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          unitsHere.forEach(function (u, ui) {
-            var rr = Math.floor(ui / cols), cc = ui % cols;
-            var rowCount = Math.min(cols, n - rr * cols);   /* 最后一行可能不满，单独居中 */
-            var xx = px + (cc - (rowCount - 1) / 2) * cellW;
-            var yy = py + (rr - (rows - 1) / 2) * cellH;
-            var fs;
-            if (u.kind === "char") fs = Math.min(cellH * 0.86, (cellW * 0.92) / Math.max(1, u.label.length), s * 0.7);
-            else fs = Math.min(cellH * 0.92, cellW * 0.8, s * 1.05);
-            ctx.font = "bold " + Math.max(9, fs) + "px sans-serif";
-            ctx.lineWidth = Math.max(2, s * 0.09);
-            ctx.strokeStyle = "rgba(4,8,6,0.92)";
-            ctx.strokeText(u.label, xx, yy);
-            ctx.fillStyle = u.kind === "char" ? "#8fe4ff" : "#ffd479";
-            ctx.fillText(u.label, xx, yy);
-          });
-        }
-      }
-    }
-  }
-  drawOrders(W,H,s);
-  ctx.restore();
+function footprint(w){if(w.grid)return w.grid;const n=Math.ceil(Math.sqrt(w.n/3)*1.65)+2,arr=[],co=Math.cos(w.axis),si=Math.sin(w.axis);
+ hexDisk(w.q,w.r,n,(q,r,a,b)=>{if(torusHexDist(q,r)<=10)return;let x=(a+b/2),y=b*.866,X=(x*co-y*si)/w.squeeze,Y=(x*si+y*co)*w.squeeze,D=Math.hypot(X,Y),t=Math.atan2(Y,X);
+ let s=[D,Math.max(Math.abs(X),Math.abs(Y)),D*(1+.24*Math.cos(4*t)),Math.hypot(X,Y-Math.sin(X*.58)*Math.min(3,n*.2)),D*(1+.16*Math.sin(7*t))][w.kind];arr.push([s*(.89+atlasHash(q,r,w.h)/4294967296*.22),q+','+r]);});arr.sort((a,b)=>a[0]-b[0]);return w.grid=arr.slice(0,w.n).map(a=>a[1]);}
+function sectorTiles(q,r){const i=Math.floor((q+1000)/23),j=Math.floor((r+1000)/23),key=i*87+j;if(siteCache.has(key))return siteCache.get(key);
+ const map=new Map(),candidates=[];const radius=torusHexDist(i*23-989,j*23-989)<540?1:2;for(let a=-radius;a<=radius;a++)for(let b=-radius;b<=radius;b++)for(const w of sector(i+a,j+b)){
+ const range=Math.ceil(Math.sqrt(w.n/3)*1.65)+2;if(Math.abs(shortestDelta(w.q,i*23-989))>11+range||Math.abs(shortestDelta(w.r,j*23-989))>11+range)continue;candidates.push(w);}
+ candidates.sort((a,b)=>b.n-a.n||a.h-b.h);for(const w of candidates)for(const k of footprint(w))if(!map.has(k))map.set(k,w);return cacheSet(siteCache,key,map,42);
 }
+function discoverTile(q,r,k,who){if(!who||torusHexDist(q,r)<=10||atlasCells.has(k))return;const s=sectorTiles(q,r).get(k);if(!s)return;
+ const tiles=footprint(s);if(tiles.some(t=>atlasCells.has(t)||G.explored[t]))return;
+ if(tiles.some(t=>{const [x,y]=t.split(',').map(Number);return HEX_DIRS.some(([a,b])=>atlasCells.has(hexKey(x+a,y+b)));}))return;
+ const w={id:G.worldWonders.length,q:s.q,r:s.r,tier:s.tier,h:s.h,tiles,day:G.day,by:who.name||'远征队',known:[q,r],state:'waiting',tries:0};G.worldWonders.push(w);for(const t of tiles)atlasCells.set(t,w);addLog('◇ '+w.by+' 在（'+q+'，'+r+'）发现异常轮廓，已加入推演队列。','mystic');scheduleAtlas();}
+const vocab=('环 双环 椭圆 裂环 三角 方阵 六芒 八角 多边形 螺旋 辐条 网格 月牙 星芒 断弧 刻线 岩柱 山峰 陨坑 深井 石洞 潮池 瀑布 枯树 根系 荆棘 珊瑚 晶簇 浮岩 沟壑 钟楼 尖塔 城墙 拱门 神殿 石阶 祭坛 碑林 雕像 石柱 桥梁 废墟 立方体 窗棂 眼睛 颅骨 肋骨 脊柱 触须 血管 鳞片 羽翼 甲壳 牙齿 指骨 心脏 符文 光环 黑日 裂隙 星轨 镜面 漩涡 碎片 光柱 星图 自绘').split(' '),media='石 骨 金属 黄金 水晶 黑曜石 木 冰 血肉 虚空 液体 雾'.split(' '), layouts='环形 螺线 轴线 分叉 星散 方阵 放射 残环'.split(' '),motions='逆流 脉动 旋转 漂浮 闪烁 涟漪'.split(' ');
+const atlasPrompt=`你是黑暗神秘学世界《黄金圣树》的地理学家和版画师。根据地理资料，为未记录的地点独创一个奇观，拒绝给旧概念换名换色，尤其比较给定的相近记录。描述可观察的反常规律、空间形态和文明痕迹，不解释谜底，无奖励或玩法指令。新创意可自由组合绘图元素。仅返回一个JSON对象，字段严格如下：
+{"name":"原创地名","category":"类别","coreConcept":"具体主体和原理","description":"80至150字实地见闻","anomaly":"反常现象","environment":"周边变化","historyHint":"古代痕迹","silhouette":"整体独特剪影","tags":["主题","象征","现象"],"colors":["#b9ac89","#352f32","#98e6d2"],"orientation":35,"motion":"脉动","speed":0.45,"layers":[{"form":"自绘","material":"骨","layout":"残环","count":7,"radius":0.65,"size":0.22,"angle":10,"points":[[0,-1],[1,0],[0,1],[-1,0]]}]}
+由下到上设计3至7层，最少两种元素，主体明显、细节可辨。form限${vocab.join('、')}。自绘须附3至24个[-1,1]轮廓点。material限${media.join('、')}。layout限${layouts.join('、')}。count 1至32，radius 0至0.92，size 0.06至0.85，角度为度。motion限${motions.join('、')}。speed 0.1至1。色彩低饱和，第三色用于微光。`;
+function validateDesign(d){const o={};for(const k of ['name','category','coreConcept','description','anomaly','environment','historyHint','silhouette']){if(typeof d?.[k]!=='string'||!d[k].trim())throw Error('缺少'+k);o[k]=d[k].trim().slice(0,k==='name'?26:320);}
+ if(!Array.isArray(d.layers)||d.layers.length<3||!Array.isArray(d.colors)||d.colors.length<3||!d.colors.slice(0,3).every(c=>/^#[0-9a-f]{6}$/i.test(c)))throw Error('绘图参数不全');
+ const num=(v,a,b,f)=>Number.isFinite(+v)?lim(+v,a,b):f;o.tags=Array.isArray(d.tags)?d.tags.slice(0,8).map(t=>String(t).slice(0,18)):[];o.colors=d.colors.slice(0,3);o.motion=motions.includes(d.motion)?d.motion:'脉动';o.speed=num(d.speed,.1,1,.5);o.orientation=num(d.orientation,-360,360,0);
+ o.layers=d.layers.slice(0,7).map(t=>{if(!vocab.includes(t.form)||!media.includes(t.material)||!layouts.includes(t.layout))throw Error('图元需按模板填写');let points=[];if(t.form==='自绘'){if(!Array.isArray(t.points)||t.points.length<3)throw Error('轮廓不足');points=t.points.slice(0,24).map(p=>[num(p[0],-1,1,0),num(p[1],-1,1,0)]);}
+ return {form:t.form,material:t.material,layout:t.layout,count:Math.round(num(t.count,1,32,1)),radius:num(t.radius,0,.94,.5),size:num(t.size,.06,.85,.32),angle:num(t.angle,-360,360,0),points};});if(new Set(o.layers.map(t=>t.form)).size<2)throw Error('图元过于单一');return o;}
+function canon(v){return String(v).normalize('NFKC').toLowerCase().replace(/[\s\p{P}的之]/gu,'').replace(/熟睡|沉眠|长眠/g,'沉睡').replace(/巨眼|双眼|眼睛|瞳孔/g,'瞳').replace(/漂浮|浮空/g,'悬浮').replace(/钟塔/g,'钟楼').replace(/倒流/g,'逆流');}
+function sim(x,y){x=canon(x);y=canon(y);if(x===y)return 1;const grams=s=>new Set([...s,...s.slice(1).split('').map((c,i)=>s[i]+c)]),a=grams(x),b=grams(y);let n=0;for(const i of a)if(b.has(i))n++;return 2*n/(a.size+b.size||1);}
+function fingerprint(d){return d.layers.map(l=>l.form+l.layout+':'+l.count+JSON.stringify(l.points)).sort().join('|');}
+function nearest(d,records){let top={score:0};for(const w of records){const a=w.design;if(!a)continue;const C=sim(a.coreConcept,d.coreConcept),N=sim(a.name,d.name),A=sim(a.anomaly,d.anomaly),V=.5*sim(a.silhouette,d.silhouette)+.5*sim(fingerprint(a),fingerprint(d)),M=sim(a.layers.map(l=>l.material),d.layers.map(l=>l.material));const exact=canon(a.name)===canon(d.name)||canon(a.coreConcept)===canon(d.coreConcept)||N===1||C===1||fingerprint(a)===fingerprint(d);const score=exact?1:Math.max(.35*C+.25*V+.2*A+.1*N+.1*M,(a.tags.length&&d.tags.length ? .75*sim(a.tags,d.tags)+.25*C:0),.85*N);if(score>top.score)top={score,a};}return top;}
+let atlasBusy=false,atlasTimer=0;
+function scheduleAtlas(){if(atlasTimer||atlasBusy)return;atlasTimer=setTimeout(()=>{atlasTimer=0;runAtlas()},800);}
+function atlasPause(){return new Promise(done=>setTimeout(done,320));}
+async function atlasRequest(world,epoch,system,content){while(G===world&&epoch===atlasEpoch&&(isBusy||turnSnapshot))await atlasPause();if(world!==G||epoch!==atlasEpoch)throw Error('已切换世界');
+ const url=aiEndpoint();if(!url||(!apiConfig.key&&!apiConfig.proxy&&!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)))throw Error('请配置接口');
+ const user=JSON.stringify(content),body=aiBody([{role:'system',content:system},{role:'user',content:user}],.92,aiJsonMode,Math.min(4200,+apiConfig.maxTokens||4200));
+ const data=await aiOne(url,body,Math.min(100000,aiTimeoutMs()));const msg=aiPickMessage(data);while(G===world&&epoch===atlasEpoch&&(isBusy||turnSnapshot))await atlasPause();if(G!==world||epoch!==atlasEpoch)throw Error('世界已切换');
+ const prev=G.tokenStats.total;recordTokens(data.usage,system+user,msg.content||msg.reasoning||'');G.wonderStats.tokens+=G.tokenStats.total-prev;G.wonderStats.calls++;return aiExtract(msg.content||'')||aiExtractLast(msg.reasoning||'');}
+async function runAtlas(){if(!G||atlasBusy||G.gameOver||atlasWorld!==G)return;const w=G.worldWonders.find(v=>v.state==='waiting');if(!w)return;if(isBusy||turnSnapshot||document.hidden){scheduleAtlas();return;}
+ const world=G,epoch=atlasEpoch,valid=()=>world===G&&epoch===atlasEpoch&&!G.gameOver;atlasBusy=true;let reason='';
+ try{const around={};hexDisk(w.q,w.r,4,(q,r)=>{const k=getBiomeInfo(q,r).name;around[k]=(around[k]||0)+1});
+ const library=G.worldWonders.filter(x=>x.design).sort((a,b)=>torusHexDist(w.q,w.r,a.q,a.r)-torusHexDist(w.q,w.r,b.q,b.r)).slice(0,14).map(v=>[v.design.name,v.design.coreConcept,v.design.anomaly]);
+ for(let n=0;n<3&&valid();n++){
+ if(n)G.wonderStats.retries++;w.tries++;let raw=await atlasRequest(world,epoch,atlasPrompt,{背景:String(G.worldLore).slice(0,450),环境:G.mapSettings,坐标:[w.q,w.r],距离:torusHexDist(w.q,w.r),区域:regions[zone(w.q,w.r)],地表:getBiomeInfo(w.q,w.r).name,周边:around,面积:w.tiles.length,规模:scaleNames[w.tier],足迹:w.tiles.filter((_,i)=>i%Math.ceil(w.tiles.length/20)===0),已有:library,调整:reason});
+ if(!valid())return;let d;try{d=validateDesign(raw)}catch(e){reason=e.message;continue;}
+ const near=nearest(d,G.worldWonders);if(near.score>=.70){reason='与已有奇观'+near.a.name+'重复，换一个完全不同的概念和构图';continue;}
+ if(near.score>=.55){const result=await atlasRequest(world,epoch,'从独特视觉结构和异常规律判断两者是否实质不同。换名或换色算重复。只返回JSON {"distinct":true} 或 {"distinct":false}',[d,near.a]);if(!valid())return;if(result?.distinct!==true){reason='核心概念过近，请彻底重新设计';continue;}}
+ if(!valid()||w.tiles.some(k=>atlasCells.get(k)!==w)||nearest(d,G.worldWonders).score>=.70)continue;
+ w.design=d;w.state='ready';G.wonderStats.generated++;addLog('◆ 【奇观发现】'+w.by+' 在（'+w.known.join('，')+'）发现了【'+d.name+'】。','mystic');break;
+ }
+ }catch(e){reason='推演未完成，请检查网络与接口。'}finally{
+ while(valid()&&(turnSnapshot||isBusy))await atlasPause();atlasBusy=false;if(valid()){if(!w.design){w.state='failed';w.reason=reason||'创意相似，等待重新推演';G.wonderStats.failed++;}saveGame(false);renderHexInspector();drawMap();renderMiniMap();if(rightTab==='wonders'||rightTab==='log')renderRight();}scheduleAtlas();}}
+function retryWonder(id){const w=G.worldWonders[id];if(!w||w.state!=='failed')return;w.state='waiting';w.reason='';G.wonderStats.retries++;scheduleAtlas();saveGame(false);renderRight();renderHexInspector();}
+
+/* 版画笔刷与离屏纹理 */
+const artColors={sanctuary:'#435037',plains:'#343a29',grassland:'#293d30',forest:'#142b25',jungle:'#102f29',mountain:'#393b45',desert:'#514231',tundra:'#414c50',snow:'#65747b',coast:'#274346',ocean:'#0b202d',rift:'#36203f'},variants={plains:12,grassland:12,forest:16,jungle:16,mountain:16,desert:12,tundra:10,snow:12,ocean:12,coast:16,rift:16,sanctuary:1};
+const tileBook=new Map(),folio=new Map(),cloudBook=new Map();
+function inkMix(a,b,k){if(!/^#[0-9a-f]{6}$/i.test(b))return a;return '#'+[1,3,5].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-k)+parseInt(b.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join('');}
+function paper(w,h=w){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
+function pen(c,col,w,pts,fill){c.beginPath();for(let i=0;i<pts.length;i+=2)i?c.lineTo(pts[i],pts[i+1]):c.moveTo(pts[i],pts[i+1]);if(fill){c.closePath();c.fillStyle=fill;c.fill();}if(w){c.lineWidth=w;c.strokeStyle=col;c.stroke();}}
+function disc(c,x,y,r,f,edge,w=1,ry=r,turn=0){c.beginPath();c.ellipse(x,y,r,ry,turn,0,pi2);if(f){c.fillStyle=f;c.fill()}if(edge){c.lineWidth=w;c.strokeStyle=edge;c.stroke()}}
+function halo(c,x,y,r,color){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,color);g.addColorStop(1,color.slice(0,7)+'00');c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);}
+function star(c,x,y,r,n,fill,border,w=1,inner=1,angle=-Math.PI/2){const pts=[];for(let i=0;i<n*2;i++){let a=angle+i*Math.PI/n,s=i%2?inner*r:r;pts.push(x+s*Math.cos(a),y+s*Math.sin(a));}pen(c,border,border?w:0,pts,fill);}
+function inkTile(type,variation,base){const key=type+variation+base;if(tileBook.has(key))return tileBook.get(key);const im=paper(192),g=im.getContext('2d'),rnd=dice(atlasHash(variation,type.charCodeAt(0),type.length));g.translate(96,96);g.scale(1.6,1.6);g.lineCap='round';g.lineJoin='round';const dark=inkMix(base,'#01080c',.7),lit=inkMix(base,'#e3dbb1',.31),cool=inkMix(base,'#a9c4bc',.17);g.fillStyle=base;g.fillRect(-60,-60,120,120);
+ for(let i=0;i<25;i++)halo(g,(rnd()-.5)*130,(rnd()-.5)*130,10+rnd()*52,rnd()<.5?'#01091433':'#b2c69715');
+ for(let i=0;i<580;i++){g.fillStyle=rnd()<.4?'#fff0ca16':'#03061126';g.fillRect(rnd()*112-56,rnd()*120-60,.35+rnd()*1.3,.45+rnd()*.8)}
+ const trees=/forest|jungle/.test(type),water=/ocean|coast/.test(type),snow=/snow|tundra/.test(type);
+ for(let i=0;i<(trees?30:water?32:type==='mountain'?8:type==='rift'?6:38);i++){
+  const x=(rnd()-.5)*100,y=-43+i*(trees?3.2:water?3:type==='mountain'?12:type==='rift'?15:2.55)+rnd()*5;
+  g.save();g.translate(x,y);const z=.57+rnd()*.75;g.scale(z,z);
+  if(trees){disc(g,3,5,9,'#020b108a',null,0,3);pen(g,dark,2,[0,5,-1,-13]);if(type==='forest'&&i%4){for(let k=0;k<3;k++){const w=8-k*1.8,h=1-k*5;pen(g,dark,.7,[-w,h,0,h-11,w,h,2,h-2,0,h+1,-3,h-1],k===2?cool:base);pen(g,lit,.65,[-w,h,0,h-11,-1,h-6]);}}else{for(let k=0;k<6;k++){let a=rnd()*pi2;disc(g,Math.cos(a)*5,-7+Math.sin(a)*4,4+rnd()*3,k<3?dark:base,cool,.75);pen(g,lit,.6,[-2,-14+k,-5,-10+k]);}if(i%4===0)pen(g,lit,.9,[-2,5,0,-7,5,-12,4,-18]);}}
+  else if(type==='mountain'){pen(g,dark,1,[-22,8,0,-23,7,-10,12,-9,21,10],dark);pen(g,cool,.6,[-22,8,0,-23,-3,-7,1,-9,-6,6],cool);pen(g,lit,1.1,[-20,6,0,-23,7,-10]);for(let k=0;k<11;k++)pen(g,k%2?dark:base,.9,[k-1,-18+2*k,k+6,-6+k*1.35]);if(i%3===0)pen(g,lit,.6,[-8,-12,0,-23,6,-12,1,-16,-1,-13,-3,-16],lit);}
+  else if(water||type==='desert'){g.beginPath();g.moveTo(-12,1);g.bezierCurveTo(-4,-3,2,3,13,-1);g.lineWidth=type==='desert'?2:1;g.strokeStyle=i%4?cool:lit;g.stroke();pen(g,dark,.7,[-8,3,0,2,6,3]);}
+  else if(type==='rift'){g.rotate(rnd()*2);let p=[-24,0,-9,-5,-6,1,5,-1,8,6,28,3];pen(g,dark,6,p);pen(g,'#b08ac5',1.3,p);halo(g,3,0,17,'#ac56e949');star(g,9,-8,3,4,'#cd98c6',dark,.8,.5);}
+  else if(snow){g.rotate(rnd()*3);pen(g,i%3?cool:dark,.78,[0,0,4,2,5,6,10,5]);if(i%7===1)star(g,0,0,6,5,cool,lit,.8,.74);}
+  else {if(i%9===1){star(g,0,0,3,5,cool,dark,.8,.8);pen(g,lit,.8,[-2,0,0,-3,3,-1]);}else for(let k=0;k<5;k++)pen(g,k%2?lit:dark,.85,[0,0,k*1.4-3,-2-rnd()*6]);}
+  g.restore();
+ }
+ if(variation%5===2&&!water){g.save();g.translate(7,-4);g.rotate(-.14);pen(g,dark,1,[-4,7,-4,-7,1,-10,5,-8,4,7],cool);pen(g,lit,.85,[-3,5,-3,-7,1,-9,4,-7]);pen(g,dark,1,[-2,-4,2,-2,-1,1,1,4]);g.restore();}
+ return cacheSet(tileBook,key,im,180);
+}
+function terrainTile(t){const {q,r,x,y,s,h,type}=t;const c=ctx,base=inkMix(artColors[type]||'#283532',getBiomeInfo(q,r).fill,.13);c.save();hexPoly(x,y,s+.55);c.clip();c.translate(x,y);const v=h%variants[type];c.drawImage(inkTile(type,v,base),-s,-s,s*2,s*2);
+ const gold=lim(1-torusHexDist(q,r)/10,0,1)**2;if(gold){c.globalAlpha=gold*.48*treeHealth();c.fillStyle='#edb351';c.fillRect(-s,-s,s*2,s*2);c.globalAlpha=1;}
+ if(s>12)for(let i=0;i<6;i++){
+  const [a,b]=HEX_DIRS[i],next=getTerrainKeyAt(wrapCoord(q+a),wrapCoord(r+b)),water=/ocean|coast/.test(type);
+  c.save();c.rotate(-i*Math.PI/3);c.scale(s/60,s/60);
+  if(water!==/ocean|coast/.test(next)){const coast=[54,-31,48,-24,50,-14,45,-8,50,4,47,19,54,31];pen(c,water?'#849b9555':'#382d2277',9,coast);pen(c,'#c6c2a491',1.4,coast);}
+  else if(type===next){if(type==='mountain'){pen(c,'#171920aa',8,[0,0,29,4,52,0]);pen(c,'#92897099',1.5,[0,0,29,4,52,0]);}else if(type==='rift'){pen(c,'#100f1c',4,[0,0,31,-5,52,0]);pen(c,'#df9ae5',1,[0,0,31,-5,52,0]);}else if(/forest|jungle/.test(type))for(let n=-2;n<=2;n++)disc(c,49,n*9,7,base,'#5c80634d',1);else if(water)pen(c,'#8cc6cd29',1,[25,1,37,3,52,0]);}
+  else if(artColors[next])halo(c,56,0,38,artColors[next]+'b0');c.restore();}
+ c.restore();}
+const mats=['#9c9789','#dbd4b6','#879ba4','#dbaf51','#9eddd7','#372e47','#95664c','#bfddea','#a64950','#171421','#44859a','#879298'];
+function etch(c,l,d,seed){const r=dice(seed),index=vocab.indexOf(l.form),m=media.indexOf(l.material),dark='#100f16',color=inkMix(d.colors[0],mats[m],.56),light=inkMix(d.colors[2],'#fff4c9',.36);c.save();c.lineCap='round';c.lineJoin='round';
+ const line=(...p)=>pen(c,light,.052,p),poly=(...p)=>pen(c,dark,.075,p,color),oval=(x,y,w,h=w,fill=color)=>disc(c,x,y,w,fill,light,.045,h);
+ if(m===11)c.globalAlpha=.6;if(m===3||m===4||m===9)halo(c,0,0,1.8,light+'55');
+ if(index===vocab.length-1)poly(...l.points.flat());
+ else if(index<16){if(index<3){oval(0,0,.96,index===2?.47:.96,dark);if(index===1)oval(0,0,.7,.7,null);}
+ else if([3,9,12,14].includes(index)){let p=[];for(let i=0;i<67;i++){const a=i*.08*(index===9?3:1),t=index===9?(i+1)/67:.93;p.push(t*Math.cos(a),t*Math.sin(a))}pen(c,light,index===12?.25:.12,p);}
+ else if(index<9)star(c,0,0,1,[3,4,6,8,9][index-4],color,light,.045,index===6?.5:1);
+ else for(let k=0;k<8;k++){c.rotate(pi2/8);if(index===11)line(-.55,-.54,.55,-.54);else line(0,index===15?.74:.14,index===13?.18:0,1);}}
+ else if([18,19,20,21,23,44,60,61,62].includes(index)){
+  oval(0,0,.94,index===18||index===21?.57:.95,dark);for(let i=0;i<8;i++){c.rotate(pi2/8);line(0,.76,0,.97);}if(index===44||index===61){oval(0,0,.89,.43,color);oval(0,0,.3,.42,dark);oval(.06,-.15,.08);}else if(index===23)line(0,.85,.04,-.42,-.5,-.86,.04,-.42,.54,-.72);else{const n=1+index%4;for(let i=0;i<n;i++)oval(0,0,.68-i*.15,.62-i*.15,index===21?color:null);}}
+ else if([16,17,27,28,33,34,35,36,37,38,39,41,42,43,48,52,53,54,55].includes(index)){
+ const a=.18+.12*(index%5),b=.94-.14*(index%4);poly(-b,.84,-a,-.65,.06,-1,a,-.72,b,.84);pen(c,dark,.04,[.06,-1,0,.84,b,.84,a,-.72],d.colors[1]);line(-b,.84,.06,-1);for(let i=0;i<index%6;i++)line(-.3,.6-i*.21,.32,.6-i*.21);if(index===33||index===34||index===43)oval(0,.22,.26,.56,dark);}
+ else if(index>=30&&index<=43){poly(-.54,.8,-.5,-.6,-.72,-.65,0,-1,.72,-.65,.5,-.6,.54,.8);line(-.7,.88,.7,.88);for(let j=0;j<index%4+1;j++)pen(c,dark,.13,[-.25+j*.18,0,-.25+j*.18,-.42]);line(0,-.86,0,-1.35);}
+ else if(index===45){oval(0,-.14,.75,.76);for(const x of [-.32,.32])oval(x,-.1,.22,.27,dark);poly(-.46,.37,.46,.37,.35,.92,-.35,.92);for(let j=0;j<4;j++)pen(c,dark,.045,[-.29+j*.19,.48,-.29+j*.19,.84]);}
+ else if(index===46||index===47){line(0,-1,0,1);for(let j=0;j<7;j++){let y=-.85+j*.26;oval(0,y,index===46?.82-j*.05:.25,.14,index===46?null:color);}}
+ else if(index===58||index===59){oval(0,0,.86,.86,dark);if(index===58)for(let j=0;j<20;j++){c.rotate(pi2/20);line(0,.8,0,1+r()*.4);}else line(-.76,.78,.21,.06,-.24,-.2,.7,-.9);}
+ else {for(let i=0;i<3+index%6;i++){const x=r()*1.9-.95,y=r()*-1.8+.52;c.beginPath();c.moveTo(0,1);c.bezierCurveTo(-x,0,x*1.6,.4,x,y);c.strokeStyle=color;c.lineWidth=.09+(index%3)*.045;c.stroke();if(index%2)oval(x,y,.08,.16);else line(x,y,x*.4,y-.3);}}
+ for(let i=0;i<5;i++){const x=r()-.5,y=r()-.5;pen(c,m%2?dark+'80':light+'80',.024,[x,y,x+.04*(m%4),y+.08*(1+m%3)]);}c.restore();}
+function artPlate(w){const d=w.design,key=G.mapSettings.seed+':'+w.h+':'+d.name;if(folio.has(key))return folio.get(key);const dim=lim(Math.ceil(Math.sqrt(w.tiles.length)*130),256,900),im=paper(dim),c=im.getContext('2d');c.translate(dim/2,dim/2);c.scale(dim/2,dim/2);c.rotate(d.orientation*Math.PI/180);halo(c,0,0,1,d.colors[1]+'ff');disc(c,0,0,.81,d.colors[1]+'9a',d.colors[2]+'68',.008);const rng=dice(w.h);
+ for(const l of d.layers){const f=layouts.indexOf(l.layout),n=l.count,R=l.radius;c.save();c.rotate(l.angle*Math.PI/180);for(let i=0;i<n;i++){
+ const t=i/n,a=pi2*t*(f===1?2.3:f===7?.8:1),b=f===1?t*R:R,p=Math.ceil(Math.sqrt(n));let x=Math.cos(a)*b,y=Math.sin(a)*b;
+ if(f===2){x=2*R*(t-.5);y=0}if(f===3){x=(i%2?1:-1)*t*R;y=(i%3-1)*t*R}if(f===4){x=(rng()*2-1)*R;y=(rng()*2-1)*R}if(f===5){x=((i%p+.5)/p-.5)*R*2;y=((Math.floor(i/p)+.5)/p-.5)*R*2}if(n===1)x=y=0;
+ c.save();c.translate(x,y);if(f===6||f===1)c.rotate(a+Math.PI/2);c.scale(l.size,l.size);etch(c,l,d,w.h+i);c.restore();}c.restore();}
+ return cacheSet(folio,key,im,10);}
+function wonderPaint(t){const w=t.site;if(!w)return;const c=ctx,s=t.s;c.save();hexPoly(t.x,t.y,s+.3);c.clip();c.translate(t.x,t.y);
+ if(!w.design){halo(c,0,0,s,'#756180c4');disc(c,0,0,s*.39,'#14141dbb','#c4a5c5',1);star(c,0,0,s*.23,4,'#ddc5ed',null,1,.24);}
+ else {const dq=shortestDelta(w.q,t.q),dr=shortestDelta(w.r,t.r),extent=Math.max(.87,Math.sqrt(w.tiles.length)*.97)*s;c.fillStyle=w.design.colors[1]+'8a';c.fillRect(-s,-s,s*2,s*2);c.drawImage(artPlate(w),s*1.732050808*(dq+dr/2)-extent,s*1.5*dr-extent,extent*2,extent*2);if(HEX_DIRS.some(([a,b])=>atlasCells.get(hexKey(t.q+a,t.r+b))!==w))disc(c,0,0,s*.035,w.design.colors[2]);}c.restore();}
+
+const treeHealth=()=>lim(G.mother.hp/Math.max(1,G.mother.maxHp),0,1);
+function treeEngraving(x,y,s){const g=ctx,h=treeHealth(),rng=dice(823);g.save();g.translate(x,y+s*.34);g.scale(s/46,s/46);g.lineCap='round';
+ halo(g,0,-54,111,h>.3?'#e69e325f':h?'#9033314d':'#15101644');disc(g,0,0,40,'#181a13ba','#b39a61',1,14);
+ if(h>0){for(const r of [42,46,57]){g.beginPath();g.arc(0,-57,r,-1.57,-1.57+pi2*Math.min(1,h*1.23));g.strokeStyle='#fad881aa';g.lineWidth=r===46?1.2:.5;g.stroke();}for(let i=0;i<48*h;i++){const a=pi2*i/48;pen(g,'#efc56f',i%4===0?1.4:.6,[Math.sin(a)*49,-57-Math.cos(a)*49,Math.sin(a)*(i%4===0?59:52),-57-Math.cos(a)*(i%4===0?59:52)]);}}
+ for(let i=0;i<19;i++){const a=pi2*i/19;g.beginPath();g.moveTo(0,-18);g.quadraticCurveTo(5*Math.sin(i),6,Math.cos(a)*45,Math.sin(a)*15);g.lineWidth=1+rng()*2;g.strokeStyle=h<.3?'#852f23':'#a1763e';g.stroke();}
+ function twig(a,b,dir,len,depth){const X=a+Math.sin(dir)*len,Y=b-Math.cos(dir)*len;const bend=(rng()-.5)*len*.6;for(const [w,f] of [[1.32,'#291f19'],[.8,h<.5?'#50372c':'#8e5a2a'],[.26,h>0?'#ffd876':'#806350']]){g.strokeStyle=f;g.lineWidth=Math.max(.45,w*depth*depth*.19);g.beginPath();g.moveTo(a,b);g.quadraticCurveTo((X+a)/2+bend,(Y+b)/2,X,Y);g.stroke();}
+ if(depth>1){for(const sign of [-1,1])twig(X,Y,dir*.77+sign*(.24+rng()*.64),len*(.60+rng()*.22),depth-1);}
+ if(depth<=2){for(let n=0;n<10;n++){const u=X+rng()*18-9,v=Y+rng()*14-7,z=rng(),shade=rng();if(z<h)disc(g,u,v,1+shade*2,shade>.78?'#fff0a1':shade>.38?'#efb849':'#96662c',null,0,.7+shade,.6*Math.sin(u));}}}
+ twig(0,0,.04,30,7);twig(0,-12,-.92,23,5);twig(0,-12,.96,23,5);if(h<.5)pen(g,'#1c1115',2,[2,-3,-2,-18,3,-23,-1,-30]);if(h>0)star(g,0,-25,6,4,'#fff2b4','#d69745',.75,.28);g.restore();}
+function monsterEtch(t,m,boss,power,shared){const g=ctx,s=t.s,ratio=(boss?calcTotalCP(m):m.power)/Math.max(.01,power),tone=boss?'#ff4057':ratio<.3?'#c7cdc7':ratio<.7?'#78b998':ratio<1?'#e8c168':ratio<1.5?'#ff9258':ratio<3?'#ff5259':'#ca8bfd';
+ const text=(m.name||'')+(m.desc||''),seed=Array.from(text).reduce((n,v)=>atlasHash(n,v.codePointAt(0)),t.h),kind=boss?9:Number.isInteger(m.iconKind)?m.iconKind:[/人|尸|修士|侍/,/狼|犬|兽|虎/,/虫|蛛|蝎/,/魂|鬼|灵/,/树|花|藤/,/鱼|海|鲨|鳍/,/眼|瞳/,/液|泥|雾/,/神|天使|翼/].findIndex(p=>p.test(text));const id=kind<0?seed%9:kind,j=seed%3;
+ const z=Math.max(6,s*(boss?.59:shared?.34:.47));g.save();g.translate(t.x,t.y-(shared?.45:0)*s);g.scale(z,z);g.lineJoin='round';g.lineCap='round';const body='#100f17',edge=.083,trace=(...p)=>pen(g,tone,edge,p,body),stroke=(...p)=>pen(g,tone,.11,p),eye=(a,b)=>disc(g,a,b,.096,tone);halo(g,0,0,1.62,'#030609f5');if(ratio>=3||boss)disc(g,0,0,1.12,null,tone,.046);
+ if(id===0||id===3){trace(-.73,.85,-.47,-.18,0,-.73,.47,-.18,.75,.92,.27,.61,.11,.91,-.29,.66);disc(g,0,-.38,.37,body,tone,.08);if(!id)for(let v of [-1,1])stroke(.35*v,0,.8*v,.15,.9*v,.7);else for(let i=-1;i<=1;i++)stroke(i*.38,.26,i*.48,.95);}
+ if(id===1||id===2){for(let v of [-1,1]){for(let i=0;i<(id===2?3+j:2);i++)stroke(v*.23,i*.19-.36,v*(.64+i*.11),i*.33-.55,v*.97,i*.34-.12);stroke(.31*v,.35,.55*v,.94);}trace(-.42,.28,-.59,-.8,-.19,-.53,.19,-.53,.59,-.8,.42,.28,0,.61);}
+ if(id===4||id===9){for(let v of [-1,1])for(let i=0;i<4;i++)stroke(0,.66-i*.24,(.43+i*.14)*v,.19-i*.17,(.36+i*.22)*v,-.28-i*.19);trace(-.52,.91,0,-1,.52,.91,0,.64);}
+ if(id===5||id===7){for(let i=-2;i<=2;i++)stroke(0,-.27,i*.34,.22,i*.21+.11,.65,i*.33,.96);disc(g,0,-.21,.57,body,tone,.078,id===7?.43:.66);}
+ if(id===6||id===8){for(let i=0;i<10+j*3;i++){g.rotate(pi2/(10+j*3));stroke(0,.38,.15,.82,0,1.06);}disc(g,0,0,.78,body,tone,.11,.42);disc(g,0,0,.27,tone);disc(g,0,0,.12,body);if(id===8)disc(g,0,-.85,.68,null,tone,.08,.16);}
+ if(j===1)star(g,0,-.88,.31,4,tone,null,0,.29);if(j===2)for(const sign of [-1,1])stroke(.2*sign,-.5,.51*sign,-.72,.65*sign,-1.02);if(id!==6&&id!==8){eye(-.19,-.19);eye(.19,-.19);}g.restore();}
+const effects=document.getElementById('nightAir'),air=effects.getContext('2d');let skyFrame=null,lastLight=0;
+function smokeSheet(k){if(cloudBook.has(k))return cloudBook.get(k);const im=paper(384),g=im.getContext('2d'),rng=dice(861+k);for(let i=0;i<80;i++){let x=rng()*384,y=rng()*384,r=rng()*65+9;for(const a of [-384,0,384])for(const b of [-384,0,384])if(x+a>-r&&y+b>-r&&x+a<384+r&&y+b<384+r)halo(g,x+a,y+b,r,i%3?'#55686c30':'#13162485');}cloudBook.set(k,im);return im;}
+function drawMap(){if(!G||!canvas.width||!canvas.height)return;atlasInit();const g=ctx,s=cam.baseHex*cam.zoom,dpr=devicePixelRatio,W=canvas.width/dpr,H=canvas.height/dpr,sky=G.worldPhenomena.sky;
+ if(effects.width!==canvas.width||effects.height!==canvas.height){effects.width=canvas.width;effects.height=canvas.height;}
+ g.save();g.scale(dpr,dpr);g.fillStyle='#06090b';g.fillRect(0,0,W,H);const tiles=[],fx=[],units=new Map(),routes=[],view=marchUnit(),strength=view?(view.members?squadPower(view):calcTotalCP(view)):baseCharCP();let origin=null,selected=null;
+ const add=(u,p)=>{const k=hexKey(p.q,p.r);if(!units.has(k))units.set(k,[]);units.get(k).push(u);if(runningRoute(u)){const {list,idx}=remainingPath(u,p);routes.push({list,idx});}};
+ for(const u of G.chars){const team=getSquadOf(u);if(!team||team.pending)add(u,u);}for(const sq of G.squads||[]){if(!sq.pending&&squadMembers(sq).length)add(sq,squadMembers(sq)[0]);}
+ const rows=Math.ceil(H/(3*s))+3,cols=Math.ceil(W/(3.464*s))+3;
+ for(let j=-rows;j<=rows;j++)for(let i=-cols;i<=cols;i++){
+ const R=Math.round(cam.centerR)+j,Q=Math.round(cam.centerQ-j*.5)+i,r=wrapCoord(R),q=wrapCoord(Q),x=W/2+s*Math.sqrt(3)*(Q-cam.centerQ+(R-cam.centerR)/2),y=H/2+s*1.5*(R-cam.centerR);if(x< -s*2||y< -s*2||x>W+s*2||y>H+s*3)continue;
+ const k=q+','+r,vis=visibleSet.has(k),known=G.explored[k]||vis,h=atlasHash(q,r,G.mapSettings.seed),t={q,r,x,y,s,k,vis,h};if(!q&&!r)origin=t;if(q===selectedHex.q&&r===selectedHex.r)selected=t;
+ if(!known){hexPoly(x,y,s);g.strokeStyle='#4b586122';g.lineWidth=.8;g.stroke();if(h%19===0)disc(g,x,y,.6,'#9aafba4c');continue;}
+ t.type=getTerrainKeyAt(q,r);t.site=atlasCells.get(k);tiles.push(t);terrainTile(t);if(t.site)wonderPaint(t);
+ if(!vis){hexPoly(x,y,s+.4);g.fillStyle='#0508108d';g.fill();}
+ hexPoly(x,y,s-.4);g.strokeStyle=vis?'#d0c8a82e':'#9d9f9615';g.lineWidth=.85;g.stroke();
+ if(vis&&HEX_DIRS.some(([a,b])=>!G.explored[hexKey(q+a,r+b)])){t.mist=true;halo(g,x,y,s*1.24,'#a8bcd120');}if(t.site||t.mist||vis&&h%3===0)fx.push(t);
+ }
+ g.fillStyle=['#65727d08','#c66b2426','#07132a78','#bddaff24','#910b2044','#14111b7a','#f2b83a16','#4223754c','#02030cc2'][sky];g.fillRect(0,0,W,H);
+ if(origin)treeEngraving(origin.x,origin.y,s);
+ const vig=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);vig.addColorStop(.3,'#00000000');vig.addColorStop(1,'#02050788');g.fillStyle=vig;g.fillRect(0,0,W,H);
+ drawOrders(W,H,s);const bosses=new Map(G.bosses.map(b=>[hexKey(b.q,b.r),b]));
+ for(const t of tiles){if(!t.vis)continue;const {k,x,y}=t,occupants=units.get(k)||[],boss=bosses.get(k),m=boss||G.monsters[k];if(m)monsterEtch(t,m,!!boss,strength,occupants.length);if(boss){t.boss=true;fx.push(t);}
+ occupants.forEach((u,i)=>{const squad=!!u.members,team=squad?walkers(u):[u],col=team.some(c=>stabOf(c)<1.5)?'#ff756b':squad?'#ffd486':'#9ae9ff';const picked=u===view,yy=y+(m?.38:!t.q&&!t.r?.45:0)*s+(i-(occupants.length-1)/2)*Math.min(14,s*.96/occupants.length);
+ if(i===0){disc(g,x,y,s*.78,'#08101538',col+(picked?'bd':'64'),picked?1.65:1);star(g,x,y,s*.75,6,null,col+'6d',.8,.72);}
+ const badge=runningRoute(u)?'›':({meditate:'◌',train:'ᛏ',guard:'◇',explore:'⌖',return:'↩'}[u.mode]||''),label=(squad?u.emblem||'♚':u.name)+badge;
+ g.font='700 '+Math.max(8,Math.min(squad?25:15,s*(squad?.93:.55),s*1.18/occupants.length))+'px serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=3;g.strokeStyle='#050a0b';g.strokeText(label,x,yy,s*1.75);g.fillStyle=col;g.fillText(label,x,yy,s*1.75);});}
+ if(selected){hexPoly(selected.x,selected.y,s-1);g.lineWidth=2.25;g.strokeStyle='#ffe4a3';g.stroke();}
+ g.restore();skyFrame={W,H,s,sky,origin,fx,routes,dpr,world:G};paintAir(Date.now()/1000);}
+function paintAir(t){const f=skyFrame;if(!f||f.world!==G)return;const {W,H,s,sky,origin,fx,routes,dpr}=f,g=air;g.save();g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+ for(let i=0;i<2;i++){const a=384+i*144,offset=((t*(i?4:9)+cam.centerQ*s*.12)%a+a)%a;g.globalAlpha=i?.21:.28;const sheet=smokeSheet(i);for(let x=-offset;x<W;x+=a)for(let y=-a+(Math.sin(t*.035)*.5+.5)*a;y<H;y+=a)g.drawImage(sheet,x,y,a+1,a+1);}g.globalAlpha=1;
+ if(origin&&treeHealth()>0){const {x,y}=origin;g.globalAlpha=treeHealth()*(.53+.18*Math.sin(t*1.36));halo(g,x,y-s*.82,s*2,'#ffcc564d');for(let i=0;i<22;i++){const a=t*.135+i*.618,h=a%1;g.globalAlpha=treeHealth()*Math.sin(h*Math.PI);disc(g,x+s*(Math.sin(i*6.89)*1.27+Math.sin(a*7)*.26),y+s*(h*2.1-1.72),Math.max(1,s*.052),'#ffdf84',null,0,s*.023,a*4);}g.globalAlpha=1;}
+ for(const p of fx){const {x,y,type,h,site}=p,a=t+h%125;if(p.mist){halo(g,x+Math.sin(a*.44)*s*.45,y,s*1.2,'#8494a12b');}if(p.boss){g.globalAlpha=.45+Math.sin(a*2)*.25;disc(g,x,y,s*.68,null,'#ec3145',2);g.globalAlpha=1;}
+ if(site){const d=site.design,phase=a*(d?.speed||.35),col=d?.colors[2]||'#c8b9db';g.globalAlpha=(p.vis?.42:.18)*(.77+.22*Math.sin(phase*4));const f=motions.indexOf(d?.motion);if(f===0||f===3)disc(g,x,y+s*(f===0?.6-(phase%1):Math.sin(phase)*.38),s*.16,col,null,0,1);else if(f===2||f===4)star(g,x,y,s*.34,f===2?3:4,null,col,1,.4,phase);else if(f===5)disc(g,x,y,s*(phase%1)*.7,null,col,1);else halo(g,x,y,s*(.6+.15*Math.sin(phase*5)),col+'a6');g.globalAlpha=1;}
+ if(!p.vis||s<13)continue;
+ if(type==='rift'){g.globalAlpha=.28+.13*Math.sin(a);star(g,x,y,s*.33,5,null,'#dc96ed',1,.45,a*.25);g.globalAlpha=1;}
+ if(type==='ocean'||type==='coast'){disc(g,x+Math.sin(a*.28)*s*.3,y,s*.26,'#08101c77',null,0,s*.11);disc(g,x,y,s*(.3+.15*Math.sin(a)),null,'#b5e9ff55',.85,s*.07);}
+ if(type==='snow'||type==='tundra')for(let i=0;i<5;i++)disc(g,x+Math.sin(i+a*.3)*s*.57,y+s*((a*.28+i*.42)%1-.5),1,'#eff9ff88');
+ if(type==='desert')pen(g,'#d7b67b66',1,[x+Math.sin(a)*s*.42,y,x+Math.sin(a)*s*.42+s*.25,y-1]);
+ if(/forest|jungle/.test(type))halo(g,x+s*.37*Math.sin(a*.6),y,s*.78,'#b5debc25');}
+ for(let i=0;i<Math.min(145,W*H/6400);i++){const x=(i*179+Math.sin(t*.25+i)*16+W)%W,y=(i*131+t*(sky===6?32:5))%H;g.globalAlpha=.35+.3*Math.sin(t*1.6+i);if(sky===7)star(g,x,y,2.7,4,'#cfbcff',null,0,.2);else disc(g,x,y,sky===6?1.5:.74,sky===6?'#ffc551':'#dddbce');}g.globalAlpha=1;
+ for(const {list,idx} of routes){const last=list[list.length-1],project=p=>[W/2+s*1.732050808*(wrapCoord(p.q-cam.centerQ)+wrapCoord(p.r-cam.centerR)/2),H/2+s*1.5*wrapCoord(p.r-cam.centerR)];disc(g,...project(last),lim(s*.28,5,10)+3+Math.sin(t*2),null,'#ffffff99',1);for(let i=idx+t*1.1%4;i<list.length-1;i+=4){const a=project(list[Math.floor(i)]),b=project(list[Math.floor(i)+1]);if(Math.hypot(b[0]-a[0],b[1]-a[1])>s*2)continue;const x=a[0]+(b[0]-a[0])*(i%1),y=a[1]+(b[1]-a[1])*(i%1);if(x>=0&&x<W&&y>=0&&y<H)disc(g,x,y,3,'#fff','#8da3a7',.7);}}
+ g.restore();}
+function moonLoop(ms){if(!document.hidden&&skyFrame&&canvas.clientWidth&&ms-lastLight>=32){lastLight=ms;paintAir(Date.now()/1000);}requestAnimationFrame(moonLoop);}
+
+function knownArea(w){return w.tiles.reduce((n,k)=>n+(G.explored[k]?1:0),0);}
+function sitePanel(w){const d=w.design,n=knownArea(w);return `<div class="relic"><strong>◇ ${esc(d?.name||'尚未辨识的异常区域')}</strong><small>${scaleNames[w.tier]} · 已探明 ${n} / ${w.tiles.length} 格</small>${d?`<p>${esc(d.anomaly)}</p>`:w.state==='failed'?'<p>推演未完成，保留原地点。</p>':'<p>迷雾中浮现了异常的轮廓，正在等待推演。</p>'}<button onclick="openSite(${w.id})">查看奇观档案</button> ${w.state==='failed'?`<button onclick="retryWonder(${w.id})">重新推演</button>`:''}</div>`;}
+function locateSite(i){const w=G.worldWonders[i];if(!w)return;closeModal('siteModal');mSwitch('map');focusHex(...w.known);}
+function siteNotes(w){const d=w.design;return [['发现记录','第 '+w.day+' 天 · '+w.by],['已知坐标','（'+w.known.join('，')+'） · '+regions[zone(...w.known)]],['探索进度',knownArea(w)+' / '+w.tiles.length+' 格 · '+scaleNames[w.tier]],...(d?[['类别',d.category],['实地见闻',knownArea(w)*4>=w.tiles.length?d.description:'已描出局部轮廓。探索至四分之一时补全见闻。'],['异常现象',d.anomaly],['周边变化',knownArea(w)*2>=w.tiles.length?d.environment:'探索至一半时收录。'],['历史痕迹',knownArea(w)===w.tiles.length?d.historyHint:'踏遍这处地貌后揭示。']]:[['状态',w.state==='failed'?'未完成 · '+w.reason:'后台等待推演']])];}
+function copySite(i){const w=G.worldWonders[i];document.getElementById('mdModalTitle').textContent='奇观档案';document.getElementById('mdTextarea').value='# '+(w.design?.name||'未知地点')+'\n\n'+siteNotes(w).map(a=>'**'+a[0]+'**\n\n'+a[1]).join('\n\n');closeModal('siteModal');openModal('mdModal');}
+function openSite(i){const w=G.worldWonders[i];if(!w)return;const d=w.design;document.getElementById('siteTitle').textContent=d?.name||'尚未辨识的异常区域';document.getElementById('siteBody').innerHTML=(d?'<canvas id="plateView" width="620" height="300"></canvas>':'')+siteNotes(w).map(a=>'<div class="fieldNote"><small>'+a[0]+'</small>'+esc(a[1])+'</div>').join('');document.getElementById('siteFoot').innerHTML=`<button onclick="locateSite(${i})">地图定位</button><button onclick="copySite(${i})">复制档案</button>`+(w.state==='failed'?`<button onclick="closeModal('siteModal');retryWonder(${i})">重新推演</button>`:'');openModal('siteModal');
+ if(d){const g=document.getElementById('plateView').getContext('2d'),n=Math.sqrt(w.tiles.length)*.97,sc=132/Math.max(.87,n);g.save();g.translate(310,150);g.beginPath();for(const k of w.tiles){if(!G.explored[k])continue;const [q,r]=k.split(',').map(Number),dr=shortestDelta(r,w.r),x=1.732*sc*(shortestDelta(q,w.q)+dr/2),y=1.5*sc*dr;for(let j=0;j<6;j++){let a=j*Math.PI/3-Math.PI/6;g[j?'lineTo':'moveTo'](x+sc*Math.cos(a),y+sc*Math.sin(a))}g.closePath();}g.strokeStyle='#ae965764';g.stroke();g.clip();g.fillStyle=d.colors[1];g.fillRect(-310,-150,620,300);g.drawImage(artPlate(w),-132,-132,264,264);g.restore();}}
+function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>世界奇观　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<br>推演累计 ${G.wonderStats.tokens.toLocaleString()} Tokens<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'<div class="doc-box">圣树十格内为庇护区。派遣远征队探索更远的迷雾，首次发现异常地貌后会自动调用当前 AI 接口生成档案，消耗 Tokens。</div>')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
+/* Large worlds: local saves remain synchronous, larger records use transactional browser storage. */
+let vault=null,slotMemory=null,vaultQueue=Promise.resolve(),autoSeq=0;
+function vaultIO(key,value){return new Promise((resolve,reject)=>{const tx=vault.transaction('archive',value===undefined?'readonly':'readwrite'),s=tx.objectStore('archive');const req=value===undefined?s.get(key):s.put(value,key);tx.oncomplete=()=>resolve(req.result);tx.onabort=tx.onerror=()=>reject(tx.error||Error('本地数据库不可用'));});}
+function vaultStart(){if(typeof indexedDB==='undefined'){boot();return;}
+ let req;try{req=indexedDB.open('mt_atlas_archive',1)}catch(e){boot();return;}
+ req.onblocked=()=>saveWarning('打开大存档，请关闭其他游戏页面后刷新');req.onupgradeneeded=()=>req.result.createObjectStore('archive');req.onerror=()=>boot();req.onsuccess=async()=>{vault=req.result;let data;try{[data,slotMemory]=await Promise.all([vaultIO('auto'),vaultIO('slots')]);}catch(e){vault=null;slotMemory=null;}boot(data);};}
+function cacheAuto(text){const seq=++autoSeq,time=Date.now();vaultQueue=vaultQueue.then(async()=>{if(seq!==autoSeq)return;const saved={time,text};await vaultIO('auto',saved);if((await vaultIO('auto'))?.text!==text)throw Error('数据库写入未通过校验');}).catch(e=>{if(seq===autoSeq)saveWarning('大存档写入',e);});}
+function storeAuto(text){if(vault&&text.length>850000){cacheAuto(text);return 'db';}
+ try{localStorage.setItem('mt_v2_save',text);++autoSeq;if(vault){try{localStorage.setItem('mt_atlas_time',String(Date.now()))}catch(e){}}return 'local';}catch(e){if(!vault)throw e;cacheAuto(text);return 'db';}}
+function boot(record){const older=localRead('mt_v2_save'),latest=record?.time>Number(localRead('mt_atlas_time')||0)?record?.text:null;
+ for(const text of [latest,older,record?.text])if(text){try{applyWorld(JSON.parse(text));return;}catch(e){console.warn('自动存档无法恢复',e);}}
+ if(older||record)alert('无法读取自动存档，请导入已备份的纪元。');resizeCanvas();openWizard(1);}
+function getSlots(){try{if(slotMemory)return JSON.parse(JSON.stringify(slotMemory));const slots=JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY)||'{}');if(!slots||typeof slots!=='object')throw Error('存档列表异常');return slots;}catch(e){if(vault)return {};saveWarning('读取存档',e);return null;}}
+async function persistSlots(slots){if(!vault)return setSlots(slots);try{await vaultIO('slots',slots);const back=await vaultIO('slots');if(JSON.stringify(back)!==JSON.stringify(slots))throw Error('存档校验失败');slotMemory=back;return true;}catch(e){saveWarning('写入存档',e);return false;}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* 全球 2001×2001 环面小地图绘制与点击跳转 */
 function renderMiniMap() {
@@ -4563,12 +4813,14 @@ function renderMiniMap() {
     const r = Math.round(((py / H) - 0.5) * WORLD_SPAN);
     for (let px = 0; px < W; px += step) {
       const q = Math.round(((px / W) - 0.5) * WORLD_SPAN);
-      const bio = getBiomeInfo(q, r);
-      miniCtx.fillStyle = bio.fill;
+      const k=hexKey(q,r);miniCtx.fillStyle=G.explored[k]?(artColors[getTerrainKeyAt(q,r)]||'#283532'):'#0c1216';
+
+
       miniCtx.fillRect(px, py, step, step);
     }
   }
   drawOrders(W,H,0,true);
+  for(const w of G.worldWonders||[]){miniCtx.fillStyle=w.design?'#d2b579':'#947ea3';miniCtx.fillRect((w.known[0]+1000)*W/WORLD_SPAN,(w.known[1]+1000)*H/WORLD_SPAN,2,2);}
   // Mother Tree center dot
   miniCtx.fillStyle = "#6ee0a6";
   miniCtx.fillRect(W / 2 - 2, H / 2 - 2, 4, 4);
@@ -4685,6 +4937,7 @@ function openModal(id) {
         <div class="doc-row"><span class="doc-label">本局请求次数：</span><strong>${ts.calls}</strong> 次</div>
         <div class="doc-row"><span class="doc-label">输入 Token：</span>${ts.prompt.toLocaleString()}</div>
         <div class="doc-row"><span class="doc-label">输出 Token：</span>${ts.completion.toLocaleString()}</div>
+        <div class="doc-row">其中奇观推演　${G.wonderStats?.tokens||0} Tokens · ${G.wonderStats?.calls||0} 次返回</div>
         <hr class="hr-sep">
         <div class="doc-row" style="font-size:15px;"><span class="doc-label">本局总计消耗 Token：</span><strong style="color:var(--accent-gold)">${ts.total.toLocaleString()}</strong></div>
       </div>
@@ -4714,22 +4967,57 @@ function saveWarning(kind,e){
   const el=document.getElementById('saveAlert');
   document.getElementById('saveAlertText').textContent=kind+'失败，请检查浏览器存储权限或可用空间。'+(e?.message||'');el.hidden=false;
 }
-function getSlots(){try{const slots=JSON.parse(localStorage.getItem(SAVE_SLOTS_KEY)||'{}');if(!slots||typeof slots!=='object')throw Error('存档列表异常');return slots;}catch(e){saveWarning('读取存档',e);return null;}}
+
 function setSlots(o){try{localStorage.setItem(SAVE_SLOTS_KEY,JSON.stringify(o));return true;}catch(e){saveWarning('写入存档',e);return false;}}
-function exportWorld(){
- if(!G)return alert('当前没有可导出的纪元');
- const data=turnSnapshot||JSON.stringify(G);
- const url=URL.createObjectURL(new Blob([data],{type:'application/json'}));
- const a=document.createElement('a');a.href=url;a.download='黄金圣树-第'+JSON.parse(data).day+'天.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+const backupEl=id=>document.getElementById(id);
+let backupName='';
+function backupNote(msg){backupEl('backupStatus').textContent=msg;}
+function backupMode(out){
+ for(const id of ['backupOut','backupCopy','backupSelect'])backupEl(id).hidden=!out;
+ for(const id of ['backupIn','backupRestore'])backupEl(id).hidden=out;
+ const box=backupEl('backupText');box.readOnly=out;box.value='';backupNote('');
+ backupEl('backupHeading').textContent=out?'导出备份':'导入备份';openModal('backupDialog');
 }
-function chooseBackup(){if(!isBusy)document.getElementById('restoreFile').click();}
-async function restoreWorld(el){
- const file=el.files[0];el.value='';if(!file||isBusy)return;
- try{const data=JSON.parse(await file.text());if(isBusy)return;
- if(!confirm('仅导入你自己导出的可信备份。确定读取并替换当前自动存档？手动存档槽会保留。'))return;
- applyWorld(data);document.getElementById('wizardScreen').classList.remove('show');closeModal('saveModal');closeModal('endModal');saveGame(false);
- }catch(e){alert('导入失败：'+e.message);}
+function closeBackup(){closeModal('backupDialog');backupEl('backupText').value='';backupName='';}
+function exportWorld(slot=0){
+ try{
+ const raw=slot?getSlots()?.[slot]?.data:(turnSnapshot||(G?JSON.stringify(G):null));
+ if(!raw)throw Error('没有可导出的进度');const d=JSON.parse(raw);
+ if(!d.mother||!Array.isArray(d.chars)||!Number.isInteger(d.day))throw Error('存档数据不完整');
+ const label=slot?'存档'+slot:turnSnapshot?'回合开始前':'当前进度';
+ backupMode(true);const hasNative=!!nativeSaver();backupEl('nativeSave').hidden=!hasNative;backupEl('webSave').hidden=hasNative;backupName='黄金圣树-'+label+'-第'+d.day+'天-'+Date.now()+'.json';
+ backupEl('backupText').value=raw;
+ backupEl('backupInfo').textContent=label+' · 第 '+d.day+' 天 · '+d.chars.length+' 名超凡者 · '+raw.length.toLocaleString()+' 字符';
+ backupEl('backupPicker').hidden=typeof window.showSaveFilePicker!=='function';
+ let support=false;try{support=!!navigator.share&&!!navigator.canShare?.({files:[makeBackupFile()]});}catch(e){}
+ backupEl('backupShare').hidden=!support;
+ }catch(e){alert('无法生成备份。'+e.message);}
 }
+function makeBackupFile(){return new File([backupEl('backupText').value],backupName,{type:'application/json'});}
+function downloadBackup(){
+ try{const blob=new Blob([backupEl('backupText').value],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=backupName;a.style.display='none';document.body.appendChild(a);
+ try{a.click();backupNote('已请求下载 '+backupName+'。若未找到文件，请使用复制存档文本。');}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}}
+ catch(e){backupNote('此环境无法下载文件，请使用系统分享或复制存档文本。');}
+}
+async function writeBackupFile(){
+ const text=backupEl('backupText').value;
+ try{const handle=await window.showSaveFilePicker({suggestedName:backupName,types:[{description:'黄金圣树 JSON 存档',accept:{'application/json':['.json']}}]});const writer=await handle.createWritable();await writer.write(text);await writer.close();if(await (await handle.getFile()).text()!==text)throw Error('内容不一致');backupNote('文件已写入并校验通过。');}catch(e){backupNote(e.name==='AbortError'?'已取消另存。':'无法确认文件完整，请尝试下载或复制文本。');}
+}
+async function shareBackup(){try{await navigator.share({files:[makeBackupFile()],title:'黄金圣树存档'});backupNote('请在接收应用中确认文件已保存。');}catch(e){backupNote(e.name==='AbortError'?'已取消分享。':'此设备无法分享 JSON，请复制存档文本。');}}
+function selectBackup(){const box=backupEl('backupText');box.focus();box.select();box.setSelectionRange(0,box.value.length);backupNote('请使用系统复制命令，再将文本粘贴到备忘录保存。');}
+async function copyBackup(){const box=backupEl('backupText');try{await navigator.clipboard.writeText(box.value);}catch(e){try{selectBackup();if(!document.execCommand('copy'))return;}catch(e2){backupNote('请长按文本，在系统菜单中选择全选和复制。');return;}}backupNote('已复制 '+box.value.length.toLocaleString()+' 个字符。请粘贴到备忘录并保存。');}
+function chooseBackup(){if(!isBusy)backupMode(false);}
+async function restoreWorld(el){const f=el.files[0];el.value='';if(!f||isBusy)return;try{const text=typeof f.text==='function'?await f.text():await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>fail(r.error);r.readAsText(f,'UTF-8');});importBackupText(text);}catch(e){backupNote('文件读取失败，请尝试粘贴存档文本。');}}
+function importBackupText(raw=backupEl('backupText').value){
+ if(isBusy)return;try{const d=JSON.parse(raw.trim().replace(/^\uFEFF/,''));
+ if(d?.version!==2||!d.mother||!Array.isArray(d.chars)||!Number.isInteger(d.day))throw Error('不兼容');
+ if(!confirm('确认导入你自己备份的第 '+d.day+' 天进度（'+d.chars.length+' 名超凡者）？这将替换自动存档，手动槽位保留。'))return;
+ applyWorld(d);backupEl('wizardScreen').classList.remove('show');closeModal('saveModal');closeModal('endModal');closeBackup();saveGame(false);
+ }catch(e){backupNote('导入失败。请确认是完整的黄金圣树 JSON 备份，并检查文本是否被截断。');}}
+
+function nativeSaver(){const cap=window.Capacitor;if(!cap)return null;const plugin=cap.Plugins?.SaveDocument;if(plugin&&typeof plugin.save==='function')return opts=>plugin.save(opts);if((cap.isPluginAvailable?.('SaveDocument')||cap.PluginHeaders?.some(h=>h.name==='SaveDocument'))&&typeof cap.nativePromise==='function')return opts=>cap.nativePromise('SaveDocument','save',opts);return null;}
+async function nativeSaveWorld(){const btn=backupEl('nativeSave'),save=nativeSaver(),name=backupName,text=backupEl('backupText').value;if(!save||!text||btn.disabled)return;btn.disabled=true;backupNote('请选择文件夹并点击保存。');try{const out=await save({name,text});if(name!==backupName)return;backupNote(out?.verified?'文件已保存，读回核对一致，共 '+out.bytes+' 字节。':'已写入，但未能核对文件完整性。请保留原进度并检查文件。');}catch(e){if(name===backupName)backupNote(e.code==='CANCELLED'?'已取消保存。':'未能确认保存成功，请重试或复制存档文本。');}finally{btn.disabled=false;}}
 function applyWorld(d){
  if(!d||d.version!==2||!Number.isInteger(d.day)||!d.mother||!d.mapSettings||!d.monsters||!d.worldArt||!d.tokenStats||!Array.isArray(d.chars)||!Array.isArray(d.bosses)||!Array.isArray(d.logs)||!Array.isArray(d.mother.materials)||!d.chars.every(c=>c.trunk&&Array.isArray(c.branches)))throw Error('存档格式不兼容或数据不完整');
  const old=G;
@@ -4751,18 +5039,19 @@ function renderSaveSlots() {
       '<span class="sq-nm"><b>存档 ' + i + '</b><div style="font-size:11px;color:var(--text-muted);">' +
       (s ? ('第 ' + s.day + ' 天 · ' + new Date(s.ts).toLocaleString()) : '空') + '</div></span>' +
       (s ? '<button style="padding:3px 8px;font-size:11.5px" onclick="loadFromSlot(' + i + ')">读取</button>' : '') +
+      (s ? '<button style="padding:3px 8px;font-size:11.5px" onclick="exportWorld(' + i + ')">导出</button>' : '') +
       '<button style="padding:3px 8px;font-size:11.5px" onclick="saveToSlot(' + i + ')">保存</button>' +
       (s ? '<button style="padding:3px 8px;font-size:11.5px" onclick="deleteSlot(' + i + ')">删除</button>' : '') +
       '</div>';
   }
   document.getElementById("saveBody").innerHTML = html;
 }
-function saveToSlot(i) {
+async function saveToSlot(i) {
   if(!G||isBusy)return;
   var slots = getSlots();
   if(!slots)return;
   try{slots[i]={day:G.day,ts:Date.now(),data:JSON.stringify(G)};}catch(e){saveWarning('生成存档',e);return;}
-  if(!setSlots(slots))return;
+  if(vault?!(await persistSlots(slots)):!setSlots(slots))return;
 
   renderSaveSlots();
   addLog("💾 已将当前纪元写入存档 " + i + "（第 " + G.day + " 天）。", "good");
@@ -4783,11 +5072,11 @@ function loadFromSlot(i) {
     addLog("📂 已读取存档 " + i + "（第 " + G.day + " 天）。", "good");
   } catch (e) { alert("读取失败：" + e.message); }
 }
-function deleteSlot(i){const slots=getSlots();if(!slots||isBusy)return;delete slots[i];if(setSlots(slots))renderSaveSlots();}
+async function deleteSlot(i){const slots=getSlots();if(!slots||isBusy)return;delete slots[i];if(vault?await persistSlots(slots):setSlots(slots))renderSaveSlots();}
 
 function saveGame(notify=false){
   if(!G||turnSnapshot)return false;
-  try{localStorage.setItem('mt_v2_save',JSON.stringify(G));if(notify)alert('当前纪元存档已保存！');return true;}
+  try{const mode=storeAuto(JSON.stringify(G));if(notify){if(mode==='db')vaultQueue.then(()=>alert('自动存档写入任务已结束，请留意存储提示。'));else alert('当前纪元存档已保存！');}return true;}
   catch(e){saveWarning('自动保存',e);return false;}
 }
 
@@ -4810,11 +5099,11 @@ document.addEventListener("visibilitychange", function () {
   if (document.visibilityState === "hidden") autoSaveOnExit();
 });
 
-function boot(){
- const saved=localRead('mt_v2_save');
- if(saved){try{applyWorld(JSON.parse(saved));return;}catch(e){alert('自动存档读取失败：'+e.message);}}
- resizeCanvas();openWizard(1);
-}
+
+
+
+
+
 
 
 
@@ -5834,7 +6123,7 @@ function graftWithCompat(fid, charId) {
   saveGame(false);
   renderAll();
 }
-boot();
+vaultStart();requestAnimationFrame(moonLoop);
 </script>
 </body>
 </html>
