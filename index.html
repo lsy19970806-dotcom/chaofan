@@ -4343,7 +4343,7 @@ function siteNotes(w){const d=w.design,n=knownArea(w),size=w.tiles.length,rows=[
 function copySite(i){const w=G.worldWonders[i];document.getElementById('mdModalTitle').textContent='奇观档案';document.getElementById('mdTextarea').value='# '+(w.design?.name||'未知地点')+'\n\n'+siteNotes(w).map(a=>'**'+a[0]+'**\n\n'+a[1]).join('\n\n');closeModal('siteModal');openModal('mdModal');}
 function openSite(i){const w=G.worldWonders[i];if(!w)return;const d=w.design;document.getElementById('siteTitle').textContent=d?.name||'未定名异象';document.getElementById('siteBody').innerHTML=(d?'<canvas id="plateView" width="620" height="300"></canvas>':'')+siteNotes(w).map(a=>'<div class="fieldNote"><small>'+a[0]+'</small>'+esc(a[1])+'</div>').join('');document.getElementById('siteFoot').innerHTML=`<button onclick="locateSite(${i})">地图定位</button><button onclick="copySite(${i})">复制档案</button>`+(w.state==='failed'?`<button onclick="closeModal('siteModal');retryWonder(${i})">重新勘察</button>`:'');openModal('siteModal');
  if(d){const g=document.getElementById('plateView').getContext('2d'),n=Math.sqrt(w.tiles.length)*.97,sc=132/Math.max(.87,n);g.save();g.translate(310,150);g.beginPath();for(const k of w.tiles){if(!G.explored[k])continue;const [q,r]=k.split(',').map(Number),dr=shortestDelta(r,w.r),x=1.732*sc*(shortestDelta(q,w.q)+dr/2),y=1.5*sc*dr;for(let j=0;j<6;j++){let a=j*Math.PI/3-Math.PI/6;g[j?'lineTo':'moveTo'](x+sc*Math.cos(a),y+sc*Math.sin(a))}g.closePath();}g.strokeStyle='#ae965764';g.stroke();g.clip();g.fillStyle=d.colors[1];g.fillRect(-310,-150,620,300);g.drawImage(artPlate(w),-132,-132,264,264);g.restore();}}
-function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>异常地理志　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<br>推演累计 ${G.wonderStats.tokens.toLocaleString()} Tokens<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w,true)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'<div class="doc-box">圣树十格内为庇护区。派遣远征队探索更远的迷雾，首次发现异常地貌后会自动调用当前 AI 接口生成档案，消耗 Tokens。</div>')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
+function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>异常地理志　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w,true)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
 
 /* 18 · 地图画面、动态环境与小地图 */
 
@@ -4808,6 +4808,7 @@ const foldedSkills=new Set();
 function rememberSkill(el){if(!el.isConnected)return;const k=el.dataset.skill;if(el.open)foldedSkills.delete(k);else foldedSkills.add(k);}
 function foldSkills(open){document.querySelectorAll('#rightBody details[data-skill]').forEach(el=>{el.open=open;rememberSkill(el)})}
 function skillText(value,name,skill){let t=String(value||'');for(const prefix of [skill+'是一种能够',skill+'是一种可以','该能力允许使用者','这项力量赋予了他','通过这种能力，他可以','该能力可以','使用者可以',name+'可以',name+'能够'])if(t.startsWith(prefix)){t='能够'+t.slice(prefix.length);break;}return t;}
+function signedSanChange(value){const n=Math.round(Number(value)||0);return (n>=0?'+':'')+n;}
 function renderRight() {
   if (!G) return;
   const el = document.getElementById("rightBody");
@@ -4921,7 +4922,7 @@ function renderRight() {
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
         昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(4)}</strong>
         · 直径 <strong style="color:#a9f0c9">${(Number(c._dD) || 0) >= 0 ? '+' : ''}${(Number(c._dD) || 0).toFixed(4)}</strong>
-        · SAN值 <strong style="color:${c._dSan>0?"#89e2bc":c._dSan<0?"#ff9182":"#abb8b0"}">${c._dSan>0?"+":""}${c._dSan||0}</strong>
+        · SAN值 <strong style="color:#a9f0c9">${signedSanChange(c._dSan)}</strong>
       </div>
       <div style="font-size:12px;color:var(--accent-cyan);margin-bottom:7px;">当前指令：<strong>${orderLabel(c.mode)}</strong></div>
       ${researchPanel(c)}
@@ -4951,7 +4952,6 @@ function renderRight() {
 
       <h2>枝条 · ${allBranchList.length} 条 · ${allBranchList.filter(b=>!capable(b)).length} 条失效</h2>
       <div class="foldBar"><button onclick="foldSkills(true)">全部展开</button><button onclick="foldSkills(false)">全部收起</button></div>
-      <details class="san"><summary>稳定度及 SAN 规则</summary>稳定度低于 50% 时失效，训练至 50% 恢复。失效的 β、δ 每日损失 1 个掌握度百分点。低于 33% 时与下级一同断裂。<br>SAN 低于 45 立即失控，45～55 每日结束判定一次，超过 150 永久固化并停药。</details>
       ${branchCards}
       
       <hr class="hr-sep">
