@@ -2955,7 +2955,12 @@ async function advanceDay() {
         var _maxH = 0;
         (G.chars || []).forEach(function (x) { _maxH = Math.max(_maxH, Number(x.trunk && x.trunk.height) || 0); });
         var _newMax = Number((100 + _maxH * 1.5).toFixed(2));
-        if (_newMax > (Number(G.mother.maxHp) || 100)) G.mother.maxHp = _newMax;
+        if (_newMax > (Number(G.mother.maxHp) || 100)) {
+          const _oldMax = Math.max(0.01, Number(G.mother.maxHp) || 100);
+          const _hpRatio = Math.max(0, Math.min(1, Number(G.mother.hp || 0) / _oldMax));
+          G.mother.maxHp = _newMax;
+          G.mother.hp = Number((_newMax * _hpRatio).toFixed(2));
+        }
       }
       if (typeof branchGrowTick === "function") branchGrowTick(c);
       if (typeof refreshLeafCaps === "function") refreshLeafCaps(c);
