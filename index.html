@@ -125,7 +125,6 @@
   /* Map Area */
   .map-wrap { position: relative; background: #06090b; overflow: hidden; }
   canvas#hexCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
-  #marchChoice{position:absolute;z-index:12;max-width:calc(100% - 10px);white-space:normal;line-height:1.45;font-size:13px;font-weight:650;letter-spacing:.2px;color:#f4fff9;background:linear-gradient(160deg,#23523f,#102c24);border:1px solid #94e9bc;border-radius:10px;padding:9px 13px;box-shadow:0 4px 16px #000b,0 0 0 2px #06130f88;touch-action:manipulation} #marchChoice[hidden]{display:none!important} #marchChoice:hover{background:#226048} .hex-inspector button{white-space:normal;max-width:100%;font-size:12px;margin-top:5px}
   canvas#hexCanvas:active { cursor: grabbing; }
   .map-hud {
     position: absolute; top: 12px; left: 12px;
@@ -399,7 +398,7 @@
 
   <section class="map-wrap" id="mapWrap">
     <canvas id="hexCanvas"></canvas>
-    <button id="marchChoice" hidden onclick="if(routePick===marchUnit())issueMarch(routePick,selectedHex.q,selectedHex.r)"></button>
+
     <div class="m-map-tools">
       <button onclick="cam.zoom=Math.min(2.2,cam.zoom*1.25);drawMap()">＋</button>
       <button onclick="cam.zoom=Math.max(0.38,cam.zoom*0.8);drawMap()">－</button>
@@ -3493,15 +3492,6 @@ function drawOrders(W,H,s,mini=false){
   g.beginPath();g.arc(...prev,mini?2:Math.min(10,Math.max(5,s*.28)),0,Math.PI*2);g.fillStyle='#102922';g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.arc(...prev,mini?1:2.4,0,Math.PI*2);g.fill();g.restore();
  }
  if(mini)return;
- const btn=document.getElementById('marchChoice');btn.hidden=true;
- if(!active||active!==routePick||isBusy)return;
- const [x,y]=project(selectedHex);if(x<0||x>W||y<0||y>H)return;
- const info=marchInfo(active,selectedHex);if(!info)return;
- if(runningRoute(active)&&active.travel.q===selectedHex.q&&active.travel.r===selectedHex.r)return;
- btn.textContent=info.label;btn.hidden=false;
- const w=btn.offsetWidth,h=btn.offsetHeight,margin=Math.max(13,s*.82);
- btn.style.left=Math.max(5,Math.min(W-w-5,x-w/2))+'px';
- btn.style.top=Math.max(5,Math.min(H-h-5,y-h-margin>90?y-h-margin:y+margin))+'px';
 }
 
 function dispatchSelectedCharTo(q,r){return issueMarch(marchUnit(),q,r);}
@@ -5534,7 +5524,7 @@ function renderMapRoster() {
     '<button class="' + (mode === "meditate" ? "on" : "") + '" onclick="setUnitMode(&quot;meditate&quot;)">🧘 冥想</button>' +
     '<button class="' + (mode === "train" ? "on" : "") + '" onclick="setUnitMode(&quot;train&quot;)">🏋️ 训练</button>' +
     '<button class="' + (mode === "guard" ? "on" : "") + '" onclick="setUnitMode(&quot;guard&quot;)">🛡️ 驻防</button>' +
-    '<button class="' + (mode === "return" ? "on" : "") + '" onclick="setUnitMode(&quot;return&quot;)">🏰 回城</button>' + (onRoad?'<button onclick="cancelMarch()">取消行军</button>':'')+'</div>';
+    (onRoad?'<button onclick="cancelMarch()">取消行军</button>':'')+'</div>';
 }
 
 /* 旧入口（档案页点选）也清掉小队选中态 */
