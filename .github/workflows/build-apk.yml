@@ -1,35 +1,23 @@
-name: 打包安卓 APK
-
-# 你可以手动点 Run workflow，或每次往 main 分支提交代码时自动打包。
+﻿name: 打包安卓 APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master ]
-
-# 用来把打好的 APK 发布到 Releases 页面（手机点一下就能下载）
+    branches: [main, master]
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: 1/9 取回仓库里的 index.html
-        uses: actions/checkout@v4
-
-      - name: 2/9 安装 Node 20
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-
-      - name: 3/9 安装 JDK 17
-        uses: actions/setup-java@v4
+          node-version: '20'
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
-
-      - name: 4/9 生成 Capacitor 安卓工程
+          java-version: '17'
+      - name: 生成黄金圣树 Android 工程
         run: |
           mkdir -p app/www
           cp index.html app/www/index.html
@@ -38,53 +26,96 @@ jobs:
           printf '%s' '{"appId":"com.mothertree.chaofan","appName":"黄金圣树","webDir":"www","plugins":{"CapacitorHttp":{"enabled":true}},"server":{"androidScheme":"https"},"android":{"allowMixedContent":true,"backgroundColor":"#070a09"}}' > capacitor.config.json
           npm install --no-audit --no-fund
           npx cap add android
-
-      - name: 5/9 补丁：竖屏 / 允许 http / 应用名
+      - name: 接入系统文档保存窗口
         run: |
-          cd app
-          node <<'JS'
-          const fs = require('fs');
-          const mp = 'android/app/src/main/AndroidManifest.xml';
-          let s = fs.readFileSync(mp, 'utf8');
-          if (!s.includes('usesCleartextTraffic')) {
-            s = s.replace('<application', '<application android:usesCleartextTraffic="true"');
+          cd app/android/app/src/main
+          sed -i 's/<application$/<application android:usesCleartextTraffic="true"/;s/<activity$/<activity android:screenOrientation="portrait"/;s/android:label="[^"]*"/android:label="黄金圣树"/g' AndroidManifest.xml
+          sed -i -E 's#(<string name="(app_name|title_activity_main)">)[^<]*#\1黄金圣树#g' res/values/strings.xml
+          cd java/com/mothertree/chaofan
+          cat > MainActivity.java <<'JAVA'
+          package com.mothertree.chaofan;
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+          public class MainActivity extends BridgeActivity {
+              @Override public void onCreate(Bundle state) {
+                  registerPlugin(SaveDocumentPlugin.class);
+                  super.onCreate(state);
+              }
           }
-          if (!s.includes('screenOrientation')) {
-            s = s.replace(/<activity\s/, '<activity android:screenOrientation="portrait" ');
+          JAVA
+          cat > SaveDocumentPlugin.java <<'JAVA'
+          package com.mothertree.chaofan;
+          
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import androidx.activity.result.ActivityResult;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.ActivityCallback;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.InputStream;
+          import java.io.OutputStream;
+          import java.io.BufferedInputStream;
+          import java.nio.charset.StandardCharsets;
+          
+          @CapacitorPlugin(name="SaveDocument")
+          public class SaveDocumentPlugin extends Plugin {
+              @PluginMethod
+              public void save(PluginCall call) {
+                  String text = call.getString("text");
+                  if (text == null || text.isEmpty()) { call.reject("没有存档内容"); return; }
+                  Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                  intent.addCategory(Intent.CATEGORY_OPENABLE);
+                  intent.setType("application/json");
+                  intent.putExtra(Intent.EXTRA_TITLE, call.getString("name", "黄金圣树.json"));
+                  try { startActivityForResult(call, intent, "onDestination"); }
+                  catch (Exception e) { call.reject("未能打开系统文件选择器，请复制存档文本。"); }
+              }
+          
+              @ActivityCallback
+              private void onDestination(PluginCall call, ActivityResult result) {
+                  if (call == null) return;
+                  if (result.getResultCode() != Activity.RESULT_OK || result.getData() == null) {
+                      call.reject("已取消保存。", "CANCELLED"); return;
+                  }
+                  final Uri uri = result.getData().getData();
+                  final String text = call.getString("text");
+                  if (uri == null || text == null) { call.reject("存档未写入，请重新导出。"); return; }
+                  new Thread(() -> {
+                      byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+                      try (OutputStream out = getContext().getContentResolver().openOutputStream(uri,"wt")) {
+                          if (out == null) throw new java.io.IOException();
+                          out.write(bytes); out.flush();
+                      } catch (Exception e) { call.reject("写入失败，请尝试保存到本机的下载目录。"); return; }
+                      boolean ok = true;
+                      try (InputStream in = new BufferedInputStream(getContext().getContentResolver().openInputStream(uri))) {
+                          for (byte b : bytes) if (in.read() != (b & 255)) { ok=false; break; }
+                          if (in.read() != -1) ok=false;
+                      } catch (Exception e) { ok=false; }
+                      JSObject response=new JSObject();
+                      response.put("verified",ok); response.put("bytes",bytes.length);
+                      call.resolve(response);
+                  },"WorldBackup").start();
+              }
           }
-          // 桌面图标下的应用名：直接写死在 Manifest，绕过 strings.xml 的任何缓存/差异
-          s = s.replace(/android:label="[^"]*"/g, 'android:label="黄金圣树"');
-          fs.writeFileSync(mp, s);
-          const sp = 'android/app/src/main/res/values/strings.xml';
-          let t = fs.readFileSync(sp, 'utf8');
-          t = t.replace(/<string name="app_name">[\s\S]*?<\/string>/, '<string name="app_name">黄金圣树</string>');
-          t = t.replace(/<string name="title_activity_main">[\s\S]*?<\/string>/, '<string name="title_activity_main">黄金圣树</string>');
-          fs.writeFileSync(sp, t);
-          console.log('补丁完成：应用名 = 黄金圣树');
-          JS
-
-      - name: 6/9 编译 APK
+          JAVA
+      - name: 编译 APK
         run: |
           cd app/android
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-
-      - name: 7/9 把 APK 改名
-        run: cp app/android/app/build/outputs/apk/debug/app-debug.apk chaofan-mother-tree.apk
-
-      - name: 8/9 上传到 Actions 产物
-        uses: actions/upload-artifact@v4
+          cp app/build/outputs/apk/debug/app-debug.apk ../../chaofan-mother-tree.apk
+      - uses: actions/upload-artifact@v4
         with:
           name: chaofan-mother-tree-apk
           path: chaofan-mother-tree.apk
           if-no-files-found: error
-
-      - name: 9/9 发布到 Releases（手机可直接下载）
-        uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: 黄金圣树 APK v1.0.${{ github.run_number }}
-          body: 下载下面的 chaofan-mother-tree.apk，传到手机点击安装即可。
+          body: 支持系统文件选择器导出 JSON 存档。安装前请保留旧版及已有备份。
           files: chaofan-mother-tree.apk
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
