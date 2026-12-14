@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>黄金圣树 1.3 · 全图派遣</title>
+<title>黄金圣树 1.0：无尽纪元（星球沙盒）</title>
 <style>
   :root {
     --bg-deep: #070a09;
@@ -126,13 +126,6 @@
   .map-wrap { position: relative; background: #06090b; overflow: hidden; }
   canvas#hexCanvas { display: block; width: 100%; height: 100%; cursor: grab; }
   #marchChoice{position:absolute;z-index:12;max-width:calc(100% - 10px);white-space:normal;line-height:1.45;font-size:13px;font-weight:650;letter-spacing:.2px;color:#f4fff9;background:linear-gradient(160deg,#23523f,#102c24);border:1px solid #94e9bc;border-radius:10px;padding:9px 13px;box-shadow:0 4px 16px #000b,0 0 0 2px #06130f88;touch-action:manipulation} #marchChoice[hidden]{display:none!important} #marchChoice:hover{background:#226048} .hex-inspector button{white-space:normal;max-width:100%;font-size:12px;margin-top:5px}
-  .marchPanel{width:100%;max-width:440px;min-width:0;pointer-events:auto;flex:1;display:flex;flex-direction:column;gap:5px}
-  .marchPanel .hex-inspector{flex:0 1 auto;min-width:0;max-height:23vh;overflow:auto}
-  #marchDock:empty{display:none}
-  #marchDock button,#marchDock .notice{width:100%;display:block;line-height:1.45;padding:9px 8px;text-align:center;white-space:normal;overflow-wrap:anywhere;background:#143f31;border:1px solid #87dfb6;color:#ebfff6;font-size:13px;border-radius:8px;min-height:40px;box-sizing:border-box;touch-action:manipulation}
-  #marchDock button:disabled{opacity:.78} #marchDock .notice{background:#112720;border-color:#547564}
-  #marchChoice{display:block;pointer-events:auto;max-width:calc(100% - 16px)}
-  @media(max-width:600px){.map-bottom:has(#marchDock:not(:empty)){padding-top:0}.marchPanel .hex-inspector{max-height:18vh}#marchDock button{font-size:12px}}
   canvas#hexCanvas:active { cursor: grabbing; }
   .map-hud {
     position: absolute; top: 12px; left: 12px;
@@ -379,8 +372,8 @@
 
 <header>
   <div class="brand">
-    <span>🌳 黄金圣树 <small style="color:#9ae5c2;font-size:11px">1.3</small></span>
-
+    <span>🌳 黄金圣树</span>
+    <span class="badge">1.0 · 星球 · 小队远征</span>
     <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局 token 用量">
       🪙 本局 token 用量: <strong id="topTokens">0</strong>
     </div>
@@ -406,7 +399,7 @@
 
   <section class="map-wrap" id="mapWrap">
     <canvas id="hexCanvas"></canvas>
-    <button id="marchChoice" hidden type="button" onclick="confirmMapOrder()"></button>
+    <button id="marchChoice" hidden onclick="if(routePick===marchUnit())issueMarch(routePick,selectedHex.q,selectedHex.r)"></button>
     <div class="m-map-tools">
       <button onclick="cam.zoom=Math.min(2.2,cam.zoom*1.25);drawMap()">＋</button>
       <button onclick="cam.zoom=Math.max(0.38,cam.zoom*0.8);drawMap()">－</button>
@@ -417,7 +410,7 @@
     <div class="map-roster" id="mapRoster"></div>
     <div class="map-quick" id="mapQuick"></div>
     <div class="map-bottom">
-<div class="marchPanel"><div id="marchDock" aria-live="polite"></div>      <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div></div>
+      <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div>
       <div class="minimap-box">
         <div style="font-size:11px;color:var(--text-muted);">全球微缩图 (点击跳转)</div>
         <canvas id="miniCanvas" width="168" height="112"></canvas>
@@ -1479,7 +1472,7 @@ function renderWizardStep() {
   if (wizardStep === 1) {
     body.innerHTML = `
       <div style="margin:0 0 12px"><button onclick="chooseBackup()">从本机导入纪元备份</button></div>
-      <p style="color:#a7c4b8;margin-bottom:12px;">欢迎来到<strong>《黄金圣树》1.3</strong>。本游戏中的世界美术光谱、地貌生态、怪物与掉落素材、随机三关键词、魔药品质概率、超凡者适配度及战斗四结局皆由圣树意志实时驱动。请先配置并测试你的大模型接口：</p>
+      <p style="color:#a7c4b8;margin-bottom:12px;">欢迎来到<strong>《黄金圣树》1.0</strong>。本游戏中的世界美术光谱、地貌生态、怪物与掉落素材、随机三关键词、魔药品质概率、超凡者适配度及战斗四结局皆由圣树意志实时驱动。请先配置并测试你的大模型接口：</p>
       <label>API 接口地址 (OpenAI 兼容 Chat Completions URL)</label>
       <input id="wApiUrl" value="${esc(apiConfig.url)}" placeholder="https://api.deepseek.com/chat/completions">
       <label>API Key</label>
@@ -2406,7 +2399,6 @@ async function confirmFeedExecution(potId, charId) {
     G.mother.potions.unshift(old);
   }
   c.activePotion = pot;
-  normalizeDose(pot);
   /* 服药首日：药性冲击稳定度（级别越高、契合越低，掉得越多） */
   var gradeK = { UR: 1.0, SSR: 0.8, SR: 0.6, R: 0.4, N: 0.3 }[pot.grade] || 0.6;
   var firstPct = Math.min(0.45, gradeK * (1 - (Number(compat.score) || 0) / 100) * 0.45);
@@ -2431,14 +2423,14 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
 规则：
 1. 严禁任何括号，严禁趋势预测词（如“正在逐渐”），只写当下客观切面状态。
 1.5 天赋树抽象存在于精神世界，没有实体。枝条名称必须是能力名，不得是物件名，严禁以枝、条、藤、蔓、根结尾；枝条描述只写该能力当前能做到什么，严禁外形、颜色、材质、粗细、生长或剥离过程。
-2. 药效由系统按剩余天数计算。仅描述能力变化，禁止描述药力变化、耐受或高度变化。α、γ枝条视为已掌握，仅β、δ枝条可未掌握。
+2. N级魔药或低适配度可产生枝条变化，不得设置抗药性或停止持续期内的主干拔高。α、γ枝条视为已掌握，仅β、δ枝条可未掌握。
 3. 如果是 UR/SSR/SR 且适配良好，可深化精神土壤与主干表现，或催生新 α 自然衍生枝条、催熟花朵/果实，并微调 speedAffinity / visionAffinity。
 返回 JSON：
 {
   "logSummary": "一句话编年史异变通告（无括号）",
   "newSoil": "服药后当下的精神土壤客观描写（无括号）",
   "newTrunkDesc": "服药后主干能力当下的新客观表现（无括号）",
-  "heightImmediateDelta": 0,
+  "heightImmediateDelta": 1.85,
   "diameterImmediateDelta": 0.032,
   "spawnBranch": null 或 {
     "type": "α 或 β",
@@ -2459,7 +2451,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
 
     if (res.newSoil) c.soil = cleanNoBracket(res.newSoil);
     if (res.newTrunkDesc) c.trunk.desc = cleanNoBracket(res.newTrunkDesc);
-    const hDelta = 0; // 每日高度变化由服药结算统一处理
+    const hDelta = Number(res.heightImmediateDelta || 0);
     const dDelta = 0;  /* 粗度只由训练提供 */
     c.trunk.height = Math.max(1.0, Number((c.trunk.height + hDelta).toFixed(4)));
     c.trunk.diameter = Math.max(0.01, Number((c.trunk.diameter + dDelta).toFixed(4)));
@@ -2718,13 +2710,12 @@ function checkUsurpationAndStability(c) {
 
   if (stab > 3.00 && !c.lignified) {
     c.lignified = true;
-    addLog('🪵 「'+c.name+'」发生木质僵化。已服用的魔药继续生效至到期。','mystic');
-
-
-
-
+    if (c.activePotion) {
+      c.pastPotions.unshift({ ...c.activePotion });
+      c.activePotion = null;
+    }
+    addLog(`🪵 【木质僵化】「${c.name}」稳定度达 ${fmt(stab)}（>3.00），天赋树彻底僵化锁定当前生命层次。`, "mystic");
   }
-
 
   return true;
 }
@@ -2927,35 +2918,34 @@ async function advanceDay() {
       if (typeof flowerTick === "function") { try { await flowerTick(c); } catch (e) {} }
       if (typeof fruitTick === "function") { try { await fruitTick(c); } catch (e) {} }
 
-
-      await applyDailyDose(c);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+      // Daily Potion hidden tick + periodic AI mutation every 5 days
+      if (c.activePotion && !c.lignified) {
+        const p = c.activePotion;
+        p.daysUsed += 1;
+        if (p.daysLeft === undefined || p.daysLeft === null) {
+          p.maxDays = Math.max(30, Math.min(120, Math.round(Number(p.maxDays) || 90)));
+          p.daysLeft = Math.max(0, p.maxDays - (p.daysUsed - 1));
+        }
+        p.daysLeft = Math.max(0, p.daysLeft - 1);
+        if (!p.hidden) p.hidden = {};
+        let hdBase = Number(p.hidden.daily_height_delta);
+        if (!isFinite(hdBase) || hdBase === 0) {
+          hdBase = ({ UR: 4.0, SSR: 2.5, SR: 1.4, R: 0.45, N: -0.8 })[p.grade];
+          if (!isFinite(hdBase)) hdBase = 1.0;
+          p.hidden.daily_height_delta = hdBase;
+        }
+        let hd = hdBase * (1 + (Math.random() * 2 - 1) * 0.03);   /* 每日药性有 ±3% 的自然波动 */
+        c.trunk.height = Math.max(1.0, Number((c.trunk.height + hd).toFixed(4)));
+        /* 粗度不受魔药影响，只由训练提供 */
+        if (p.daysUsed % 5 === 0) {
+          await triggerAIPotionMutation(c, p, false);
+        }
+        if (p.daysLeft <= 0) {
+          c.pastPotions.unshift(Object.assign({}, p, { exhausted: true }));
+          c.activePotion = null;
+          addLog("🧪 「" + c.name + "」的魔药【" + p.name + "】药力耗尽，已停止施用（共施用 " + p.daysUsed + " 天）。", "normal");
+        }
+      }
       if (c.stabDebuff) {
         c.stabDebuff.leftDays = Math.max(0, (Number(c.stabDebuff.leftDays) || 0) - 1);
         if (c.stabDebuff.leftDays <= 0) c.stabDebuff = null;
@@ -3401,37 +3391,6 @@ function harvestBranchFruit(charId, branchCode) {
   renderAll();
 }
 
-function normalizeDose(p){
- if(!p)return;
- for(const obj of [p,p.hidden])if(obj&&typeof obj==='object')for(const key of ['tolerance','resistance','heightBlocked','stopGrowth','drugResistance','potionResistance','growthStopped','resistant'])delete obj[key];
- p.daysUsed=Math.max(0,Math.trunc(Number(p.daysUsed)||0));
- p.maxDays=Math.max(1,Math.trunc(Number(p.maxDays)||90));
- p.daysLeft=Math.max(0,Math.trunc(Number(p.daysLeft??(p.maxDays-p.daysUsed))||0));
- if(!p.hidden||typeof p.hidden!=='object')p.hidden={};
- const val=Number(p.hidden.daily_height_delta);
- if(!Number.isFinite(val)||!val)p.hidden.daily_height_delta=({UR:4,SSR:2.5,SR:1.4,R:0.45,N:-0.8})[p.grade]||1;
-}
-function finishDose(c,p){
- if(c.activePotion!==p)return;
- (c.pastPotions??=[]).unshift({...p,exhausted:true});c.activePotion=null;
- addLog('🧪 「'+c.name+'」的魔药【'+p.name+'】已用完，共施用 '+p.daysUsed+' 天。','normal');
-}
-async function applyDailyDose(c){
- const p=c.activePotion;c.lastDoseDelta=null;if(!p)return;
- normalizeDose(p);if(p.daysLeft<=0){finishDose(c,p);return;}
- const before=Number(c.trunk.height);
- c.trunk.height=Math.max(1,Number((before+p.hidden.daily_height_delta*(.97+.06*Math.random())).toFixed(4)));
- c.lastDoseDelta=Number((c.trunk.height-before).toFixed(4));
- p.daysUsed++;p.daysLeft--;
- if(p.daysUsed%5===0)await triggerAIPotionMutation(c,p,false);
- if(!p.daysLeft)finishDose(c,p);
-}
-function doseText(c){
- const p=c.activePotion;
- let status=p&&p.daysLeft>0?'药效生效中 · 剩余 '+p.daysLeft+' 天':'当前无生效魔药';
- if(Number.isFinite(c.lastDoseDelta))status+=' · 上次结算药效 '+(c.lastDoseDelta>=0?'+':'')+c.lastDoseDelta.toFixed(4);
- return status;
-}
 let routePick=null;
 const pathCache=new WeakMap();
 function marchUnit(){
@@ -3487,7 +3446,7 @@ function marchInfo(u,dest){
    if(copy.q===0&&copy.r===0)copy.q=1;
    return Math.ceil(regenLeaves(copy,leafRegenRate(copy))/cost);
   }));
-  if(!rest)return {p,mem,dist,days,label:"派遣"+u.name+"前往（"+dest.q+"，"+dest.r+"），需"+days+"日（待恢复）"};
+  if(!rest)return null;
   const left=dist-available,full=Math.floor((left-1)/rest);
   days=Math.ceil(available/speed)+full*(1+Math.ceil(rest/speed))+1+Math.ceil((left-full*rest)/speed);
  }
@@ -3508,34 +3467,13 @@ function cancelMarch(){
  const u=marchUnit();if(isBusy||!runningRoute(u))return;
  u.travel=null;routePick=null;addLog('「'+u.name+'」已取消行军。','normal');saveGame(false);renderAll();renderMiniMap();
 }
-function mapChoice(){
- routePick=marchUnit()||true;updateMarchDock();drawMap();renderHexInspector();
-}
-function confirmMapOrder(){
- const u=marchUnit();if(isBusy||!u||routePick!==u)return;
- if(runningRoute(u)&&u.travel.q===selectedHex.q&&u.travel.r===selectedHex.r){cancelMarch();return;}
- issueMarch(u,selectedHex.q,selectedHex.r);
-}
+function mapChoice(){routePick=marchUnit();renderHexInspector();drawMap();}
 function routeControl(q,r){
- const u=marchUnit();
- if(!u){const sq=G?.squads?.find(t=>t.id===G.selectedSquadId);return '<div class="notice">'+(sq?.pending?'小队仍在集结，到齐后可派遣':'请先在上方选择角色或小队')+'</div>';}
- const info=marchInfo(u,{q,r});
- if(!info)return '<div class="notice">已在（'+q+'，'+r+'） · 需0日</div>';
- const same=runningRoute(u)&&u.travel.q===q&&u.travel.r===r;
- return '<button type="button" onclick="confirmMapOrder()">'+(same?'取消行军 · 还需约 '+info.days+' 日':esc(info.label))+'</button>';
+ const u=marchUnit(),info=marchInfo(u,{q,r});
+ if(!info)return '';
+ if(runningRoute(u)&&u.travel.q===q&&u.travel.r===r)return '<button onclick="cancelMarch()">取消行军 · 还需约 '+info.days+' 日</button>';
+ return '<button class="btn-primary" onclick="issueMarch(marchUnit(),'+q+','+r+')">'+esc(info.label)+'</button>';
 }
-function updateMarchDock(){
- const dock=document.getElementById('marchDock');if(!dock)return;
- if(!G||G.gameOver||!routePick||routePick!==(marchUnit()||true)){dock.innerHTML='';return;}
- dock.innerHTML=routeControl(selectedHex.q,selectedHex.r);
-}
-
-
-
-
-
-
-
 function drawOrders(W,H,s,mini=false){
  const g=mini?miniCtx:ctx,active=marchUnit(),units=[...G.chars.filter(c=>!c.squadId),...(G.squads||[]).filter(u=>!u.pending)];
  const project=(p)=>{const q=wrapCoord(p.q-cam.centerQ),r=wrapCoord(p.r-cam.centerR);return [W/2+s*Math.sqrt(3)*(q+r/2),H/2+s*1.5*r];};
@@ -3556,20 +3494,14 @@ function drawOrders(W,H,s,mini=false){
  }
  if(mini)return;
  const btn=document.getElementById('marchChoice');btn.hidden=true;
- if(!active||active!==routePick)return;
- const [x,y]=project(selectedHex);if(x< -s||x>W+s||y< -s||y>H+s)return;
+ if(!active||active!==routePick||isBusy)return;
+ const [x,y]=project(selectedHex);if(x<0||x>W||y<0||y>H)return;
  const info=marchInfo(active,selectedHex);if(!info)return;
  if(runningRoute(active)&&active.travel.q===selectedHex.q&&active.travel.r===selectedHex.r)return;
  btn.textContent=info.label;btn.hidden=false;
  const w=btn.offsetWidth,h=btn.offsetHeight,margin=Math.max(13,s*.82);
- btn.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
- const bottom=document.querySelector('.map-bottom');
- const topLimit=(document.getElementById('mapQuick')?.offsetHeight||50)+50;
- const lowLimit=H-(bottom?.offsetHeight||0)-h-16;
- let top=y-h-margin>=topLimit?y-h-margin:y+margin;
- if(lowLimit>=topLimit)top=Math.min(lowLimit,Math.max(topLimit,top));
- btn.style.top=Math.max(5,Math.min(H-h-5,top))+'px';
-
+ btn.style.left=Math.max(5,Math.min(W-w-5,x-w/2))+'px';
+ btn.style.top=Math.max(5,Math.min(H-h-5,y-h-margin>90?y-h-margin:y+margin))+'px';
 }
 
 function dispatchSelectedCharTo(q,r){return issueMarch(marchUnit(),q,r);}
@@ -3709,13 +3641,10 @@ function migrateBranchFlowers(c) {
       setMastery(b, b.masteryPct !== undefined ? b.masteryPct : (b.parseProgress !== undefined ? b.parseProgress : (b.parsed ? 100 : 0)));
     }
   });
-  for(const k of ['tolerance','resistance','heightBlocked','stopGrowth','drugResistance','potionResistance','growthStopped','resistant'])delete c[k];
-  const last=c.pastPotions?.[0];
-  if(!c.activePotion&&c.lignified&&last&&last.id&&last.daysLeft>0&&!last.exhausted&&!last.returned&&last.hidden&&!G.mother.potions?.some(p=>p.id===last.id))c.activePotion=c.pastPotions.shift();
-  normalizeDose(c.activePotion);
-
-
-
+  if (c.activePotion) {
+    delete c.activePotion.tolerance; delete c.activePotion.resistance;
+    delete c.activePotion.heightBlocked; delete c.activePotion.stopGrowth;
+  }
 }
 
 function formatFlowerText(b) {
@@ -4287,7 +4216,6 @@ function renderRight() {
         直径 <strong style="color:#e8f6ee">${Number(c.trunk.diameter).toFixed(2)}</strong> ·
         稳定度 <strong style="color:${tStab < 1.2 ? '#ff7b7b' : tStab < 1.5 ? '#ffd479' : '#79e2b0'}">${fmt(tStab)}</strong>
       </div>
-      <div style="color:#97dbc3;font-size:12px;margin-bottom:5px">${esc(doseText(c))}</div>
       <div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">
         昨日变化：高度 <strong style="color:#a9f0c9">${(Number(c._dH) || 0) >= 0 ? '+' : ''}${(Number(c._dH) || 0).toFixed(4)}</strong>
         · 直径 <strong style="color:#a9f0c9">${(Number(c._dD) || 0) >= 0 ? '+' : ''}${(Number(c._dD) || 0).toFixed(4)}</strong>
@@ -4337,11 +4265,10 @@ function renderHexInspector() {
   const k = `${wq},${wr}`;
   const isVis = visibleSet.has(k);
   const isExp = Boolean(G.explored[k]);
-  updateMarchDock();el.scrollTop=0;
 
   if (!isExp && !isVis) {
     el.innerHTML = `<div><strong>未知迷雾海域/陆块 (${wq}, ${wr})</strong></div><div style="color:var(--text-muted)">尚未有超凡者的视野触及这片区域。</div>`;
-
+    el.innerHTML+=routeControl(wq,wr);
     return;
   }
 
@@ -4366,7 +4293,7 @@ function renderHexInspector() {
     html += `<div style="color:var(--text-muted);margin-top:3px;">当前不在任何超凡者视野内，无法获知地表怪物动向。</div>`;
   }
 
-
+  html+=routeControl(wq,wr);
 
 
 
@@ -4625,7 +4552,6 @@ function drawMap() {
     }
   }
   drawOrders(W,H,s);
-
   ctx.restore();
 }
 
@@ -4812,7 +4738,7 @@ async function restoreWorld(el){
 function applyWorld(d){
  if(!d||d.version!==2||!Number.isInteger(d.day)||!d.mother||!d.mapSettings||!d.monsters||!d.worldArt||!d.tokenStats||!Array.isArray(d.chars)||!Array.isArray(d.bosses)||!Array.isArray(d.logs)||!Array.isArray(d.mother.materials)||!d.chars.every(c=>c.trunk&&Array.isArray(c.branches)))throw Error('存档格式不兼容或数据不完整');
  const old=G;
- try{routePick=null;G=d;G.respawnTimers??={};G.populatedChunks??={};G.explored??={};G.chars.forEach(migrateBranchFlowers);ensureDifficulty();rebuildVision();
+ try{G=d;G.respawnTimers??={};G.populatedChunks??={};G.explored??={};G.chars.forEach(migrateBranchFlowers);ensureDifficulty();rebuildVision();
  selectedMats=[];previewOdds=null;squadPicks=[];pendingFeed={potId:null,charId:null};centerMap();renderAll();renderMiniMap();
  }catch(e){G=old;if(G){rebuildVision();renderAll();}throw e;}
 }
@@ -4989,7 +4915,7 @@ function mSwitch(v) {
 
     canvas.addEventListener("touchend", function (e) {
       e.preventDefault();
-      if (tap && e.touches.length === 0 && tap.moved < 14) {
+      if (tap && e.touches.length === 0 && tap.moved < 14 && Date.now() - tap.t < 500) {
         pickAt(tap.x, tap.y);
       }
       if (e.touches.length === 0) { panLast = null; pinch = null; tap = null; }
