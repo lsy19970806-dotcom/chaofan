@@ -365,6 +365,7 @@
   <div class="brand">
     <span><svg class="sig" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d="M12 22V5M4 13L12 2L20 13H17L22 18H2L7 13Z" /></svg> 黄金圣树</span>
     <span class="badge">1.0 · 星球 · 小队远征</span>
+details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflow-wrap:anywhere}details.branch-card[open] summary{margin-bottom:6px}.foldBar{display:flex;gap:8px;margin-bottom:7px}.foldBar button{flex:1}.journalDay{position:sticky;top:0;background:#14221e;padding:7px 10px;color:#e8ce90;border-bottom:1px solid #635030;z-index:1}.log-item{white-space:pre-line;overflow-wrap:anywhere}
     <div class="token-pill" onclick="openModal('tokenModal')" title="点击查看本局 token 用量">
       🪙 本局 token 用量: <strong id="topTokens">0</strong>
     </div>
@@ -1117,12 +1118,21 @@ const plainRx={R:['灰浸膏','粗滤液','褐色药水','苦根汤','浊药酒'
 function fitsGrade(g,n){if(!n||n.length>12||/^(UR|SSR|SR|R|N)级?/.test(n)||/无名浊液|魔药名称|^(仍在|无法|尚未|没有|失去|具有).+的/.test(n))return false;if(g==='SSR'||g==='UR')return !/失败品|毒渣|废液/.test(n);if(n.length>6||/冠冕|弥撒|圣|神|虚空|深渊|黑日|永恒|终焉|星辰|月蚀|天启|王|赐福|天使|教典|恩典|审判|不朽|灵魂|血月|之|命运|长夜|星|禁忌|仪式|伊甸|黑山羊|誓约|黄昏|晨曦|奇迹/.test(n))return false;return g==='N'?/毒/.test(n)&&/败|废|渣|烂|霉|浊|焦|臭|腐/.test(n):!/毒|废|腐败/.test(n)&&/(剂|液|水|膏|散|汤|酊|油|酒|露|浆|粉|丸|饮|茶)$/.test(n)}
 function properPotionName(g,raw,ingredients){let n=cleanNoBracket(raw);if(fitsGrade(g,n))return n;let a=plainRx[g],i=atlasHash(G.day,G.mother.potions.length,ingredients.join('').length)%a.length;return a.slice(i).concat(a.slice(0,i)).find(x=>!G.mother.potions.some(p=>p.name===x))||a[i]}
 const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的城邦档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
-const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式有起因经过与收束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的运用，不可复制。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
+const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式有起因经过与收束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
 const abilityStyle='能力名不得是物品名或以枝、条、藤、蔓、根结尾；不写外形、生长或未来趋势，不用括号。位置和类型由程序指定。';
+const fieldRules={soil:'一种性格配一项行为证据，不堆近义词',ritual:'仪式应有具体步骤与结果，换用与近期不同的场所、媒介和过程',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'体现新的运用机制，不能只放大威力和范围',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
+const themes=['低语','凝视','倒影','影子','钟声','遗忘','祷文','地下','教堂','手稿','失踪','梦境','呼吸','眼球','仪式','祭坛','星历','尸体','解剖','观测'];
+function summaryOf(t){return [...new Set(themes.filter(w=>t.includes(w)))].join('、')}
+function shorten(t){return String(t||'').replace(/[^。？]+[。！？]/g,(x,i)=>i>130?'':x).slice(0,220)}
+function recentHint(task){let rows=G?.fragments?.[task]||[],counts={};for(let a of rows)for(let w of [a.t.slice(0,5),a.t.slice(-6),...summaryOf(a.t).split('、')])if(w)counts[w]=(counts[w]||0)+1;return Object.keys(counts).filter(k=>counts[k]>1).sort((a,b)=>counts[b]-counts[a]).slice(0,6).join('、')}
+function similarProse(a,b){if(!a||!b||Math.min(a.length,b.length)<8)return false;const norm=t=>t.replace(/听见|听到|察觉到/g,'感知').replace(/能够|可以|这种能力|使用者|该能力|这一能力|赋予了他|从而|这使他拥有了|无法|不能/g,v=>v==='无法'||v==='不能'?'不':'');const nums=t=>JSON.stringify(t.match(/\d+(?:[.]\d+)?|[不未无仅除须限若当]/g));return nums(a)===nums(b)&&sim(norm(a),norm(b))>=.78}
+function redundant(t){const sentences=t.split(/[。！？]/).map(x=>x.trim()).filter(Boolean);return sentences.some((a,i)=>sentences.slice(0,i).some(b=>similarProse(a,b)))}
+function leanContext(task,context,issues,obj){let data;try{data=JSON.parse(context)}catch{}if(task==='battle'&&data)return {地点:data.地形,我方:data.我方,敌方:data.敌方,参战:data.人员?.map(x=>[x.姓名,shorten(x.能力)])};if(data?.受检人)return {...data,受检人:data.受检人.filter(x=>issues.some(i=>i.o.n===x.n))};if(task==='beast')return issues.map(({o})=>[o.name,shorten(o.desc)]);if(task==='geo')return [obj.name,obj.coreConcept,obj.silhouette];if(task==='alchemy'&&obj.recipe)return [obj.name,shorten(obj.recipe),shorten(obj.pharmacopoeia)];return shorten(context)}
+function proseFallback(k,o){if(k==='battleNarrative')return '';if(k==='matDesc')return '从'+(o.name||'异类')+'身上取得的标本。';if(k==='ritual')return '受赐者服下圣树果实，完成播种仪式。';if(k==='recipe')return '配方见本次炼制记录。';if(k==='usage')return '施用前请核对药性与适配度。';if(k==='soil')return '精神鉴定尚未完成。';if(k==='desc'&&o.name)return '尚无关于「'+o.name+'」的进一步观察记录。';return ''}
 function proseHint(task){
   const recent=G?.words?.[task]||[];
   const rules=['seed','study','ability'].includes(task)?abilityStyle:'';
-  return '\n'+proseGuide+'\n'+rules+(writingTasks[task]||'')+' 回避近期用过的名称及套话：'+recent.slice(-12).join('、');
+  return '\n'+proseGuide+'\n'+rules+(writingTasks[task]||'')+' 回避近期用过的名称及套话：'+recent.slice(-12).join('、')+'。避免复用：'+recentHint(task)+'。'+(task==='battle'?fieldRules.battleNarrative:task==='geo'?'见闻只写布局，异常写规律，周边写生态影响，历史写遗物，四项不复述。':task==='alchemy'?'配方写原料物性，用法写注意事项，药典写历史案例，分别提供新信息。':task==='seed'||task==='ability'?'不复述姓名或能力名。人格写行为不堆近义词，仪式变化结构。衍生能力须有新用途，极限能力须有新机制，不仅增大范围或威力。':'');
 }
 const badWording=/作为.{0,3}AI|根据你的要求|以下是|生成结果|语言模型|系统判定|智能分析|战力倍率|算法|底层逻辑|完美契合|闭环|无与伦比|圣树意志|圣树.{0,5}(创造世界|神谕|裁定)|不可名状|古老而神秘|仿佛在诉说|真正可怕的是|命运的齿轮|不仅.{1,26}更是|恐怖如斯|抗药性|药性抗性|毁天灭地|根系汲取|天赋树|主干|枝条|叶片耗尽|花系战力|系统提示|作为一名助手/i;
 function paragraph(v,long=false){const a=String(v||'').replace(/\*\*|```|\r/g,'').trim().split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];for(const x of a){const n=out.length-1;if(n<0||long&&n<3&&out[n].length>=95&&/[。！？]$/.test(out[n]))out.push(x);else out[n]+=x;}return out.join('\n\n')}
@@ -1131,11 +1141,15 @@ function finishLine(t){if(!tailBad(t)&&!badWording.test(t))return /[。！？…
 function editScore(v,key,kind,grade){let score=100;if(!v||badWording.test(v)||tailBad(v))return 0;if(kind==='seed'&&key==='name'&&!formal(v))return 0;if(grade&&key==='name'&&!fitsGrade(grade,v))return 0;if(key==='name'||key==='dropMat'){if(v.length>14||/^(尚未|仍在|失去|具有|被遗忘的|无法).+的/.test(v))score-=45;}else if(v.length>20&&!/[。！？」”]$/.test(v))score-=22;if(/神秘的|强大的力量|某种未知|令人不寒而栗|无法言喻/.test(v))score-=30;if(/(.{5,})\1/.test(v))score-=35;return score}
 async function editProse(obj,task,prompt,context,request){if(!obj||!task)return obj;const world=G,grade=prompt.match(/限定为【(SSR|UR|SR|R|N)】/)?.[1],fields=[],history=world?(world.words??={}):{};const rec=history[task]??=[];
  function walk(o){if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(typeof o[k]==='object'){if(!['layers','tags','colors','picks','keywords'].includes(k))walk(o[k]);continue;}if(typeof o[k]!=='string'||! /^(name|desc|worldLore|source|matDesc|dropMat|soil|ritual|rootSource|rootCost|trunkName|trunkDesc|branchName|branchDesc|flowerName|flowerDesc|battleNarrative|newSoil|newTrunkDesc|logSummary|recipe|usage|pharmacopoeia|description|anomaly|historyHint|environment|reason|comment|explanation|analysis|synergyDesc)$/.test(k))continue;const label=/name$|^(dropMat|rootSource|source)$/i.test(k);o[k]=paragraph(o[k],k==='worldLore');fields.push({o,k,label});}}
- walk(obj);const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
- try{for(let round=0;round<2&&world===G;round++){let issues=errors();if(!issues.length)break;const sys=proseHint(task)+'\n只改写所列文字，保留事实、结果、人物与因果，不改变任何数值，不返回机制字段。只返回JSON对象 {"texts":["按顺序改写后的完整文字"]}。'+(grade?gradeGuide[grade]:'');const query={依据:context,结局:obj.outcome,条目:issues.map(({o,k})=>[k,o[k],o.name||o.trunkName||''])};let res;if(request)res=await request(sys,query);else{const m=JSON.stringify(query),raw=await aiOne(aiEndpoint(),aiBody([{role:'system',content:sys},{role:'user',content:m}],.68,aiJsonMode,Math.min(4096,Number(apiConfig.maxTokens)||4096)),aiTimeoutMs());if(world!==G)return obj;const msg=aiPickMessage(raw);recordTokens(raw.usage,sys+m,msg.content||msg.reasoning||'');res=aiExtract(msg.content||'');}if(!Array.isArray(res?.texts))break;issues.forEach(({o,k},i)=>{if(typeof res.texts[i]==='string'&&res.texts[i].trim())o[k]=paragraph(res.texts[i],k==='worldLore')});}}catch(e){console.warn('未取得补全记录')}
- for(const {o,k,label} of fields){if(!label){let t=finishLine(o[k]);if(k==='battleNarrative'&&(!t||errors().some(f=>f.k===k)))t=({kill:'目标已被击杀。',char_dead:'交战中有人阵亡。',char_flee:'队伍撤出了战场。',monster_flee:'目标脱离了视野。'})[obj.outcome]||'交战结束。';o[k]=t||'这一页的记录已无法辨认。';}else if(badWording.test(o[k])||tailBad(o[k]))o[k]='';if(label&&o[k]&&!rec.includes(o[k]))rec.push(o[k]);}
+ walk(obj);const historyText=world?(world.fragments??={}):{};const prior=historyText[task]||[];
+ function duplicate(o,k,t){if(t.length<8)return false;return redundant(t)||prior.some(x=>x.k===k&&similarProse(t,x.t))||fields.some(f=>f.o===o&&f.k!==k&&!f.label&&similarProse(t,o[f.k]))||k==='battleNarrative'&&/成功击杀|成功逃脱|最终取得胜利|负伤撤离|返回城邦休整/.test(t)}
+ const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
+ try{for(let round=0;round<2&&world===G;round++){let issues=errors();if(!issues.length)break;const sys=proseHint(task)+'\n只改写所列文字，保留事实、结果、人物与因果，不改变任何数值，不返回机制字段。只返回JSON对象 {"texts":["按顺序改写后的完整文字"]}。'+(grade?gradeGuide[grade]:'');const query={依据:leanContext(task,context,issues,obj),结局:obj.outcome,条目:issues.map(({o,k})=>[k,o[k],o.name||o.trunkName||'',fieldRules[k]||'与相邻描述区分，避免重复',o.n])};let res;if(request)res=await request(sys,query);else{const m=JSON.stringify(query),raw=await aiOne(aiEndpoint(),aiBody([{role:'system',content:sys},{role:'user',content:m}],.68,aiJsonMode,Math.min(4096,Number(apiConfig.maxTokens)||4096)),aiTimeoutMs());if(world!==G)return obj;const msg=aiPickMessage(raw);recordTokens(raw.usage,sys+m,msg.content||msg.reasoning||'');res=aiExtract(msg.content||'');}if(!Array.isArray(res?.texts))break;issues.forEach(({o,k},i)=>{if(typeof res.texts[i]==='string'&&res.texts[i].trim())o[k]=paragraph(res.texts[i],k==='worldLore')});}}catch(e){console.warn('未取得补全记录')}
+ const pending=errors();const fresh=[];
+ for(const {o,k,label} of fields){if(!label){let t=finishLine(o[k]);if(pending.some(f=>f.o===o&&f.k===k)&&k==='battleNarrative')t='';if(t&&redundant(t)){const seen=new Set();t=(t.match(/[^。！？]+[。！？]?/g)||[]).filter(x=>{if(seen.has(x.trim()))return false;seen.add(x.trim());return true}).join('');}o[k]=t||proseFallback(k,o);if(t.length>=8)fresh.push({k,t:shorten(t)});}else if(badWording.test(o[k])||tailBad(o[k]))o[k]='';if(label&&o[k]&&!rec.includes(o[k]))rec.push(o[k]);}
+ historyText[task]=prior.concat(fresh).slice(-36);
  history[task]=rec.slice(-120);return obj;}
-const waitPool={brew:'检验沉淀物。|药液尚未澄清。|蒸馏器内传来细微的振动。|炉火渐暗。|封蜡正在凝固。|等待药液冷却。',battle:'交战中。|等待战报。|前方仍有动静。|远处传来脚步声。|战况未明。|记录暂时中断。',study:'两人正在核对交战笔记。|研究还在继续。|正在交换观察记录。|试验尚未结束。|两人重演了当日的动作。|新的用法尚待验证。',day:'守夜人正在交班。|书记官翻开了新的一页。|晨钟未响。|城门已经关闭。|夜巡尚未结束。|城墙上的灯火依次熄灭。',seed:'守仪人关上了门。|受赐者已经入席。|请保持安静。|礼拜堂的灯火暗了下来。|仪式尚未结束。|正在核对受赐人的本名。',review:'整理鉴定记录。|核对名册。|正在查阅旧档。|等待检验结果。|记录尚未整理完毕。|正在复核观察结果。'};let waitIndex=0;function waitLine(k){const a=waitPool[k].split('|');return a[(++waitIndex)%a.length]}
+
 
 /* 05 · 地形与视野 */
 
@@ -1368,7 +1382,7 @@ function san(c){return Math.round(effectiveSan(c))}
 function sanRisk(n){return Math.min(1,Math.max(0,(56-n)/12))}
 function dailyLoss(c){let n=san(c);if(n<45)return true;if(n>55||c.sanDay===G.day)return false;c.sanDay=G.day;let h=0;for(let ch of String(c.id))h=Math.imul(31,h)+ch.charCodeAt(0)|0;return atlasHash(h,G.day,G.mapSettings.seed)/4294967296<sanRisk(n)}
 function sanLabel(n){return n<45?'失控':n<=55?'失控临界':n<65?'极度危险':n<75?'精神不稳':n<90?'尚可维持':n<=110?'稳定':n<=125?'高度稳定':n<140?'趋于固化':n<=150?'固化临界':'精神固化'}
-function sanCard(c){const n=san(c),color=n<=55?'#ff666a':n<75?'#ffac68':n<90?'#ead395':n<=125?'#88e4bf':'#c7a2ff';return `<details class="san"><summary style="color:${color}">SAN值 <b>${n}</b> · ${c.lignified?'精神固化':sanLabel(n)}</summary><div>基础 ${Math.round(baseSan(c))}　永久损伤 ${+(100*(c.permStabPct||0)).toFixed(1)}%　临时损伤 ${+(100*stabPenalty(c)).toFixed(1)}%（${c.stabDebuff?.leftDays||0} 日）<br>按当前状态，每日失控概率 ${+(100*sanRisk(n)).toFixed(2)}%。低于 45 立即失控，45～55 每日结束时判定一次，超过 150 永久固化并停药。</div></details>`}
+function sanCard(c){const n=san(c),color=n<=55?'#ff666a':n<75?'#ffac68':n<90?'#ead395':n<=125?'#88e4bf':'#c7a2ff';return `<details class="san"><summary style="color:${color}">SAN值 <b>${n}</b> · ${c.lignified?'精神固化':sanLabel(n)}</summary><div>基础 ${Math.round(baseSan(c))}　永久损伤 ${+(100*(c.permStabPct||0)).toFixed(1)}%　临时损伤 ${+(100*stabPenalty(c)).toFixed(1)}%（${c.stabDebuff?.leftDays||0} 日）<br>按当前状态，每日失控概率 ${+(100*sanRisk(n)).toFixed(2)}%。</div></details>`}
 function checkLowStability(c){if(!G.chars.includes(c))return;const n=san(c),level=n<=55?2:n<75?1:n>=140?3:0;if(level&&level!==c.warnBand&&!c.lignified)addLog('【'+sanLabel(n)+'】'+c.name+' 的 SAN值为 '+n+'。'+(level===2?'今日结束时有失控危险，请尽快恢复。':level===3?'超过 150 将永久固化。':'请留意精神负担。'),'danger');c.warnBand=level;}
 function integrity(b){return Math.round(structureRatio(b.diameter,b.length)*4000*1e8)/1e8}
 function capable(b){return integrity(b)>=50}
@@ -1382,7 +1396,7 @@ function fieldSkills(c){return c.trunk.name+'（'+c.trunk.desc+'）'+c.branches.
 function masteryEligible(b){return !!b&&(b.type==='β'||b.type==='δ');}
 
 function masteryGain(myPower,enemyPower){const ratio=Math.max(0,Number(myPower)||0)/Math.max(1e-9,Number(enemyPower)||0);const t=Math.max(0,Math.min(1,(3-ratio)/2));const base=1+19*(t*t*(3-2*t));return Number(Math.max(1,Math.min(20,base+(Math.random()*2-1))).toFixed(1));}
-function grantVictoryMastery(c,myPower,enemyPower){if(!c||!Array.isArray(c.branches))return;for(const b of c.branches){if(!capable(b)||!masteryEligible(b)||masteryPct(b)>=100)continue;const m=setMastery(b,masteryPct(b)+masteryGain(myPower,enemyPower));if(m>=100)addLog(' 「'+c.name+'」已完全掌握能力【'+b.code+' '+b.name+'】！','mystic');}}
+function grantVictoryMastery(c,myPower,enemyPower){if(!c||!Array.isArray(c.branches))return;for(const b of c.branches){if(!capable(b)||!masteryEligible(b)||masteryPct(b)>=100)continue;const m=setMastery(b,masteryPct(b)+masteryGain(myPower,enemyPower));if(m>=100)addLog(' 「'+c.name+'」已完全掌握能力【'+b.code+' '+b.name+'】。','mystic');}}
 
 function calcTotalCP(c) {
   let sum = c.trunk.height * 0.5;
@@ -1500,7 +1514,7 @@ function checkUsurpationAndStability(c,atDusk=false) {
         length:+(oldT.height*.65).toFixed(2),diameter:+(oldT.diameter*.65).toFixed(4)
       });
 
-      addLog(` 【喧宾夺主】「${c.name}」的 δ 嫁接能力超越核心能力完成篡位！`, "danger");
+      addLog(` 【喧宾夺主】「${c.name}」的 δ 嫁接能力超越核心能力完成篡位。`, "danger");
       break;
     }
   }
@@ -1536,7 +1550,7 @@ function checkUsurpationAndStability(c,atDusk=false) {
 }
 
 /* 07 · 成长、训练与共同研究 */
-function wound(c,ratio,result){let span=result==='char_flee'||result==='char_dead'?[3,8]:result==='monster_flee'?[0,1]:ratio>=3?null:ratio>=1.6?[0,1]:ratio>=1?[1,3]:[2,5];if(!span)return;let pool=c.branches.filter(b=>result==='char_flee'||result==='char_dead'||(capable(b)&&masteryPct(b)>0));if(!pool.length)return;const b=pool[randInt(0,pool.length-1)],s=integrity(b),loss=+rand(...span).toFixed(2);b.diameter=+(b.length*Math.max(0,s-loss)/4000).toFixed(10);b.wound=+(Math.max(0,((b.stabTarget||s/40)*40-integrity(b)))).toFixed(7);if(s>=50&&!capable(b)&&integrity(b)>=33)addLog('【能力失效】'+c.name+' 暂时无法动用「'+b.name+'」，训练至稳定度 50% 可恢复。','danger');sever(c)}
+function wound(c,ratio,result){let span=result==='char_flee'||result==='char_dead'?[3,8]:result==='monster_flee'?[0,1]:ratio>=3?null:ratio>=1.6?[0,1]:ratio>=1?[1,3]:[2,5];if(!span)return;let pool=c.branches.filter(b=>result==='char_flee'||result==='char_dead'||(capable(b)&&masteryPct(b)>0));if(!pool.length)return;const b=pool[randInt(0,pool.length-1)],s=integrity(b),loss=+rand(...span).toFixed(2);b.diameter=+(b.length*Math.max(0,s-loss)/4000).toFixed(10);b.wound=+(Math.max(0,((b.stabTarget||s/40)*40-integrity(b)))).toFixed(7);if(s>=50&&!capable(b)&&integrity(b)>=33)addLog('【失效】'+c.name+' · '+b.name,'danger');sever(c)}
 function fieldReport(group,outcome,cp,enemyPower){const living=[...new Set(group.filter(c=>G.chars.includes(c)))];const R=cp/Math.max(.0001,enemyPower),t=Math.min(1,Math.max(0,(3-R)/2)),mul={kill:1,monster_flee:.6,char_flee:.4,char_dead:.4}[outcome]||0;
  for(const c of living){wound(c,R,outcome);for(const p of living){if(p===c||p.q!==c.q||p.r!==c.r)continue;const study=c.study??={};const a=study[p.id]??={fights:0,wins:0,hard:0,days:0,combat:0,work:0,learned:[]};a.fights++;if(outcome==='kill'){a.wins++;if(R<=1.5)a.hard++}a.combat=Math.min(70,+(a.combat+mul*Math.min(10,Math.max(2,2+8*t*t*(3-2*t)+rand(-.5,.5)))).toFixed(1));}}}
 function progress(a){return Math.min(100,+(a.combat+a.work).toFixed(1))}
@@ -1560,7 +1574,7 @@ function trainingFactor(grade, score) {
 }
 
 async function aiGenerateGammaBranch(learner, teacher) {
-  setBusy(true,waitLine("study"));
+  setBusy(true,learner.name+"与"+teacher.name+"正在共同研究……");
   try {
     const sys=`两名超凡者共同作战，反复观察并在休整中研究同伴的技法。以学习者自己的能力为基础，转用同伴的一项具体原理。禁止复制原技法或重复既有成果。
 返回 JSON：
@@ -1612,7 +1626,7 @@ async function trainTick(c) {
   var need = leafCostBase(c);   
   if (totalLeaves(c).cur < need) {
     c.mode = "meditate"; c.resumeTrain = true;
-    addLog(" 「" + c.name + "」力量不足以支撑锤炼，训练中断，转入冥想。", "normal");
+    addLog(c.name+'力量不足，转入冥想。','normal');
     return;
   }
   consumeLeaves(c, need);
@@ -1625,7 +1639,8 @@ async function trainTick(c) {
      这样在任何高度，临界契合度都是同一条线（f=1 时稳定度收敛到 1.8） */
   var potP = (c.activePotion && c.activePotion.hidden) ? Math.max(0, Number(c.activePotion.hidden.daily_height_delta) || 0) : 0;
   var C = potP > 0 ? 0.018 * potP : 0.006;   /* 0.018P 正好抵消该药带来的稳定度损失 */
-  if (compat && fac < 0.15 && (G.day % 5 === 0)) {
+  if (compat && fac < 0.15 && !c.activePotion.warnedTraining) {
+    c.activePotion.warnedTraining=true;
     addLog(" 「" + c.name + "」与当前魔药契合仅 " + Math.round(compat.score) + "%，锤炼系数仅 " + fac.toFixed(2) + "，SAN值会持续下滑。", "danger");
   }
   var tGain = Math.max(0.0001, C * fac * (1 + (Math.random() * 2 - 1) * 0.04));
@@ -1633,15 +1648,15 @@ async function trainTick(c) {
   c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(5));
   for (var i = 0; i < c.branches.length; i++) {
     var bb = c.branches[i];
-    const prev=integrity(bb);if(prev<100){bb.diameter=Math.min(bb.length*.025,+(bb.diameter+bGain).toFixed(10));bb.wound=Math.max(0,40*(bb.stabTarget||0)-integrity(bb));if(prev<50&&capable(bb))addLog('【恢复】'+c.name+' 重新掌握了「'+bb.name+'」的运用。','good');}
+    const prev=integrity(bb);if(prev<100){bb.diameter=Math.min(bb.length*.025,+(bb.diameter+bGain).toFixed(10));bb.wound=Math.max(0,40*(bb.stabTarget||0)-integrity(bb));if(prev<50&&capable(bb))addLog('【恢复】'+c.name+' · '+bb.name,'good');}
 
   }
   checkUsurpationAndStability(c);
   if (totalLeaves(c).cur <= 0) {
     c.mode = "meditate"; c.resumeTrain = true;
-    addLog(" 「" + c.name + "」力量耗尽，锤炼中止，自动转入冥想。", "normal");
-  } else if (G.day % 4 === 0) {
-    addLog(`【训练】${c.name}完成训练，SAN值 ${san(c)}。`,"normal");
+    addLog(c.name+'力量不足，转入冥想。','normal');
+
+
   }
 }
 
@@ -1654,7 +1669,7 @@ async function maybeSproutNatural(c) {
   const parent=pickBranchParent(c);
   if(parent===undefined)return;
   if(Math.random()>sproutChance(c,parent))return;
-  setBusy(true,waitLine("review"));
+  setBusy(true,c.name+"正在研习新能力……");
   try {
     var lf = totalLeaves(c);
     var planType = pickBranchType(c.activePotion ? "impure" : null);
@@ -1887,7 +1902,7 @@ async function flowerTick(c) {
       var room = capN - (Number(b.flowerOpen) || 0);
       b.flowerBud = Math.min(room, randInt(1, 2));
       b.flowerBudDays = randInt(6, 12);
-      addLog(`【恢复】${c.name}的「${b.name}」预计还需 ${b.flowerBudDays} 日方可动用极限能力。`,"normal");
+
     }
   }
 }
@@ -1921,7 +1936,7 @@ async function fruitTick(c) {
     if (Math.random() >= 0.10) continue;
     b.fruitState = "孕育中";
     b.fruitDaysLeft = randInt(10, 25);
-    addLog(" 【结果】「" + c.name + "」的能力 " + b.code + " 开始孕育传承果实，约 " + b.fruitDaysLeft + " 天成熟。", "normal");
+
   }
 }
 
@@ -1956,7 +1971,7 @@ async function fruitEvaluate(fid) {
   if (!f) return;
   var list = G.chars.filter(function (c) { return c.id !== f.ownerId && !c.lignified; });
   if (!list.length) return alert("没有其他超凡者可供鉴定。");
-  setBusy(true,waitLine('review'));
+  setBusy(true,"正在鉴定传承果实……");
   var byChar = {};
   try {
     var sys = "你是《黄金圣树》的果实相性鉴定者。判断这枚传承果实与每位超凡者的能力是否契合，只看能力特性的相性，与该超凡者当前战力无关。返回 JSON：{\"results\":[{\"index\":0,\"score\":78,\"verdict\":\"高度契合\",\"reason\":\"一句话说明共鸣或冲突\"}]}，score 为 0~100 的整数。";
@@ -2018,7 +2033,7 @@ function renderFruitCompatBody() {
     '<div class="doc-box"><div style="font-size:15px;margin-bottom:4px;"><strong>' + esc(f.name) + '</strong></div>' +
     '<div class="doc-row"><span class="doc-label">来源：</span>' + esc(f.ownerName || "") + ' · ' + esc(f.branchCode || "") + '</div>' +
     '<div class="doc-row"><span class="doc-label">印记：</span>' + esc(f.desc || "") + '</div></div>' +
-    '<div style="font-size:12px;color:var(--text-muted);margin:8px 0 6px;">全部超凡者适配度（已按契合度排序，点选一位嫁接）：</div>' + rows +
+    '<div style="font-size:12px;color:var(--text-muted);margin:8px 0 6px;">适配度</div>' + rows +
     '<div class="modal-footer" style="padding:10px 0 0;"><button onclick="closeModal(\'fruitModal\')">取消</button>' +
     '<button class="btn-primary" onclick="confirmFruitGraft()">嫁接给「' + esc(sel ? sel.name : "") + '」</button></div>';
 }
@@ -2060,7 +2075,7 @@ function graftWithCompat(fid, charId) {
   c.branches.push(createBranch('δ',code,__gp.position,{...f,flowerName:'嫁接盛放'},randNonRound(1.35,2.25),__graftLeafMax,{length:len,diameter:dia}));
 
   addLog(" 「" + c.name + "」嫁接【" + f.name + "】（适配 " + sc + "%），获得传承能力 " + code + "；永久SAN值 -" + Math.round(pen * 100) + "%。", "mystic");
-  if(weak)addLog(backlash?' 强行嫁接触发反噬，新枝超越核心能力！':'强行嫁接，本次未发生篡位。','danger');
+  if(weak)addLog(backlash?' 强行嫁接触发反噬，新枝超越核心能力。':'强行嫁接，本次未发生篡位。','danger');
   closeModal("fruitModal");
   checkUsurpationAndStability(c);
   saveGame(false);
@@ -2300,7 +2315,7 @@ async function wizardStartGenesis() {
     rebuildVision();
     await populateMonstersNear(0, 0, 5);
 
-    addLog("【纪元元日】"+G.worldLore,"mystic");
+
     addLog("圣树结了两枚金果。守仪人将受赐者的名册放在祭坛上，等候第一人签名。","good");
 
     document.getElementById("wizardScreen").classList.remove("show");
@@ -2477,7 +2492,7 @@ async function aiSpawnMonsterBatch(tileList) {
 async function aiGenerateKeywords() {
   const btn = document.getElementById("aiKwBtn");
   btn.disabled = true;
-  setBusy(true,waitLine('seed'));
+  setBusy(true,"正在抽取谶词……");
   try {
     const res = await callAI(
       `你是诡秘奇幻概念设计师。请随机生成 3 个极具画面感、彼此反差强烈又可融合的中文名词或意象作为超凡播种关键词（每个词 2~4 个字，无括号，每次风格要完全不同，涵盖自然、器物、解剖、天象、抽象概念等）。返回 JSON：{"keywords":["词1","词2","词3"]}`,
@@ -2519,11 +2534,11 @@ async function confirmSeed() {
   const k1 = document.getElementById("kw1").value.trim();
   const k2 = document.getElementById("kw2").value.trim();
   const k3 = document.getElementById("kw3").value.trim();
-  if (!k1 || !k2 || !k3) return alert("请先填写，或抽取三枚谶词！");
+  if (!k1 || !k2 || !k3) return alert("请填写或抽取三枚谶词。");
 
   closeModal("seedModal");
   G.mother.initialFruits -= 1;
-  setBusy(true,waitLine('seed'));
+  setBusy(true,"播种仪式进行中……");
 
   try {
     const sys = `你是《黄金圣树》核心角色创生器。
@@ -2657,7 +2672,7 @@ function specimenFor(sp){if(physical(sp.dropMat,sp.matDesc))return sp;let pair=[
 async function evaluateSelectedMaterialsOdds() {
   if (selectedMats.length === 0) { previewOdds = null; renderLeft(); return; }
 
-  setBusy(true,waitLine('brew'));
+  setBusy(true,"正在鉴别药性……");
   try {
     const sys = `你是混沌魔药炼金裁判。根据玩家投入的 1~20 件炼金素材，完全随机且富有神秘学逻辑地评判这组配方炼出 UR（极品神药）、SSR、SR、R、N（纯副作用废药）五个等级的概率百分比（五个整数相加必须等于 100）。哪些材料搭配能出好魔药由你自由裁定，不看表面强弱！
 返回 JSON：
@@ -2716,7 +2731,7 @@ function confirmRecycle() {
 
   previewOdds = null;
   aiComboNote = "";
-  addLog(" 将【" + p.name + "】拆解为素材【" + name + "】，可回流进入二次调配。", "mystic");
+  addLog('【回炉】收得「药渣·'+name+'」。','mystic');
   pendingRecycleId = null;
   closeModal("recycleModal");
   saveGame(false);
@@ -2728,7 +2743,7 @@ async function aiFindBestCombo() {
   const mats=inventory();
   if (!mats.length) return alert("素材库是空的，先去狩猎怪物吧。");
   if (mats.length < 2) return alert("需要两件以上的素材。");
-  setBusy(true,waitLine('brew'));
+  setBusy(true,"正在研拟配方……");
   try {
     const sys = "你是《黄金圣树》的炼金寻优师。玩家会给出当前全部素材清单，其中部分素材本身即为已炼成的魔药，带有等级。\n请从中挑出 2~4 件，使炼成 UR 或 SSR 级魔药的概率最高。\n规则：\n1. 只能从清单里挑，picks只填写对应uid，同名的不同物件可以同时投入，单件不得重复。\n2. 高等级魔药素材能拉高上限，但也可能与低阶素材药性冲突；同种魔药反复叠加会互相稀释。\n3. 返回 JSON：\n{\"picks\":[\"m1\",\"m2\"],\"expected\":\"UR\",\"reason\":\"一句话说明这组配比为何最容易出高等级魔药，无括号\"}\nexpected 只能是 UR / SSR / SR 之一。";
     const list = mats.map(m => ({ name: m.name, uid:m.uid,source:m.source, grade: m.grade || null, desc: m.desc || "" }));
@@ -2738,7 +2753,7 @@ async function aiFindBestCombo() {
     selectedMats = picks;
     previewOdds = null;
     aiComboNote = "【配方建议】" + cleanNoBracket(res.reason || "") + "（预判 " + (res.expected || "高等级") + " 概率最高）";
-    addLog("【建议配方】"+selectedStock().map(m=>m.name).join("、"),"normal");
+
     renderLeft();
     await evaluateSelectedMaterialsOdds();
   } catch (e) {
@@ -2780,7 +2795,7 @@ async function handleBrewPotion() {
 
   const savedOdds = { ...previewOdds };
 
-  setBusy(true,waitLine("brew"));
+  setBusy(true,"正在炼制魔药……");
   try {
     const sys = `你是城邦的炼金师。成药限定为【${rolledGrade}】级。${gradeGuide[rolledGrade]}
 等级铁律（药性只作用于主干高度，不改动粗度）：
@@ -2825,10 +2840,10 @@ async function handleBrewPotion() {
     if(stock.some(m=>!G.mother.materials.includes(m)))throw Error("库存已有变化");
     if(stock.some(x=>!x))throw Error('素材库存不足');
     G.mother.potions.unshift(pot);
-    if(rolledGrade==='N'){pot.toxic=true;pot.usage='有毒的炼制失败品。服下后会持续削弱力量，建议回炉。';pot.pharmacopoeia='毒性已确认。'+(pot.pharmacopoeia||'瓶底出现了灰绿色絮状物。');}
+    if(rolledGrade==='N'){pot.toxic=true;pot.usage='不可内服，建议回炉。';pot.pharmacopoeia=pot.pharmacopoeia||'瓶底积有灰绿色毒渣。';}
     G.mother.materials=G.mother.materials.filter(m=>!stock.includes(m));
     selectedMats=[];previewOdds=null;
-    addLog(` 炼金出炉：投入【${usedNames.join("、")}】调配出 **${rolledGrade} 级**魔药【${pot.name}】！`, rolledGrade === "N" ? "danger" : "mystic");
+    addLog(` 炼金出炉：投入【${usedNames.join("、")}】调配出 **${rolledGrade} 级**魔药【${pot.name}】。`, rolledGrade === "N" ? "danger" : "mystic");
     saveGame(false);
     renderAll();
   } catch (e) {
@@ -2846,17 +2861,25 @@ async function openFeedPotionModal(potId) {
   const list = G.chars.filter(c => !c.lignified);
   if (list.length === 0) return alert("所有超凡者均已精神固化，无法服用魔药！");
   pendingFeed = { potId: potId, charId: null };
-  openModal("feedModal");
-  await evaluatePotionForAll(pot);
-  renderFeedModalContent();
+  pot.compatibilityCache??={};
+  document.getElementById('feedModalBody').textContent='正在鉴定「'+pot.name+'」的适配度。';
+  document.getElementById('confirmFeedBtn').disabled=true;
+  openModal('feedModal');
+  const world=G;
+  setBusy(true,'正在鉴定「'+pot.name+'」的适配度……');
+  try{await evaluatePotionForAll(pot);if(G===world&&pendingFeed.potId===pot.id){saveGame(false);renderFeedModalContent();}}
+  finally{setBusy(false);}
 }
 
-function pickCompatReason(score) {
-  var hi=['检验结束时，药液仍然清澈。未见排斥。','两次检验的反应相同，受药者神志清醒。'],mid=['有轻微排斥，须留意服用后的变化。','反应迟缓，适合谨慎试用。'],lo=['受药者出现强烈排斥，应重新选择人选。','鉴定记录中出现明显的感知偏差，风险很高。'];
 
-  var arr = (score >= 75) ? hi : (score >= 45) ? mid : lo;
-  return arr[randInt(0, arr.length - 1)];
-}
+
+
+
+
+
+
+
+
 
 /* 适配与否完全随机：与超凡者强弱无关，避免强者通吃 */
 function rollCompat(c, pot) {
@@ -2864,32 +2887,43 @@ function rollCompat(c, pot) {
   return {
     score: score,
     verdict: score >= 75 ? "高度契合" : score >= 45 ? "勉强相容" : "剧烈排斥",
-    reason: pickCompatReason(score),
+    reason:''
   };
 }
 
-function evaluatePotionForAll(pot) {
-  var list = G.chars.filter(function (c) { return !c.lignified; });
-  if (!list.length) return;
-  var best = null, bestScore = -1;
-  list.forEach(function (c) {
-    var cp = pot.compatibilityCache[c.id];
-    if (!cp) {
-      var score = randInt(0, 100);
-      cp = {
-        score: score,
-        verdict: score >= 75 ? "高度契合" : score >= 45 ? "勉强相容" : "剧烈排斥",
-        reason: pickCompatReason(score),
-      };
-      pot.compatibilityCache[c.id] = cp;
-    }
-    if (cp.score > bestScore) { bestScore = cp.score; best = c; }
-  });
-  if (best) {
-    pot.bestCharId = best.id;
-    pot.bestReason="在本次受检者中，"+best.name+"的适配度最高。";
-  }
+async function evaluatePotionForAll(pot){
+ const world=G,list=G.chars.filter(c=>!c.lignified),cache=pot.compatibilityCache??={};let best=-1;
+ for(const c of list){const f=cache[c.id]??=rollCompat(c,pot);if(f.score>best){best=f.score;pot.bestCharId=c.id;}}
+ const missing=list.filter(c=>!cache[c.id].examined);if(!missing.length)return;
+ const seen=new Set(list.filter(c=>cache[c.id].examined).map(c=>cache[c.id].reason).filter(Boolean));
+ for(let i=0;i<missing.length;i+=16){const batch=missing.slice(i,i+16);
+ const context={药名:pot.name,品级:pot.grade,药性:pot.pharmacopoeia,配方:pot.recipe,受检人:batch.map((c,n)=>({n,能力:c.trunk.name,特征:c.trunk.desc,适配度:cache[c.id].score}))};
+ try{const reply=await callAI('作为城邦药师，依次为受检人写一条不同的具体鉴定理由。联系药物性质与其能力特征。75以上相容、45到74轻微排斥、更低强烈排斥。不能改变分数，不能许诺增益，毒药即使匹配仍然有毒。不要复述姓名、分数和适配结论。返回 JSON {"reports":[{"n":0,"reason":"完整的一句话"}]}。',JSON.stringify(context),.72,'alchemy');
+ if(G!==world)return;
+ for(const item of reply?.reports||[]){const c=batch[item.n];if(!c||!Number.isInteger(item.n)||cache[c.id].examined||typeof item.reason!=='string')continue;const t=item.reason?finishLine(paragraph(item.reason)):'';if(!t||seen.has(t))continue;seen.add(t);Object.assign(cache[c.id],{reason:t,examined:true});}
+ }catch(e){break;}}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function renderFeedModalContent() {
   const pot = G.mother.potions.find(p => p.id === pendingFeed.potId);
@@ -2910,17 +2944,17 @@ function renderFeedModalContent() {
     const style = isSel ? "border-color:var(--accent-purple);background:#231b33;" : "";
     return '<div class="sq-row" style="' + style + '" onclick="pickFeedTarget(' + "'" + c.id + "'" + ')">' +
       '<span class="sq-nm">' + esc(c.name) + (isBest ? ' <span class="sq-tag good">最适配</span>' : '') +
-      '<div style="font-size:11px;color:var(--text-muted);">' + esc(String(cp.reason || "")) + '</div></span>' +
+      '<div style="font-size:11px;color:var(--text-muted)">' + esc(cp.examined?cp.reason:'') + '</div></span>' +
       '<span class="sq-tag" style="color:' + color + ';border-color:' + color + ';">' + cp.score + '% ' + esc(cp.verdict) + '</span></div>';
   }).join("");
-  const bestChar = G.chars.filter(function (x) { return x.id === pot.bestCharId; })[0];
+
   document.getElementById("feedModalBody").innerHTML =
     '<div class="doc-box"><div><span class="grade-' + pot.grade + '">[' + pot.grade + ']</span> <strong>' + esc(pot.name) + '</strong></div>' +
     '<div class="doc-row"><span class="doc-label">配方：</span>' + esc(pot.recipe) + '</div>' +
     '<div class="doc-row"><span class="doc-label">用法：</span>' + esc(pot.usage) + '</div>' +
     '<div class="doc-row"><span class="doc-label">药力剩余：</span>' + (pot.daysLeft === undefined ? '—' : pot.daysLeft) + ' / ' + (pot.maxDays || '—') + ' 天</div></div>' +
-    (pot.bestReason ? '<div style="font-size:12px;color:var(--accent-gold);margin:-4px 0 8px;">建议服用者「' + esc(bestChar ? bestChar.name : '') + '」 · ' + esc(pot.bestReason) + '</div>' : '') +
-    '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">全部超凡者适配度（已按契合度排序，点选一位喂服）：</div>' + rows;
+
+    '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">适配度</div>' + rows;
   const btn = document.getElementById("confirmFeedBtn");
   const sel = G.chars.filter(function (x) { return x.id === pendingFeed.charId; })[0];
   btn.disabled = false;
@@ -2938,7 +2972,7 @@ async function confirmFeedExecution(potId, charId) {
   const idx = G.mother.potions.findIndex(p => p.id === potId);
   const c = G.chars.find(x => x.id === charId);
   if (idx < 0 || !c) return;
-  if(G.mother.potions[idx].grade==='N'&&!confirm('这是有毒的炼制失败品，持续服用会削弱力量。仍要让'+c.name+'服用吗？'))return;
+  if(G.mother.potions[idx].grade==='N'&&!confirm('该药有毒，服用期间主干高度会持续降低。仍要让'+c.name+'服用吗？'))return;
   const pot = G.mother.potions.splice(idx, 1)[0];
   const compat = pot.compatibilityCache[c.id] || { score: 50 };
   pot.appliedCompat = compat;
@@ -2966,7 +3000,7 @@ async function confirmFeedExecution(potId, charId) {
 }
 
 async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
-  setBusy(true,waitLine('review'));
+  setBusy(true,c.name+" · 观察服药反应……");
   try {
     const sys = `你是《黄金圣树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
 规则：
@@ -3101,7 +3135,7 @@ function absorbCorpses() {
   if (usedForHeal > 0) msg += "：其中 " + usedForHeal + " 具用于修复耐久 " + fmt(healed);
   msg += (usedForHeal > 0 ? "，其余 " + remain + " 具" : "") + "提供养分 " + fmt(gain);
   if (made > 0) msg += "，新结出 " + made + " 颗【圣树果实】";
-  addLog(msg + "！", "good");
+  addLog(msg + "。", "good");
   G.mother.corpses = 0;
   G.mother.corpseNutrientsPool = 0;
   saveGame(false);
@@ -3128,7 +3162,7 @@ function harvestBranchFruit(charId, branchCode) {
     day: G.day,
     compat: null
   });
-  addLog(" 「" + c.name + "」采摘了 " + b.code + " 的成熟果实，已收入【传承果实】。", "good");
+
   saveGame(false);
   renderAll();
 }
@@ -3209,27 +3243,37 @@ function escapeEnemy(enemy,drop) {
   G.monsters[hexKey(next.q,next.r)]=enemy;
   if (drop===true) collectSpecimen(enemy,true);
 }
+let currentReport=null;
+function combatRecord(battle,result){
+ const {team,members,enemy}=battle;const names={kill:'击杀',monster_flee:'目标脱逃',char_flee:'负伤返程',char_dead:'阵亡'};
+ const title='【'+names[result.outcome]+'】'+(team?.name||members[0].name)+' · '+enemy.name;
+ let text=String(result.battleNarrative||'').trim().replace(/^【(?:小队击杀|击杀|目标脱逃|阵亡|负伤返程)】/,'');
+ if(['目标已被击杀。','目标脱离了视野。','交战中有人阵亡。','队伍撤出了战场。','交战结束。'].includes(text))text='';
+ const notes=[];currentReport=notes;let value;
+ try{value=settleCombat(battle,result);}finally{currentReport=null;}
+ addLog([title,text,...notes.map(n=>n.text)].filter(Boolean).join('\n'),result.outcome==='kill'?'good':result.outcome==='monster_flee'?'normal':'danger');return value;
+}
 function settleCombat(battle,result) {
   const {members,team,enemy,isBoss,cp,enemyPower}=battle;
-  const {outcome,battleNarrative}=result;
-  const narrative=cleanNoBracket(battleNarrative||'交战结束。');
+  const {outcome}=result;
+
   payCombatCost(battle,result);
   if (outcome==='char_dead') {
     const victim=members[randInt(0,members.length-1)];
     retireChar(victim);
     if (team) fieldReport(members,outcome,cp,enemyPower);
-    addLog(`【阵亡】${narrative} ${victim.name}，最后记录位置（${victim.q}，${victim.r}）。`,'danger');
+    addLog('阵亡者：'+victim.name+'，最后记录位置（'+victim.q+'，'+victim.r+'）。','danger');
     rebuildVision();
     return outcome;
   }
   fieldReport(members,outcome,cp,enemyPower);
   if (outcome==='kill') {
-    addLog(`【${team?'小队击杀':'击杀'}】${narrative}`,'good');
+
     handleKillReward(members[0],enemy,isBoss);
     for (const m of members) grantVictoryMastery(m,cp,enemyPower);
     for (const m of members) applyKillShock(m,enemyPower,cp,false);
   } else if (outcome==='monster_flee') {
-    addLog('【目标脱逃】'+narrative,'normal');
+
     if (!isBoss) escapeEnemy(enemy,result.droppedMaterialOnFlee);
   } else {
     const penalty=lim(Number(result.diameterPenaltyRatio)||(team ? .06 : .08),.03,.25);
@@ -3239,7 +3283,7 @@ function settleCombat(battle,result) {
       if (team) checkUsurpationAndStability(m);
       applyKillShock(m,enemyPower,cp,true);
     }
-    addLog(`【负伤返程】${narrative} ${team?.name||members[0].name}负伤撤离，返回城邦休整。`,'danger');
+
   }
   return outcome;
 }
@@ -3251,12 +3295,12 @@ async function resolveCombatByAI(c,enemy,isBoss=false) {
   const enemyPower=isBoss?calcTotalCP(enemy):enemy.power;
   const open=members.reduce((s,m)=>s+totalOpenFlowers(m),0);
   const battle={team,members,enemy,isBoss,cp,enemyPower,open,limit:flowerBudget(open,enemyPower,cp)};
-  setBusy(true,waitLine('battle'));
+  setBusy(true,(team?.name||c.name)+"与"+enemy.name+"交战中……");
   try {
     let result;
     try {result=await adjudicate(battle);}
     catch(e){console.warn('战报未取得',e);return 'char_flee';}
-    return settleCombat(battle,result);
+    return combatRecord(battle,result);
   } finally {setBusy(false);}
 }
 
@@ -3274,7 +3318,7 @@ function handleKillReward(c, enemy, isBoss) {
         desc: rb.desc,
         refLength: Number((rb.length * 0.55).toFixed(2))
       });
-      addLog(` 从失控灾厄残骸中回收了一颗【传承果实】！`, "good");
+      addLog(` 从失控灾厄残骸中回收了一颗【传承果实】。`, "good");
     }
     G.bosses = G.bosses.filter(b => b.id !== enemy.id);
   } else {
@@ -3350,7 +3394,7 @@ function setUnitMode(mode){
   const unit=marchUnit();
   if(isBusy||!unit||!Object.prototype.hasOwnProperty.call(manualOrders,mode))return;
   setOrder(unit,mode);
-  addLog(`「${unit.name}」开始${orderLabel(mode)}。`,'normal');
+
   saveGame(false);renderAll();renderMiniMap();
 }
 function replenish(m,amount){
@@ -3421,7 +3465,7 @@ async function unitDay(u){
     await moveUnit(u,target.q,target.r,Math.min(speed,unitAP(u)));
     const current=liveMembers(u)[0];
     if(current&&runningRoute(u)&&current.q===wrapCoord(target.q)&&current.r===wrapCoord(target.r)){
-      u.travel=null;addLog(`【抵达】${u.name}抵达（${target.q}，${target.r}）。`,'good');
+      u.travel=null;addLog('【抵达】'+u.name+' · （'+target.q+'，'+target.r+'）','good');
     }
     return;
   }
@@ -3435,7 +3479,7 @@ async function unitDay(u){
     rest();
     const ready=f=>mem.every(m=>{const lf=totalLeaves(m);return lf.max>0&&lf.cur/lf.max>=f;});
     const next=u.resumeHunt&&ready(.8)?'explore':u.resumeTrain&&ready(.6)?'train':null;
-    if(next){setOrder(u,next);addLog(`休整结束，${u.name}继续${orderLabel(next)}。`,'good');}
+    if(next)setOrder(u,next);
   }else if(u.mode==='guard'){
     if(u.members)u.guardDays=(u.guardDays||0)+1;
     for(const m of mem){m.guardDays=(m.guardDays||0)+1;replenish(m,home?6:3);}
@@ -3547,7 +3591,7 @@ function issueMarch(u,q,r){
   setOrder(u,'idle');
 
  u.travel={...dest,fromQ:info.p.q,fromR:info.p.r};
- addLog(' '+info.label+'。推进日期后自动行军。','normal');
+
  saveGame(false);renderAll();renderMiniMap();
 }
 function cancelMarch(){
@@ -3697,7 +3741,7 @@ function toggleSquadPick(id) {
 async function aiEvaluateSquad(sq) {
   var mem = squadMembers(sq);
   if (!mem.length) return;
-  setBusy(true,waitLine('review'));
+  setBusy(true,sq.name+" · 检验协同……");
   try {
     var sys = "你是《黄金圣树》的小队协同裁判。给定若干超凡者的主干与枝条能力，判断他们并肩作战时是互相补强还是互相拖累。\n判定标准：能力能互相放大、覆盖短板、形成连携则互补；能力同质内耗、相互压制、逻辑冲突则相斥。\n严禁括号与趋势预测词。只返回 JSON：\n{\"verdict\":\"互补|中性|相斥\",\"synergy\":1.25,\"note\":\"一句话说明协同或相斥的具体原因\"}\nsynergy 取值 0.6 到 1.8 之间：1.0 表示毫无配合，大于 1 为 1+1>2，小于 1 为 1+1<2。";
     var usr = "小队成员：\n" + mem.map(function (c, i) {
@@ -3714,7 +3758,7 @@ async function aiEvaluateSquad(sq) {
       note: cleanNoBracket(res.note || ""),
       cp: Math.round(squadBaseCP(sq) * syn)
     };
-    addLog(" 协同记录 · 小队「" + sq.name + "」：" + sq.ai.verdict + "，协同倍率 ×" + syn.toFixed(2) + "（" + sq.ai.note + "）", syn >= 1.05 ? "good" : syn <= 0.95 ? "danger" : "normal");
+    addLog('【编队】'+sq.name+' · '+squadMembers(sq).length+' 人 · '+sq.ai.verdict+' ×'+syn.toFixed(2),'normal');
   } catch (e) {
     sq.ai = { verdict: "未鉴定", synergy: 1, note: "评估失败：" + e.message, cp: Math.round(squadBaseCP(sq)) };
     addLog('小队「'+sq.name+'」的协同尚待检验，暂按原战力计算。','normal');
@@ -3780,7 +3824,7 @@ async function createSquadFromPicks() {
   squadPicks = [];
   G.selectedSquadId = sq.id;
   G.selectedCharId = sq.leaderId;
-  addLog(" 编成小队「" + sq.name + "」：" + mem.map(function (c) { return c.name; }).join("、"), "mystic");
+
   closeModal("squadModal");
   renderAll();
   await aiEvaluateSquad(sq);
@@ -3865,7 +3909,7 @@ async function advanceDay() {
   }
   saveGame(false);
   turnSnapshot=JSON.stringify(G);
-  setBusy(true,waitLine("day"));
+  setBusy(true,"正在整理第 "+(G.day+1)+" 天的记录……");
 
   try {
     G.day += 1;
@@ -3934,7 +3978,7 @@ async function advanceDay() {
           if (b.fruitDaysLeft === 0) {
             b.fruitState = "已成熟";
             b.fruitCount = 1;
-            addLog(" 【果熟】「" + c.name + "」的 " + b.code + " 结出一颗成熟果实，可在档案里采摘。", "good");
+            addLog('【果熟】'+c.name+' · '+b.name,'good');
           }
         }
       }
@@ -4053,20 +4097,17 @@ async function advanceDay() {
       if(team)charCP=squadPower(team);
 
       let nextPos = null;
-      let actionType = "";
+      
       if (m.power >= charCP * 0.95) {
         // 怪物自觉占优或凶性大发 -> 主动追击猎物
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, false);
-        actionType = "pursue";
       } else if (m.power < charCP * 0.35 && Math.random() < 0.4) {
         // 只有明显弱小的怪物才会逃跑，且不是每次都逃
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, true);
-        actionType = "flee";
       } else if (Math.random() < 0.3) {
         // 战力相近：既不追也不逃，原地附近徘徊
         const dirs = HEX_DIRS.slice().sort(() => Math.random() - 0.5);
         nextPos = { q: wrapCoord(m.q + dirs[0][0]), r: wrapCoord(m.r + dirs[0][1]) };
-        actionType = "wander";
       }
 
       if (nextPos && (nextPos.q !== m.q || nextPos.r !== m.r) && (nextPos.q !== 0 || nextPos.r !== 0)) {
@@ -4077,9 +4118,9 @@ async function advanceDay() {
           m.r = nextPos.r;
           G.monsters[destKey] = m;
 
-          if (visibleSet.has(destKey) && actionType === "flee") {
-            addLog(" 视野内的【" + m.name + "】察觉到「" + nearestChar.name + "」的气息威压，主动向远方逃遁。", "normal");
-          }
+
+
+
         }
       }
     }
@@ -4094,7 +4135,7 @@ async function advanceDay() {
       const victims=combatUnits(cm.q,cm.r);
       for (const v of victims) {
         if (!G.monsters[ck]) break;
-        addLog(" 【遭遇】「" + cm.name + "」撞进了「" + v.name + "」所在的格子，战斗爆发！", "danger");
+
         await resolveCombatByAI(v, cm, false);
       }
     }
@@ -4107,7 +4148,7 @@ async function advanceDay() {
       const rd = torusHexDist(rm.q, rm.r, 0, 0);
       if (!rm.raid && rd <= 30 && Math.random() < 0.025) {
         rm.raid = true;
-        addLog(" 城邦外围的【" + rm.name + "】循着圣树根系的气味，向 (0, 0) 逼近！", "danger");
+        addLog(" 城邦外围的【" + rm.name + "】循着圣树根系的气味，向 (0, 0) 逼近。", "danger");
       }
       if (rm.raid) raidKeys.push(rk);
     }
@@ -4125,7 +4166,7 @@ async function advanceDay() {
         if (!repelled) {
           const dmg = Number(Math.max(1, rm.power * 0.45).toFixed(2));
           G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
-          addLog(" 【袭城】「" + rm.name + "」撞碎在圣树根须上，圣树耐久 -" + fmt(dmg) + "！", "danger");
+          addLog(" 【袭城】「" + rm.name + "」撞碎在圣树根须上，圣树耐久 -" + fmt(dmg) + "。", "danger");
           if (G.mother.hp <= 0) {
             G.gameOver = true;
             document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
@@ -4167,7 +4208,7 @@ async function advanceDay() {
       bs.r = step.r;
 
       if (bs.q === 0 && bs.r === 0) {
-        addLog(` 【城邦警报】失控灾厄「${bs.name}」循着圣树根系感应杀入了中心城邦 (0, 0)！`, "danger");
+        addLog(` 【城邦警报】失控灾厄「${bs.name}」循着圣树根系感应杀入了中心城邦 (0, 0)。`, "danger");
       const defenders=combatUnits(0,0);
         let killed = false;
         for (const def of defenders) {
@@ -4177,7 +4218,7 @@ async function advanceDay() {
         if (!killed && G.bosses.find(x => x.id === bs.id)) {
           const dmg = Number((bs.trunk.height * 2.2 + 40).toFixed(2));
           G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
-          addLog(` 城邦防线失守！圣树遭受「${bs.name}」重创（-${fmt(dmg)} 耐久）！`, "danger");
+          addLog(` 城邦防线失守！圣树遭受「${bs.name}」重创（-${fmt(dmg)} 耐久）。`, "danger");
           if (G.mother.hp <= 0) {
             G.gameOver = true;
             document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
@@ -4252,7 +4293,7 @@ function sectorTiles(q,r){const i=Math.floor((q+1000)/23),j=Math.floor((r+1000)/
 function discoverTile(q,r,k,who){if(!who||torusHexDist(q,r)<=10||atlasCells.has(k))return;const s=sectorTiles(q,r).get(k);if(!s)return;
  const tiles=footprint(s);if(tiles.some(t=>atlasCells.has(t)||G.explored[t]))return;
  if(tiles.some(t=>{const [x,y]=t.split(',').map(Number);return HEX_DIRS.some(([a,b])=>atlasCells.has(hexKey(x+a,y+b)));}))return;
- const w={id:G.worldWonders.length,q:s.q,r:s.r,tier:s.tier,h:s.h,tiles,day:G.day,by:who.name||'远征队',known:[q,r],state:'waiting',tries:0};G.worldWonders.push(w);for(const t of tiles)atlasCells.set(t,w);addLog('◇ '+w.by+' 在（'+q+'，'+r+'）发现异常轮廓，已登记，等待勘察。','mystic');scheduleAtlas();}
+ const w={id:G.worldWonders.length,q:s.q,r:s.r,tier:s.tier,h:s.h,tiles,day:G.day,by:who.name||'远征队',known:[q,r],state:'waiting',tries:0};G.worldWonders.push(w);for(const t of tiles)atlasCells.set(t,w);scheduleAtlas();}
 const vocab=('环 双环 椭圆 裂环 三角 方阵 六芒 八角 多边形 螺旋 辐条 网格 月牙 星芒 断弧 刻线 岩柱 山峰 陨坑 深井 石洞 潮池 瀑布 枯树 根系 荆棘 珊瑚 晶簇 浮岩 沟壑 钟楼 尖塔 城墙 拱门 神殿 石阶 祭坛 碑林 雕像 石柱 桥梁 废墟 立方体 窗棂 眼睛 颅骨 肋骨 脊柱 触须 血管 鳞片 羽翼 甲壳 牙齿 指骨 心脏 符文 光环 黑日 裂隙 星轨 镜面 漩涡 碎片 光柱 星图 自绘').split(' '),media='石 骨 金属 黄金 水晶 黑曜石 木 冰 血肉 虚空 液体 雾'.split(' '), layouts='环形 螺线 轴线 分叉 星散 方阵 放射 残环'.split(' '),motions='逆流 脉动 旋转 漂浮 闪烁 涟漪'.split(' ');
 const atlasPrompt=`你是黑暗神秘学世界《黄金圣树》的地理学家和版画师。根据地理资料，为未记录的地点独创一个奇观，拒绝给旧概念换名换色，尤其比较给定的相近记录。描述可观察的反常规律、空间形态和文明痕迹，不解释谜底，无奖励或玩法指令。新创意可自由组合绘图元素。仅返回一个JSON对象，字段严格如下：
 {"name":"原创地名","category":"类别","coreConcept":"具体主体和原理","description":"80至150字实地见闻","anomaly":"反常现象","environment":"周边变化","historyHint":"古代痕迹","silhouette":"整体独特剪影","tags":["主题","象征","现象"],"colors":["#b9ac89","#352f32","#98e6d2"],"orientation":35,"motion":"脉动","speed":0.45,"layers":[{"form":"自绘","material":"骨","layout":"残环","count":7,"radius":0.65,"size":0.22,"angle":10,"points":[[0,-1],[1,0],[0,1],[-1,0]]}]}
@@ -4280,6 +4321,7 @@ async function runAtlas(){if(!G||atlasBusy||G.gameOver||atlasWorld!==G)return;co
  const library=G.worldWonders.filter(x=>x.design).sort((a,b)=>torusHexDist(w.q,w.r,a.q,a.r)-torusHexDist(w.q,w.r,b.q,b.r)).slice(0,14).map(v=>[v.design.name,v.design.coreConcept,v.design.anomaly]);
  for(let n=0;n<3&&valid();n++){
  if(n)G.wonderStats.retries++;w.tries++;let raw=await atlasRequest(world,epoch,atlasPrompt+proseHint("geo"),{背景:G.worldLore,环境:G.mapSettings,坐标:[w.q,w.r],距离:torusHexDist(w.q,w.r),区域:regions[zone(w.q,w.r)],地表:getBiomeInfo(w.q,w.r).name,周边:around,面积:w.tiles.length,规模:scaleNames[w.tier],足迹:w.tiles.filter((_,i)=>i%Math.ceil(w.tiles.length/20)===0),已有:library,调整:reason});
+ if(raw?.name&&G.worldWonders.some(v=>v.design&&canon(v.design.name)===canon(raw.name))){reason='名称重复，请另创奇观';continue;}
  if(raw&&valid())raw=await editProse(raw,'geo','','勘察记录',(sys,v)=>atlasRequest(world,epoch,sys,v));
  if(!valid())return;let d;try{d=validateDesign(raw)}catch(e){reason=e.message;continue;}
  const near=nearest(d,G.worldWonders);if(near.score>=.70){reason='与已有奇观'+near.a.name+'重复，换一个完全不同的概念和构图';continue;}
@@ -4292,13 +4334,15 @@ async function runAtlas(){if(!G||atlasBusy||G.gameOver||atlasWorld!==G)return;co
 function retryWonder(id){const w=G.worldWonders[id];if(!w||w.state!=='failed')return;w.state='waiting';w.reason='';G.wonderStats.retries++;scheduleAtlas();saveGame(false);renderRight();renderHexInspector();}
 
 function knownArea(w){return w.tiles.reduce((n,k)=>n+(G.explored[k]?1:0),0);}
-function sitePanel(w){const d=w.design,n=knownArea(w);return `<div class="relic"><strong>◇ ${esc(d?.name||'未定名异象')}</strong><small>${scaleNames[w.tier]} · 已探明 ${n} / ${w.tiles.length} 格</small>${d?`<p>${esc(d.anomaly)}</p>`:w.state==='failed'?'<p>勘察未完成，保留原地点。</p>':'<p>迷雾中浮现了异常的轮廓，尚待勘察。</p>'}<button onclick="openSite(${w.id})">查阅勘察记录</button> ${w.state==='failed'?`<button onclick="retryWonder(${w.id})">重新勘察</button>`:''}</div>`;}
+function sitePanel(w,compact=false){const d=w.design,n=knownArea(w);return `<div class="relic"><strong>◇ ${esc(d?.name||'未定名异象')}</strong><small>${scaleNames[w.tier]} · 已探明 ${n} / ${w.tiles.length} 格</small>${d?(compact?"":`<p>${esc(d.anomaly)}</p>`):w.state==='failed'?'<p>勘察中断</p>':'<p>勘察中</p>'}<button onclick="openSite(${w.id})">查阅勘察记录</button> ${w.state==='failed'?`<button onclick="retryWonder(${w.id})">重新勘察</button>`:''}</div>`;}
 function locateSite(i){const w=G.worldWonders[i];if(!w)return;closeModal('siteModal');mSwitch('map');focusHex(...w.known);}
-function siteNotes(w){const d=w.design;return [['发现记录','第 '+w.day+' 天 · '+w.by],['已知坐标','（'+w.known.join('，')+'） · '+regions[zone(...w.known)]],['探索进度',knownArea(w)+' / '+w.tiles.length+' 格 · '+scaleNames[w.tier]],...(d?[['类别',d.category],['实地见闻',knownArea(w)*4>=w.tiles.length?d.description:'已描出局部轮廓。探索至四分之一时补全见闻。'],['异常现象',d.anomaly],['周边变化',knownArea(w)*2>=w.tiles.length?d.environment:'探索至一半时收录。'],['历史痕迹',knownArea(w)===w.tiles.length?d.historyHint:'踏遍这处地貌后揭示。']]:[['状态',w.state==='failed'?'未完成 · '+w.reason:'等待勘察']])];}
+function siteNotes(w){const d=w.design,n=knownArea(w),size=w.tiles.length,rows=[['发现记录','第 '+w.day+' 天 · '+w.by],['已知坐标','（'+w.known.join('，')+'） · '+regions[zone(...w.known)]],['探索进度',n+' / '+size+' 格 · '+scaleNames[w.tier]]];
+ if(!d)return [...rows,['状态',w.state==='failed'?'勘察中断':'勘察中']];
+ rows.push(['类别',d.category],['异常现象',d.anomaly]);for(const [pct,label,key] of [[25,'实地见闻','description'],[50,'周边变化','environment'],[100,'历史痕迹','historyHint']]){if(n*100<size*pct){rows.push(['下阶段',pct+'% · '+label]);break;}rows.push([label,d[key]]);}return rows;}
 function copySite(i){const w=G.worldWonders[i];document.getElementById('mdModalTitle').textContent='奇观档案';document.getElementById('mdTextarea').value='# '+(w.design?.name||'未知地点')+'\n\n'+siteNotes(w).map(a=>'**'+a[0]+'**\n\n'+a[1]).join('\n\n');closeModal('siteModal');openModal('mdModal');}
 function openSite(i){const w=G.worldWonders[i];if(!w)return;const d=w.design;document.getElementById('siteTitle').textContent=d?.name||'未定名异象';document.getElementById('siteBody').innerHTML=(d?'<canvas id="plateView" width="620" height="300"></canvas>':'')+siteNotes(w).map(a=>'<div class="fieldNote"><small>'+a[0]+'</small>'+esc(a[1])+'</div>').join('');document.getElementById('siteFoot').innerHTML=`<button onclick="locateSite(${i})">地图定位</button><button onclick="copySite(${i})">复制档案</button>`+(w.state==='failed'?`<button onclick="closeModal('siteModal');retryWonder(${i})">重新勘察</button>`:'');openModal('siteModal');
  if(d){const g=document.getElementById('plateView').getContext('2d'),n=Math.sqrt(w.tiles.length)*.97,sc=132/Math.max(.87,n);g.save();g.translate(310,150);g.beginPath();for(const k of w.tiles){if(!G.explored[k])continue;const [q,r]=k.split(',').map(Number),dr=shortestDelta(r,w.r),x=1.732*sc*(shortestDelta(q,w.q)+dr/2),y=1.5*sc*dr;for(let j=0;j<6;j++){let a=j*Math.PI/3-Math.PI/6;g[j?'lineTo':'moveTo'](x+sc*Math.cos(a),y+sc*Math.sin(a))}g.closePath();}g.strokeStyle='#ae965764';g.stroke();g.clip();g.fillStyle=d.colors[1];g.fillRect(-310,-150,620,300);g.drawImage(artPlate(w),-132,-132,264,264);g.restore();}}
-function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>异常地理志　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<br>推演累计 ${G.wonderStats.tokens.toLocaleString()} Tokens<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'<div class="doc-box">圣树十格内为庇护区。派遣远征队探索更远的迷雾，首次发现异常地貌后会自动调用当前 AI 接口生成档案，消耗 Tokens。</div>')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
+function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>异常地理志　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<br>推演累计 ${G.wonderStats.tokens.toLocaleString()} Tokens<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w,true)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'<div class="doc-box">圣树十格内为庇护区。派遣远征队探索更远的迷雾，首次发现异常地貌后会自动调用当前 AI 接口生成档案，消耗 Tokens。</div>')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
 
 /* 18 · 地图画面、动态环境与小地图 */
 
@@ -4519,9 +4563,10 @@ function viewChar(id) {
 
 function addLog(text, type = "normal") {
   text=String(text).replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').replace(/\*\*/g,'').trim();if(/^(已将当前纪元写入|已读取存档|还有 .*单位未用完|已切换到)/.test(text)){pushEventPopup(text,type);return;}
+  if(currentReport&&!/【(?:失控|精神固化|能力丧失|失控临界|极度危险|精神不稳|固化临界)】/.test(text)){currentReport.push({text,type});if(/极限能力|余震/.test(text))try{pushEventPopup(text,type)}catch{}return;}
   G.logs.unshift({ day: G.day, type, text });
   if (G.logs.length > 220) G.logs.pop();
-  try { pushEventPopup(text, type); } catch (e) {}
+  try { pushEventPopup(text.startsWith('【')&&text.includes(' · ')?text.split('\n')[0]:text,type); } catch (e) {}
 }
 
 function pushEventPopup(text, type) {
@@ -4730,7 +4775,7 @@ function renderLeft() {
     const pots = G.mother.potions.map(p => `
       <div class="doc-box" style="border-color:#46335e;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span><span class="grade-${p.grade}">[${p.grade}${p.grade==="N"?" · 有毒失败品":""}]</span> <strong>${esc(p.name)}</strong> <span style="font-size:11px;color:var(--text-muted);">剩余 ${p.daysLeft === undefined ? "—" : p.daysLeft} / ${p.maxDays || "—"} 天</span></span>
+          <span><span class="grade-${p.grade}">[${p.grade}${p.grade==="N"?" · 有毒":""}]</span> <strong>${esc(p.name)}</strong> <span style="font-size:11px;color:var(--text-muted);">剩余 ${p.daysLeft === undefined ? "—" : p.daysLeft} / ${p.maxDays || "—"} 天</span></span>
           <span style="white-space:nowrap;"><button class="btn-primary" onclick="openFeedPotionModal('${p.id}')">鉴定适配度并喂服</button>
             <button style="margin-left:6px" onclick="recyclePotion('${p.id}')"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> 放回素材库</button></span>
         </div>
@@ -4742,7 +4787,7 @@ function renderLeft() {
     el.innerHTML = `
       <div class="doc-box">
         <h1 style="color:#d0adff;">混沌魔药调配台</h1>
-        <p class="smallPrint">每件素材独立存放，可选 2 至 20 件，同名可一同入炉。N 级为有毒的失败品，服后力量衰退。</p>
+        <p class="smallPrint">每件素材独立存放，可选 2 至 20 件，同名可一同入炉。</p>
         ${mats}
         ${aiComboNote ? '<div style="font-size:11.5px;color:#ffd479;margin:6px 0;">' + esc(aiComboNote) + '</div>' : ''}
         ${oddsHtml}
@@ -4758,6 +4803,10 @@ function renderLeft() {
   }
 }
 
+const foldedSkills=new Set();
+function rememberSkill(el){if(!el.isConnected)return;const k=el.dataset.skill;if(el.open)foldedSkills.delete(k);else foldedSkills.add(k);}
+function foldSkills(open){document.querySelectorAll('#rightBody details[data-skill]').forEach(el=>{el.open=open;rememberSkill(el)})}
+function skillText(value,name,skill){let t=String(value||'');for(const prefix of [skill+'是一种能够',skill+'是一种可以','该能力允许使用者','这项力量赋予了他','通过这种能力，他可以','该能力可以','使用者可以',name+'可以',name+'能够'])if(t.startsWith(prefix)){t='能够'+t.slice(prefix.length);break;}return t;}
 function renderRight() {
   if (!G) return;
   const el = document.getElementById("rightBody");
@@ -4768,17 +4817,17 @@ function renderRight() {
     let html = G.worldLore?'<details class="san"><summary>城邦旧史</summary><div class="ritualText">'+esc(G.worldLore)+'</div></details>':'';
     if (G.bosses.length > 0) {
       html += '<div class="doc-box" style="border-color:var(--accent-blood);">' +
-        '<h1 style="color:#ff8787;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L22 20H2ZM12 9V14M12 17V18"/></svg> 视野内灾厄</h1>' +
-        '<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">仅显示当前视野内的失控灾厄' + (hidden > 0 ? '（另有 ' + hidden + ' 尊潜伏于战争迷雾中）' : '') + '</div>' +
+        '<h1 style="color:#ff8787;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L22 20H2ZM12 9V14M12 17V18"/></svg> 灾厄动向</h1>' + (hidden?'迷雾中另有 '+hidden+' 尊。':'') +
+
         (visibleBosses.length
           ? visibleBosses.map(bs => '<div class="doc-row"><b>' + esc(bs.name) + '</b> · (' + bs.q + ', ' + bs.r + ') 距圣树 ' + torusHexDist(bs.q, bs.r, 0, 0) + ' 格 · 战力 ' + fmt(calcTotalCP(bs)) + ' · <a href="javascript:void(0)" style="color:#8be8b9" onclick="focusHex(' + bs.q + ',' + bs.r + ')">定位</a></div>').join("")
-          : '<div class="doc-row" style="color:var(--text-muted);">当前视野内未侦测到失控灾厄。</div>') +
+          : '<div class="doc-row" style="color:var(--text-muted);">视野内无灾厄。</div>') +
         '</div>';
     }
     html += G.logs.length
-      ? G.logs.map(l => {
+      ? G.logs.map((l,i) => {
           const cls = l.type === "danger" ? "log-danger" : l.type === "good" ? "log-good" : l.type === "mystic" ? "log-mystic" : "";
-          return '<div class="log-item ' + cls + '"><span class="log-day">[第' + l.day + '天]</span>' + esc(l.text) + '</div>';
+          return (i===0||G.logs[i-1].day!==l.day?'<div class="journalDay">第 '+l.day+' 天</div>':'')+'<div class="log-item ' + cls + '">' + esc(l.text) + '</div>';
         }).join("")
       : '<div class="doc-box">编年史尚为空白。</div>';
     el.innerHTML = html;
@@ -4821,18 +4870,18 @@ function renderRight() {
     const cls = b.type === "β" ? "beta" : b.type === "γ" ? "gamma" : b.type === "δ" ? "delta" : "";
     const unparsed = (masteryEligible(b) && masteryPct(b)<100) ? `<span class="tag tag-warn">掌握度 ${masteryPct(b).toFixed(1)}%</span>` : "";
     const harv = b.fruitState === "已成熟" ? `<button class="btn-gold" style="padding:2px 6px;margin-left:6px;" onclick="harvestBranchFruit('${c.id}','${b.code}')">采摘</button>` : "";
-    return `<div class="branch-card ${cls}">
-      <div><strong>${esc(b.code)}</strong> ${unparsed}</div>
-      <div class="doc-row"><span class="doc-label">名称：</span>${esc(b.name)}</div>
-      <div class="doc-row"><span class="doc-label">描述：</span>${esc(b.desc)}</div>
+    return `<details class="branch-card ${cls}" data-skill="${esc(c.id)}|${esc(b.code)}" ${foldedSkills.has(c.id+"|"+b.code)?"":"open"} ontoggle="rememberSkill(this)">
+      <summary><strong>${esc(b.code)}　${esc(b.name)}</strong> ${unparsed} ${!capable(b)?branchState(b):""}</summary>
+
+      <div class="doc-row">${esc(skillText(b.desc,c.name,b.name))}</div>
       <div class="doc-row"><span class="doc-label">长度：</span>${fmt(b.length)} | <span class="doc-label">直径：</span>${fmt(b.diameter)} | <span class="doc-label">稳定度：</span><strong>${bStab}</strong></div>
-      <div class="doc-row" style="color:${capable(b)?"#9fc6b0":"#f99487"}">${branchState(b)} · 战力 ${fmt(calcBranchCP(b)+flowerCPOf(b))}${!capable(b)?" · 训练至50%恢复，低于33%连同下级断裂":""}${!capable(b)&&masteryEligible(b)?" · 每日掌握度−1个百分点":""}${b.originName?" · 与"+esc(b.originName)+"共同研究":""}</div>
+      <div class="doc-row">战力 ${fmt(calcBranchCP(b)+flowerCPOf(b))}${b.originName?" · 与"+esc(b.originName)+"共同研究":""}</div>
       <div class="doc-row"><span class="doc-label">位置：</span>${esc(b.position)}</div>
       <div class="doc-row"><span class="doc-label">叶片：</span>${b.leaves} / ${b.maxLeaves}</div>
-      <div class="doc-row"><span class="doc-label">花朵：</span>${esc(formatFlowerText(b))}</div>
+      ${b.flowerOpen||b.flowerBud||b.flowerCooldownDay>G.day?`<div class="doc-row">花朵：${b.flowerOpen||b.flowerBud?esc(formatFlowerText(b)):"冷却中，剩余 "+(b.flowerCooldownDay-G.day)+" 日"}</div>`:""}
       ${(Number(b.flowerOpen) || 0) > 0 ? `<div style="padding-left:10px;color:#d6b4ff;"><div>· 名称：${esc((b.flowerSpecies && b.flowerSpecies.name) || b.flowerName)}</div><div>· 能力：${esc((b.flowerSpecies && b.flowerSpecies.desc) || b.flowerDesc)}</div></div>` : ""}
-      <div class="doc-row"><span class="doc-label">果实：</span>${esc(formatFruitText(b))} ${harv}</div>
-    </div>`;
+      ${b.fruitState&&b.fruitState!=="无"?`<div class="doc-row">果实：${esc(formatFruitText(b))} ${harv}</div>`:""}
+    </details>`;
   }).join("");
 
   const actPot = c.activePotion ? `
@@ -4894,12 +4943,14 @@ function renderRight() {
       <div class="doc-row"><span class="doc-label">根系深度：</span>${fmt(c.root.depth)}</div>
       <div class="doc-row"><span class="doc-label">源头代价：</span>${esc(c.root.cost)}</div>
       <h2>主干</h2>
-      <div class="doc-row"><span class="doc-label">名称：</span>${esc(c.trunk.name)}</div>
-      <div class="doc-row"><span class="doc-label">描述：</span>${esc(c.trunk.desc)}</div>
-      <div class="doc-row"><span class="doc-label">高度：</span>${fmt(c.trunk.height)}</div>
-      <div class="doc-row"><span class="doc-label">直径：</span>${fmt(c.trunk.diameter)}</div>
-      <div class="doc-row">SAN值 ${tStab} · ${sanLabel(tStab)}</div>
-      <h2>枝条</h2>
+<strong>${esc(c.trunk.name)}</strong>
+<div class="doc-row">${esc(skillText(c.trunk.desc,c.name,c.trunk.name))}</div>
+
+
+
+      <h2>枝条 · ${allBranchList.length} 条 · ${allBranchList.filter(b=>!capable(b)).length} 条失效</h2>
+      <div class="foldBar"><button onclick="foldSkills(true)">全部展开</button><button onclick="foldSkills(false)">全部收起</button></div>
+      <details class="san"><summary>稳定度及 SAN 规则</summary>稳定度低于 50% 时失效，训练至 50% 恢复。失效的 β、δ 每日损失 1 个掌握度百分点。低于 33% 时与下级一同断裂。<br>SAN 低于 45 立即失控，45～55 每日结束判定一次，超过 150 永久固化并停药。</details>
       ${branchCards}
       
       <hr class="hr-sep">
@@ -5163,7 +5214,7 @@ async function nativeSaveWorld(){const btn=backupEl('nativeSave'),save=nativeSav
 function applyWorld(d){
  if(!d||d.version!==2||!Number.isInteger(d.day)||!d.mother||!d.mapSettings||!d.monsters||!d.worldArt||!d.tokenStats||!Array.isArray(d.chars)||!Array.isArray(d.bosses)||!Array.isArray(d.logs)||!Array.isArray(d.mother.materials)||!d.chars.every(c=>c.trunk&&Array.isArray(c.branches)))throw Error('存档格式不兼容或数据不完整');
  const old=G;
- try{prepareWorld(d);G=d;ensureDifficulty();rebuildVision();
+ try{prepareWorld(d);foldedSkills.clear();G=d;ensureDifficulty();rebuildVision();
  selectedMats=[];previewOdds=null;squadPicks=[];pendingFeed={potId:null,charId:null};centerMap();renderAll();renderMiniMap();
  }catch(e){G=old;if(G){rebuildVision();renderAll();}throw e;}
 }
