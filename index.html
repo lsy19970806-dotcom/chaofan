@@ -184,7 +184,7 @@
   .grade-SSR { color: #ffb84d; font-weight: bold; }
   .grade-SR { color: #c78aff; font-weight: bold; }
   .grade-R { color: #5ec2ff; font-weight: bold; }
-  .grade-N { color: #8c9691; font-weight: bold; }
+  .grade-N { color: #d2d6da; font-weight: bold; }
 
   .odds-bar {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
@@ -355,7 +355,7 @@
   .mr-chip{font-size:11.5px;padding:5px 8px}
   .map-quick button{font-size:11px;padding:5px 8px}
 }
-.san{color:#c3b69a;margin:6px 0;padding:6px 9px;border:1px solid #584e3b;background:#161a18;border-radius:6px;line-height:1.65;font-size:12px}.san summary{cursor:pointer}.san progress{display:block;width:100%;accent-color:#bc9b58}.branch-card,.doc-box,.doc-row,.archiveEntry,.fieldNote,.modal-content,.mat-check{overflow-wrap:anywhere;word-break:normal;text-overflow:clip;line-clamp:unset;-webkit-line-clamp:unset}.smallPrint{font-size:12px;color:#c8baa4;line-height:1.65;margin:8px 0}.mat-check.selected{outline:1px solid #c9a968}.grade-N{color:#f18078!important}.sig{width:1.13em;height:1.13em;vertical-align:-.17em;display:inline-block;margin-right:3px;pointer-events:none}.log-item,.event-card,.fieldNote,.doc-row{white-space:pre-line;overflow-wrap:anywhere}.ritualText{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}.panel-right .doc-box,.branch-card{line-height:1.65}.mat-check>div{min-width:0}.san summary::marker{color:#c0a474}
+.san{color:#c3b69a;margin:6px 0;padding:6px 9px;border:1px solid #584e3b;background:#161a18;border-radius:6px;line-height:1.65;font-size:12px}.san summary{cursor:pointer}.san progress{display:block;width:100%;accent-color:#bc9b58}.branch-card,.doc-box,.doc-row,.archiveEntry,.fieldNote,.modal-content,.mat-check{overflow-wrap:anywhere;word-break:normal;text-overflow:clip;line-clamp:unset;-webkit-line-clamp:unset}.smallPrint{font-size:12px;color:#c8baa4;line-height:1.65;margin:8px 0}.mat-check.selected{outline:1px solid #c9a968}.sig{width:1.13em;height:1.13em;vertical-align:-.17em;display:inline-block;margin-right:3px;pointer-events:none}.log-item,.event-card,.fieldNote,.doc-row{white-space:pre-line;overflow-wrap:anywhere}.ritualText{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}.panel-right .doc-box,.branch-card{line-height:1.65}.mat-check>div{min-width:0}.san summary::marker{color:#c0a474}
 #nightAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.day-box #phase{display:block;font-size:10px;line-height:1.3;color:#cebf94;letter-spacing:1px}.day-box{text-align:center}.atlasIntro{border:1px solid #6e6346;border-radius:9px;padding:17px;background:radial-gradient(ellipse at 90% 0,#41392b88,transparent 72%),#0b1513;margin-bottom:12px;color:#b5c4ba;font-size:12px;line-height:1.8}.atlasIntro h2{font:600 23px serif;letter-spacing:2px;color:#ead298;margin:6px 0}.fieldNote small,.relic small,.archiveEntry small,.atlasIntro small{font-size:11px;display:block;color:#aca488;letter-spacing:.5px}.archiveEntry{border-left:2px solid #b3965a;background:#10201c;margin-bottom:9px;padding:12px;border-radius:0 8px 8px 0}.relic{border-top:1px solid #60573e75;margin-top:6px;padding:6px 0;line-height:1.65;font-size:12px}.relic strong,#siteTitle{color:#efd395;letter-spacing:1px}.relic p{color:#c5d4cd;margin:5px 0}.archiveEntry button,.hex-inspector button{font-size:12px;margin-top:5px;max-width:100%;white-space:normal;overflow-wrap:anywhere}.tiers{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.tiers span{border:1px solid #4a5243;border-radius:5px;padding:2px 6px;font-size:11px}.fieldNote{margin:9px 0;line-height:1.75}.fieldNote small{color:#dabc80}#plateView{width:100%;height:auto;border-radius:8px;background:radial-gradient(ellipse,#283331,#080f10);border:1px solid #594e36}.hex-inspector{max-height:32vh;overflow-y:auto;min-width:0;overflow-wrap:anywhere}.hex-inspector .btn-primary{display:block;width:100%;min-height:36px}.panel-right .tab{font-size:12px;padding:10px 3px;white-space:nowrap}.map-quick,.map-roster{pointer-events:none}.map-quick button,.map-roster .mr-scroll,.map-roster button{pointer-events:auto}.map-quick .q-line{pointer-events:auto}.map-wrap .map-bottom{z-index:6}.map-bottom .hex-inspector{max-width:min(440px,100%)}@media(max-width:900px){.top-controls .day-box{padding:2px 4px}.hex-inspector{max-height:28vh}.day-box #phase{font-size:9px}.panel-right .tab{font-size:13px}.map-quick .q-line{font-size:11px}.map-bottom .minimap-box{flex-shrink:0}}
 details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflow-wrap:anywhere}details.branch-card[open] summary{margin-bottom:6px}.foldBar{display:flex;gap:8px;margin-bottom:7px}.foldBar button{flex:1}.journalDay{position:sticky;top:0;background:#14221e;padding:7px 10px;color:#e8ce90;border-bottom:1px solid #635030;z-index:1}.log-item{white-space:pre-line;overflow-wrap:anywhere}
 </style>
@@ -1114,12 +1114,37 @@ function applyAiPreset(id) {
 }
 
 /* 04 · 文学规则与文字校订 */
-const gradeGuide={N:'N 有毒的炼制失败品。用浑浊、酸败、沉渣等朴素性状命名，含毒字。禁止暗示收益或安全。',R:'R 药房常备的粗制药，只用色泽、原料、制法与普通剂型，2至5字，如棕色浸剂。',SR:'SR 工坊精制剂，3至6字，朴素的药典名称，如银叶蒸馏液。严禁神话、史诗、宗教头衔。',SSR:'SSR 可有独特的宗教或历史出处，名称凝练。',UR:'UR 允许大教堂秘藏、星历或失落文明中的专名，优雅克制。'};
-const plainRx={R:['灰浸膏','粗滤液','褐色药水','苦根汤','浊药酒','青药膏','草根浸液','黄褐散'],SR:['银灰酊','澄清药液','精滤浸剂','双蒸馏液','琥珀药油','淡青浸膏','白苔酊','精制药酒'],N:['酸败毒液','焦黑毒渣','浑浊毒浆','霉变毒膏','灰绿毒沫','发臭毒水','苦臭毒泥'],SSR:['晚钟','静海祷书','禁色弥撒','乌木圣餐'],UR:['黄昏教典','群星的遗嘱','第七圣礼','白昼尽头']};
-function fitsGrade(g,n){if(!n||n.length>12||/^(UR|SSR|SR|R|N)级?/.test(n)||/无名浊液|魔药名称|^(仍在|无法|尚未|没有|失去|具有).+的/.test(n))return false;if(g==='SSR'||g==='UR')return !/失败品|毒渣|废液/.test(n);if(n.length>6||/冠冕|弥撒|圣|神|虚空|深渊|黑日|永恒|终焉|星辰|月蚀|天启|王|赐福|天使|教典|恩典|审判|不朽|灵魂|血月|之|命运|长夜|星|禁忌|仪式|伊甸|黑山羊|誓约|黄昏|晨曦|奇迹/.test(n))return false;return g==='N'?/毒/.test(n)&&/败|废|渣|烂|霉|浊|焦|臭|腐/.test(n):!/毒|废|腐败/.test(n)&&/(剂|液|水|膏|散|汤|酊|油|酒|露|浆|粉|丸|饮|茶)$/.test(n)}
+const gradeGuide={
+ UR:'以宇宙法则、失落神话、群星与神祇的圣约命名，如神话中的唯一圣物，气势最恢弘。',
+ SSR:'以古代教团、圣物、禁典或教会秘礼命名，庄重但不涉及创世和宇宙权柄。',
+ SR:'以炼金符印、占星术语或秘仪术式搭配剂型，不用神名或宏大头衔。',
+ R:'低阶民间巫术，短而朴实，用怪异药材、咒物搭配剂型，不能只写颜色或制法。',
+ N:'失败的炼制品，以坏血、枯髓、腐蚀或衰败暗示危险；药名禁用毒字、失败品等直白标签。药性正文必须交代危害。'
+};
+const plainRx={
+ UR:['群星的遗嘱','永夜创世书','无日天穹的圣约','第七重天的葬礼','太初之冕','诸神缄口之夜'],
+ SSR:['黑弥撒','荆棘圣餐','守夜教团的密酒','暮钟圣礼','白塔禁典','殉道者的晚祷'],
+ SR:['星盘秘酊','月相灵露','银印浸膏','汞蛇灵剂','占星师的酊剂','缚魂秘露'],
+ R:['鸦咒散','梦苔酊','鬼蕨汁','墓铃汤','巫盐膏','夜魇油','魂灯酒','咒根露'],
+ N:['蚀髓浊酊','黑疽残液','腐魂沫','枯血咒浆','烂肺灰蜡','噬心沉渣','溃梦浸液','锈血残膏']};
+const mysticWords=/咒|魂|魇|鬼|灵|梦|祷|冥|巫|诅|祭|尸|亡|渎|幽|殉|墓|葬|符|蚀|噬|渊|逆时|幻|缚|异言|返生|鸣骨|星|月相|苍月|月食|月蚀|黑日|血月|秘银|汞蛇|银印|禁典|圣|神|弥撒|教团|晚祷|天穹|永夜|太初|天启|创世|虚空|终焉|无光|炼狱|黑山羊|赎罪|群鸦|黑疽|枯血|烂肺|溃梦|锈血|银汞|复瞳|溺声|窃面|逆生|夜祷|回生|噩兆|谶|污秽|怨|葬钟|无面|夜啼/;
+function fitsGrade(g,n){
+  if(!n||n.length>12||/^(UR|SSR|SR|R|N)|毒|失败品|废品|药名|样例|^(仍在|无法|尚未|没有|失去|具有).+的/.test(n)||!mysticWords.test(n))return false;
+  const cosmic=/群星|星海|星辰|太初|创世|诸神|神座|神谕|虚空|终焉|天穹|重天|天启|永恒|永夜|原初|无垠|万世/;
+  const sacred=/弥撒|圣|神|教团|主教|殉道|教典|禁典|晚祷|圣约|祭司|大祭|冠冕|赎罪|王座|天使|仪典|加冕|启示录/;
+  const arcane=/星盘|星轨|月相|符印|银印|秘银|汞蛇|占星|缚魂|星髓|炼金|秘仪/;
+  if(g==='UR')return cosmic.test(n)&&n.length>=4;
+  if(cosmic.test(n))return false;
+  if(g==='SSR')return sacred.test(n)&&n.length>=3;
+  if(sacred.test(n)||n.length>7)return false;
+  if(g==='N')return /蚀|腐|枯|溃|烂|噬|疽|锈血|坏血|烬髓/.test(n);
+  if(/疽|腐|溃|烂|坏血|噬心|残渣|残液/.test(n))return false;
+  if(!/(剂|液|水|膏|散|汤|酊|油|酒|露|浆|粉|丸|饮|茶|汁)$/.test(n))return false;
+  return g==='SR'?arcane.test(n):g==='R'&&n.length<=5&&!arcane.test(n);
+}
 function properPotionName(g,raw,ingredients){let n=cleanNoBracket(raw);if(fitsGrade(g,n))return n;let a=plainRx[g],i=atlasHash(G.day,G.mother.potions.length,ingredients.join('').length)%a.length;return a.slice(i).concat(a.slice(0,i)).find(x=>!G.mother.potions.some(p=>p.name===x))||a[i]}
 const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的城邦档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
-const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
+const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。标本名须有鲜明的秘仪、巫术或异常解剖意象，不能只用普通器官名。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
 const abilityStyle='能力名不得是物品名或以枝、条、藤、蔓、根结尾；不写外形、生长或未来趋势，不用括号。位置和类型由程序指定。';
 const fieldRules={soil:'一种性格配一项行为证据，不堆近义词',ritual:'只写秘仪的操作、次序、禁忌和终止动作。不得讲述缘起、果实、人物经历或事后结果',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'体现新的运用机制，不能只放大威力和范围',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
 const themes=['低语','凝视','倒影','影子','钟声','遗忘','祷文','地下','教堂','手稿','失踪','梦境','呼吸','眼球','仪式','祭坛','星历','尸体','解剖','观测'];
@@ -1153,7 +1178,7 @@ async function editProse(obj,task,prompt,context,request){if(!obj||!task)return 
  function walk(o){if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(typeof o[k]==='object'){if(!['layers','tags','colors','picks','keywords'].includes(k))walk(o[k]);continue;}if(typeof o[k]!=='string'||! /^(name|desc|worldLore|source|matDesc|dropMat|soil|ritual|rootSource|rootCost|trunkName|trunkDesc|branchName|branchDesc|flowerName|flowerDesc|battleNarrative|newSoil|newTrunkDesc|logSummary|recipe|usage|pharmacopoeia|description|anomaly|historyHint|environment|reason|comment|explanation|analysis|synergyDesc)$/.test(k))continue;const label=/name$|^(dropMat|rootSource|source)$/i.test(k);o[k]=paragraph(o[k],k==='worldLore');fields.push({o,k,label});}}
  if(task==='seed'&&typeof obj.ritual!=='string')obj.ritual='';walk(obj);const historyText=world?(world.fragments??={}):{};const prior=historyText[task]||[];
  function duplicate(o,k,t){if(t.length<8)return false;return redundant(t)||prior.some(x=>x.k===k&&similarProse(t,x.t))||fields.some(f=>f.o===o&&f.k!==k&&!f.label&&similarProse(t,o[f.k]))||k==='battleNarrative'&&/成功击杀|成功逃脱|最终取得胜利|负伤撤离|返回城邦休整/.test(t)}
- const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (k==='ritual'&&!validRite(t,o,world))||(!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
+ const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (k==='ritual'&&!validRite(t,o,world))||(!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='world'&&k==='name'&&o.source&&!physical(t,o.desc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
  try{for(let round=0;round<2&&world===G;round++){let issues=errors();if(!issues.length)break;const sys=proseHint(task)+'\n只改写所列文字，保留事实、结果、人物与因果，不改变任何数值，不返回机制字段。只返回JSON对象 {"texts":["按顺序改写后的完整文字"]}。'+(grade?gradeGuide[grade]:'');const query={依据:leanContext(task,context,issues,obj),结局:obj.outcome,条目:issues.map(({o,k})=>[k,o[k],o.name||o.trunkName||'',fieldRules[k]||'与相邻描述区分，避免重复',o.n])};let res;if(request)res=await request(sys,query);else{const m=JSON.stringify(query),raw=await aiOne(aiEndpoint(),aiBody([{role:'system',content:sys},{role:'user',content:m}],.68,aiJsonMode,Math.min(4096,Number(apiConfig.maxTokens)||4096)),aiTimeoutMs());if(world!==G)return obj;const msg=aiPickMessage(raw);recordTokens(raw.usage,sys+m,msg.content||msg.reasoning||'');res=aiExtract(msg.content||'');}if(!Array.isArray(res?.texts))break;issues.forEach(({o,k},i)=>{if(typeof res.texts[i]==='string'&&res.texts[i].trim())o[k]=paragraph(res.texts[i],k==='worldLore')});}}catch(e){console.warn('未取得补全记录')}
  const pending=errors();const fresh=[];
  for(const {o,k,label} of fields){if(!label){let t=finishLine(o[k]);if(pending.some(f=>f.o===o&&f.k===k)&&k==='battleNarrative')t='';if(t&&redundant(t)){const seen=new Set();t=(t.match(/[^。！？]+[。！？]?/g)||[]).filter(x=>{if(seen.has(x.trim()))return false;seen.add(x.trim());return true}).join('');}o[k]=t||proseFallback(k,o);if(t.length>=8)fresh.push({k,t:shorten(t)});}else if(badWording.test(o[k])||tailBad(o[k]))o[k]='';if(label&&o[k]&&!rec.includes(o[k]))rec.push(o[k]);}
@@ -1350,6 +1375,25 @@ function calcBranchCP(b){
   const modifier=pct<=100?1+.00375*(pct-40):1.25;
   return b.length*modifier*masteryPct(b)/100;
 }
+// 同一角色以药名、品级合并记录。单瓶累计天数不等于每次疗程的时长。
+function potionKey(p){return JSON.stringify([p.grade,p.name]);}
+function normalizeHistory(c){
+  const seen=new Map();
+  for(const row of c.pastPotions||[]){
+    const key=potionKey(row),old=seen.get(key);
+    if(!old)seen.set(key,row);
+    else old.daysUsed=(+old.daysUsed||0)+(+row.daysUsed||0);
+  }
+  c.pastPotions=[...seen.values()];
+}
+function closeCourse(c,p,status){
+  const history=c.pastPotions??=[];
+  const key=potionKey(p),index=history.findIndex(x=>potionKey(x)===key);
+  const past=index<0?null:history.splice(index,1)[0];
+  const elapsed=Math.max(0,Number(p.daysUsed)||0);
+  const {name,grade,recipe,usage,pharmacopoeia,maxDays,daysLeft}=p;
+  history.unshift({name,grade,recipe,usage,pharmacopoeia,maxDays,daysLeft,daysUsed:(+past?.daysUsed||0)+elapsed,[status]:true});
+}
 function prepareWorld(world){
   world.respawnTimers??={};world.populatedChunks??={};world.explored??={};world.squads??=[];
   const store=world.mother;
@@ -1360,6 +1404,7 @@ function prepareWorld(world){
     ids.add(item.uid);
   }
   for(const c of world.chars){
+    normalizeHistory(c);
     for(const b of c.branches){
       if(masteryEligible(b))setMastery(b,masteryPct(b));
       ensureFlowerFields(b);
@@ -1550,7 +1595,7 @@ function checkUsurpationAndStability(c,atDusk=false) {
   if(score>150&&!c.lignified){
     c.lignified = true;
     if (c.activePotion) {
-      c.pastPotions.unshift({ ...c.activePotion });
+      closeCourse(c,c.activePotion,'solidified');
       c.activePotion = null;
     }
     addLog(`【精神固化】${c.name}的SAN值达到${score}。能力体系已经固化，不能再服用魔药。`,"mystic");
@@ -1633,13 +1678,15 @@ async function fixBranchText(c, b) {
 
 async function trainTick(c) {
   if (!c || c.lignified) { if (c) c.mode = "meditate"; return; }
-  var need = leafCostBase(c);   
+  // 每次只计三分之一；余数随角色保存，避免整数取整造成长期误差。
+  const thirds=leafCostBase(c)+(c.trainingRemainder||0),need=Math.floor(thirds/3);
   if (totalLeaves(c).cur < need) {
     c.mode = "meditate"; c.resumeTrain = true;
     addLog(c.name+'力量不足，转入冥想。','normal');
     return;
   }
   consumeLeaves(c, need);
+  c.trainingRemainder=thirds%3;
   /* 训练成效由当前魔药的适配度决定：越契合，锤炼越扎实 */
   var compat = (c.activePotion && c.activePotion.appliedCompat) ? c.activePotion.appliedCompat : null;
   var fac = 0.6;
@@ -2277,7 +2324,7 @@ async function wizardStartGenesis() {
       logs: []
     };
     prepareWorld(G);selectedMats=[];previewOdds=null;aiComboNote="";
-    const sys = `为《黄金圣树》构思独立的西方黑暗奇幻世界。圣树只有结果和播种之能。给五种不同异类各一件可从身上取下的标本，注明来源和反常物性。
+    const sys = `为《黄金圣树》构思独立的西方黑暗奇幻世界。圣树只有结果和播种之能。给五种不同异类各一件具有神秘学专名、可从身上取下的标本，注明来源和反常物性。
 返回严格 JSON：
 {
   "worldLore":"300～600字，2至4个完整段落，独立撰写当地旧史、城邦建立、黄金圣树发现及未解的观测记录。历史与当前人物分开。",
@@ -2451,7 +2498,7 @@ async function aiSpawnMonsterBatch(tileList) {
       "power": 14.65,
       "vision": 2,
       "iconKind": 0,
-      "dropMat":"可从本种身上取下的短名标本，禁用抽象物。",
+      "dropMat":"神秘学标本名，如缚魂丝、祷骨；须能从本种身上取下，不得只写普通物品或抽象物。",
       "matDesc":"从何处取下及其异常物性，用完整的一段写完。"
     }
   ]
@@ -2673,11 +2720,11 @@ function addMaterialToMother(name,desc='',amount=1,source=''){
 }
 function selectedStock(){return selectedMats.map(id=>G.mother.materials.find(m=>m.uid===id))}
 function collectPicks(mats,ids){const used=new Set();for(let id of ids){const hit=mats.find(m=>m.uid===id&&!used.has(m.uid))||mats.find(m=>m.name===id&&!used.has(m.uid));if(hit)used.add(hit.uid);if(used.size===4)break;}return [...used]}
-const specimens=[['尸灯蛾','磷囊','取自尸灯蛾腹部，靠近遗骸时透出一层淡黄的冷光。'],['灰海歌妖','溺声珠','从歌妖喉囊剥出的灰珠，遇水便传出错落的和声。'],['缚灵蛛','缚灵丝','从缚灵蛛的纺器上取下，丝线每到日落便自行收紧。'],['夜魇兽','梦囊','从夜魇兽颅底取出，囊液表面常浮现陌生的街景。'],['啼骨鸦','鸣骨','取自啼骨鸦喉间。风穿过骨孔时，能听见两声相隔甚远的鸦啼。'],['窃面人','蜕面','自窃面人颈后剥离的薄膜，铺平后偶尔会眨眼。'],['苍鳞蜥','蜥喉刺','自苍鳞蜥喉部取下，离体后仍会追随日照转动。']];
+const specimens=[['尸灯蛾','尸灯磷囊','取自尸灯蛾腹部，靠近遗骸时透出一层淡黄的冷光。'],['灰海歌妖','溺声珠','从歌妖喉囊剥出的灰珠，遇水便传出错落的和声。'],['缚灵蛛','缚灵丝','从缚灵蛛的纺器上取下，丝线每到日落便自行收紧。'],['夜魇兽','梦囊','从夜魇兽颅底取出，囊液表面常浮现陌生的街景。'],['啼骨鸦','鸣骨','取自啼骨鸦喉间。风穿过骨孔时，能听见两声相隔甚远的鸦啼。'],['窃面人','窃面蜕膜','自窃面人颈后剥离的薄膜，铺平后偶尔会眨眼。'],['苍鳞蜥','逆生喉刺','自苍鳞蜥喉部取下，离体后仍会追随日照转动。']];
 function starterKit(rows){selectedMats=[];previewOdds=null;aiComboNote='';G.mother.materials=[];const used=new Set();for(const x of [...(Array.isArray(rows)?rows:[]),...specimens.map(([source,name,desc])=>({source,name,desc}))]){if(typeof x?.source!=="string"||!x.source||!x.name||!x.desc||/标本名|异类本名|原创炼金素材/.test(x.name+x.source)||!physical(x.name,x.desc)||used.has(canon(x.name)))continue;used.add(canon(x.name));addMaterialToMother(x.name,x.desc,1,x.source);if(used.size===5)break;}}
-function physical(name,desc){return typeof name==='string'&&typeof desc==='string'&&!!name&&!!desc&&!/记忆|恐惧|方向感|绝望|乡愁|梦境|失去的|被遗忘的/.test(name)&&/骨|甲|膜|珠|囊|牙|齿|血|鳞|丝|羽|毛|肉|角|皮|翼|蜕|涎|液|腺|眼|髓|胆|心|爪|颅|刺|舌|徽|戒|冠|杖|经|面具|肠|壳|晶|根|花|茎|菌|石|鳃|粉|泪|蹄|卵|绒|片|瞳|针|环|瓷|蜜|取自|剥|采自|摘自|割下|佩戴/.test(name+desc)}
+function physical(name,desc){return mysticWords.test(name)&&typeof name==='string'&&typeof desc==='string'&&!!name&&!!desc&&!/记忆|恐惧|方向感|绝望|乡愁|梦境|失去的|被遗忘的/.test(name)&&/骨|甲|膜|珠|囊|牙|齿|血|鳞|丝|羽|毛|肉|角|皮|翼|蜕|涎|液|腺|眼|髓|胆|心|爪|颅|刺|舌|徽|戒|冠|杖|经|面具|肠|壳|晶|根|花|茎|菌|石|鳃|粉|泪|蹄|卵|绒|片|瞳|针|环|瓷|蜜|取自|剥|采自|摘自|割下|佩戴/.test(name+desc)}
 function looseDrop(e){const name=e.dropMat||'';if(/心|脑|髓|腺|肝|肾|肺|肠|颅|胃|内脏|胆|囊|眼|瞳|脊|舌|器官|神经|喉|卵巢|晶核|核心|结石|骨|肉|血管|血肉|血晶|血石/.test(name))return false;return /鳞|羽|毛|绒|齿|牙|蜕|脱皮|血液|鲜血|黏液|粘液|唾液|涎|泪|蛛丝|毒液|戒指|项链|护符|圣徽|面具|吊坠|饰品|挂坠|胸针/.test(name)&&!/心脏|体内取|颅内|内脏|脑髓/.test(e.matDesc||'')}
-function specimenFor(sp){if(physical(sp.dropMat,sp.matDesc))return sp;let pair=[['蜕皮','颈后褪下的一层薄皮，指纹在两侧交替显现。'],['乳牙','从下颌取下，齿面生着另一圈细齿。'],['甲壳','背甲内壁散布着尚能感光的斑点。'],['冷凝珠','消散后留在地上的凝珠，接触皮肤便结霜。'],['梦孢','从孢囊中采得，入夜后聚成细小的人形。'],['鳃丝','剥自鳃盖下方，在干燥的空气中仍有水滴渗出。'],['幻瞳','自眼窝中取出，隔着玻璃也能映出背后的景物。'],['胶质','从体表刮下的凝胶，失去光照后变得坚硬。'],['残羽','从身上脱落的羽毛，羽轴中留着微弱的金光。']][sp.iconKind]||['灰蜡','体表凝结的蜡质薄层，熔化后呈现不规则的骨纹。'];return {...sp,dropMat:pair[0],matDesc:'取自'+sp.name+'。'+pair[1]}}
+function specimenFor(sp){if(physical(sp.dropMat,sp.matDesc))return sp;let pair=[['窃面蜕皮','颈后褪下的一层薄皮，指纹在两侧交替显现。'],['食梦乳牙','从下颌取下，齿面生着另一圈细齿。'],['咒纹甲壳','背甲内壁散布着尚能感光的斑点。'],['缚灵凝珠','消散后留在地上的凝珠，接触皮肤便结霜。'],['梦孢','从孢囊中采得，入夜后聚成细小的人形。'],['溺魂鳃丝','剥自鳃盖下方，在干燥的空气中仍有水滴渗出。'],['幻瞳','自眼窝中取出，隔着玻璃也能映出背后的景物。'],['逆生胶质','从体表刮下的凝胶，失去光照后变得坚硬。'],['殉圣残羽','从身上脱落的羽毛，羽轴中留着微弱的金光。']][sp.iconKind]||['冥蜡','体表凝结的蜡质薄层，熔化后呈现不规则的骨纹。'];return {...sp,dropMat:pair[0],matDesc:'取自'+sp.name+'。'+pair[1]}}
 
 /* 训练系数：按药等级与适配度做断崖式衰减 */
 /* 锤炼常数：直径日增 = 0.018 × 该药每日拔高 × 契合系数（与高度无关） */
@@ -2820,7 +2867,7 @@ async function handleBrewPotion() {
 你只需写出名称、配方、用法与药性描述；每日数值由系统按等级裁定，不要输出任何数值字段。
 返回 JSON：
 {
-  "name":"按本次品级起自然的中文药名",
+  "name":"神秘学药名，须符合品级的命名层次，名称不含品级、毒字及警告语",
   "recipe": "熬制过程与配方客观描写",
   "usage": "邪性用法与剂量描写",
   "pharmacopoeia": "药性特质暗语简述",
@@ -2853,7 +2900,7 @@ async function handleBrewPotion() {
     if(stock.some(m=>!G.mother.materials.includes(m)))throw Error("库存已有变化");
     if(stock.some(x=>!x))throw Error('素材库存不足');
     G.mother.potions.unshift(pot);
-    if(rolledGrade==='N'){pot.toxic=true;pot.usage='不可内服，建议回炉。';pot.pharmacopoeia=pot.pharmacopoeia||'瓶底积有灰绿色毒渣。';}
+    if(rolledGrade==='N'){pot.toxic=true;pot.usage='成药具有毒性，服用会持续削弱力量。建议回炉。';pot.pharmacopoeia=pot.pharmacopoeia||'瓶底积有灰绿色毒渣。';}
     G.mother.materials=G.mother.materials.filter(m=>!stock.includes(m));
     selectedMats=[];previewOdds=null;
     addLog(` 炼金出炉：投入【${usedNames.join("、")}】调配出 **${rolledGrade} 级**魔药【${pot.name}】。`, rolledGrade === "N" ? "danger" : "mystic");
@@ -2992,10 +3039,11 @@ async function confirmFeedExecution(potId, charId) {
 
   if (c.activePotion) {
     const old = c.activePotion;
-    old.appliedCompat = null;
+    closeCourse(c,old,'returned');
+    old.appliedCompat=null;
     G.mother.potions.unshift(old);
   }
-  c.activePotion = pot;
+  c.activePotion=pot;
   /* 服药首日：药性冲击稳定度（级别越高、契合越低，掉得越多） */
   var gradeK = { UR: 1.0, SSR: 0.8, SR: 0.6, R: 0.4, N: 0.3 }[pot.grade] || 0.6;
   var firstPct = Math.min(0.45, gradeK * (1 - (Number(compat.score) || 0) / 100) * 0.45);
@@ -3100,14 +3148,14 @@ function stopCurrentPotion(charId) {
   const c = G.chars.find(x => x.id === charId);
   if (!c || !c.activePotion) return;
   const back = c.activePotion;
-  /* 曾经使用的魔药：留一条记录（含施用时长） */
-  c.pastPotions = c.pastPotions || [];
-  c.pastPotions.unshift({
-    name: back.name, grade: back.grade, recipe: back.recipe, usage: back.usage,
-    pharmacopoeia: back.pharmacopoeia, daysUsed: back.daysUsed, maxDays: back.maxDays,
-    daysLeft: back.daysLeft, returned: true
-  });
-  addLog(" 「" + c.name + "」停用了魔药【" + back.name + "】（累计施用 " + back.daysUsed + " 天，剩余药力 " + (back.daysLeft === undefined ? "—" : back.daysLeft) + " 天），已放回魔药库存。", "normal");
+  closeCourse(c,back,'returned');
+
+
+
+
+
+
+  addLog(" 「" + c.name + "」停用了魔药【" + back.name + "】（累计施用 " + c.pastPotions[0].daysUsed + " 天，剩余药力 " + (back.daysLeft === undefined ? "—" : back.daysLeft) + " 天），已放回魔药库存。", "normal");
   back.appliedCompat = null;
   G.mother.potions.unshift(back);
   c.activePotion = null;
@@ -3322,7 +3370,7 @@ function handleKillReward(c, enemy, isBoss) {
     const nut = Number((enemy.trunk.height * 3.0 + 90).toFixed(2));
     G.mother.corpses += 1;
     G.mother.corpseNutrientsPool = Number((G.mother.corpseNutrientsPool + nut).toFixed(2));
-    addMaterialToMother(`灾厄·${enemy.origName}结晶髓`, "失控超凡者遗留的高浓度灵性结晶", 2);
+    addMaterialToMother(`灾厄·${enemy.origName}魂髓`, "失控超凡者遗留的高浓度灵性结晶", 2);
     if (Math.random() < 0.65 && enemy.branches.length > 0) {
       const rb = enemy.branches[0];
       G.mother.inheritedFruits.push({
@@ -3338,7 +3386,7 @@ function handleKillReward(c, enemy, isBoss) {
     const k = `${enemy.q},${enemy.r}`;
     delete G.monsters[k];
 
-    G.respawnTimers[k] = G.day + randInt(8, 32);
+    G.respawnTimers[k]=G.day+randInt(16,64);
     G.mother.corpses += 1;
     G.mother.corpseNutrientsPool = Number((G.mother.corpseNutrientsPool + enemy.corpseValue).toFixed(2));
     collectSpecimen(enemy);
@@ -3954,7 +4002,7 @@ async function advanceDay() {
       G.mother.hp = Number(Math.min(G.mother.maxHp, G.mother.hp + 0.5).toFixed(2));
     }
     /* 时间驱动野怪：不依赖探索，每天有概率在离城 5~15 格刷 1~2 只 */
-    if (Math.random() < 0.20) {
+    if (Math.random() < 0.10) {
       const wild = [];
       for (let wi = 0; wi < 2; wi++) {
         let wq = 0, wr = 0, ok = false;
@@ -3965,7 +4013,7 @@ async function advanceDay() {
           wr = Math.round(dd * Math.sin(ang));
           const kk = wq + "," + wr;
           if (wq === 0 && wr === 0) continue;
-          if (G.monsters[kk]) continue;
+          if(G.monsters[kk]||G.day<G.respawnTimers[kk]||wild.some(t=>t.q===wq&&t.r===wr))continue;
           const bi = getBiomeInfo(wq, wr);
           if (/ocean|sea|deep|water|lake|river/i.test(String(bi.key))) continue;
           ok = true;
@@ -4022,7 +4070,7 @@ async function advanceDay() {
           await triggerAIPotionMutation(c, p, false);
         }
         if (c.activePotion===p&&p.daysLeft <= 0) {
-          c.pastPotions.unshift(Object.assign({}, p, { exhausted: true }));
+          closeCourse(c,p,'exhausted');
           c.activePotion = null;
           addLog(" 「" + c.name + "」的魔药【" + p.name + "】药力耗尽，已停止施用（共施用 " + p.daysUsed + " 天）。", "normal");
         }
@@ -4806,7 +4854,7 @@ function renderLeft() {
     const pots = G.mother.potions.map(p => `
       <div class="doc-box" style="border-color:#46335e;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-          <span><span class="grade-${p.grade}">[${p.grade}${p.grade==="N"?" · 有毒":""}]</span> <strong>${esc(p.name)}</strong> <span style="font-size:11px;color:var(--text-muted);">剩余 ${p.daysLeft === undefined ? "—" : p.daysLeft} / ${p.maxDays || "—"} 天</span></span>
+          <span><span class="grade-${p.grade}">[${p.grade}]</span> <strong>${esc(p.name)}</strong> <span style="font-size:11px;color:var(--text-muted);">剩余 ${p.daysLeft === undefined ? "—" : p.daysLeft} / ${p.maxDays || "—"} 天</span></span>
           <span style="white-space:nowrap;"><button class="btn-primary" onclick="openFeedPotionModal('${p.id}')">鉴定适配度并喂服</button>
             <button style="margin-left:6px" onclick="recyclePotion('${p.id}')"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> 放回素材库</button></span>
         </div>
@@ -4929,7 +4977,7 @@ function renderRight() {
 
   const pastPot = c.pastPotions.length > 0 ? c.pastPotions.map(p => `
     <div style="margin-bottom:5px;padding-bottom:5px;border-bottom:1px dashed var(--border);">
-      <div><strong>${esc(p.name)}</strong> · 施用时长：${p.daysUsed}天</div>
+      <div><strong>${esc(p.name)}</strong> · 累计施用：${p.daysUsed}天</div>
       <div style="font-size:12px;color:var(--text-muted);">${esc(p.recipe)}</div>
     </div>
   `).join("") : `<div style="color:var(--text-muted)">无</div>`;
