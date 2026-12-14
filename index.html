@@ -1119,21 +1119,30 @@ const plainRx={R:['灰浸膏','粗滤液','褐色药水','苦根汤','浊药酒'
 function fitsGrade(g,n){if(!n||n.length>12||/^(UR|SSR|SR|R|N)级?/.test(n)||/无名浊液|魔药名称|^(仍在|无法|尚未|没有|失去|具有).+的/.test(n))return false;if(g==='SSR'||g==='UR')return !/失败品|毒渣|废液/.test(n);if(n.length>6||/冠冕|弥撒|圣|神|虚空|深渊|黑日|永恒|终焉|星辰|月蚀|天启|王|赐福|天使|教典|恩典|审判|不朽|灵魂|血月|之|命运|长夜|星|禁忌|仪式|伊甸|黑山羊|誓约|黄昏|晨曦|奇迹/.test(n))return false;return g==='N'?/毒/.test(n)&&/败|废|渣|烂|霉|浊|焦|臭|腐/.test(n):!/毒|废|腐败/.test(n)&&/(剂|液|水|膏|散|汤|酊|油|酒|露|浆|粉|丸|饮|茶)$/.test(n)}
 function properPotionName(g,raw,ingredients){let n=cleanNoBracket(raw);if(fitsGrade(g,n))return n;let a=plainRx[g],i=atlasHash(G.day,G.mother.potions.length,ingredients.join('').length)%a.length;return a.slice(i).concat(a.slice(0,i)).find(x=>!G.mother.potions.some(p=>p.name===x))||a[i]}
 const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的城邦档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
-const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式有起因经过与收束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
+const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
 const abilityStyle='能力名不得是物品名或以枝、条、藤、蔓、根结尾；不写外形、生长或未来趋势，不用括号。位置和类型由程序指定。';
-const fieldRules={soil:'一种性格配一项行为证据，不堆近义词',ritual:'仪式应有具体步骤与结果，换用与近期不同的场所、媒介和过程',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'体现新的运用机制，不能只放大威力和范围',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
+const fieldRules={soil:'一种性格配一项行为证据，不堆近义词',ritual:'只写秘仪的操作、次序、禁忌和终止动作。不得讲述缘起、果实、人物经历或事后结果',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'体现新的运用机制，不能只放大威力和范围',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
 const themes=['低语','凝视','倒影','影子','钟声','遗忘','祷文','地下','教堂','手稿','失踪','梦境','呼吸','眼球','仪式','祭坛','星历','尸体','解剖','观测'];
 function summaryOf(t){return [...new Set(themes.filter(w=>t.includes(w)))].join('、')}
 function shorten(t){return String(t||'').replace(/[^。？]+[。！？]/g,(x,i)=>i>130?'':x).slice(0,220)}
 function recentHint(task){let rows=G?.fragments?.[task]||[],counts={};for(let a of rows)for(let w of [a.t.slice(0,5),a.t.slice(-6),...summaryOf(a.t).split('、')])if(w)counts[w]=(counts[w]||0)+1;return Object.keys(counts).filter(k=>counts[k]>1).sort((a,b)=>counts[b]-counts[a]).slice(0,6).join('、')}
 function similarProse(a,b){if(!a||!b||Math.min(a.length,b.length)<8)return false;const norm=t=>t.replace(/听见|听到|察觉到/g,'感知').replace(/能够|可以|这种能力|使用者|该能力|这一能力|赋予了他|从而|这使他拥有了|无法|不能/g,v=>v==='无法'||v==='不能'?'不':'');const nums=t=>JSON.stringify(t.match(/\d+(?:[.]\d+)?|[不未无仅除须限若当]/g));return nums(a)===nums(b)&&sim(norm(a),norm(b))>=.78}
 function redundant(t){const sentences=t.split(/[。！？]/).map(x=>x.trim()).filter(Boolean);return sentences.some((a,i)=>sentences.slice(0,i).some(b=>similarProse(a,b)))}
-function leanContext(task,context,issues,obj){let data;try{data=JSON.parse(context)}catch{}if(task==='battle'&&data)return {地点:data.地形,我方:data.我方,敌方:data.敌方,参战:data.人员?.map(x=>[x.姓名,shorten(x.能力)])};if(data?.受检人)return {...data,受检人:data.受检人.filter(x=>issues.some(i=>i.o.n===x.n))};if(task==='beast')return issues.map(({o})=>[o.name,shorten(o.desc)]);if(task==='geo')return [obj.name,obj.coreConcept,obj.silhouette];if(task==='alchemy'&&obj.recipe)return [obj.name,shorten(obj.recipe),shorten(obj.pharmacopoeia)];return shorten(context)}
-function proseFallback(k,o){if(k==='battleNarrative')return '';if(k==='matDesc')return '从'+(o.name||'异类')+'身上取得的标本。';if(k==='ritual')return '受赐者服下圣树果实，完成播种仪式。';if(k==='recipe')return '配方见本次炼制记录。';if(k==='usage')return '施用前请核对药性与适配度。';if(k==='soil')return '精神鉴定尚未完成。';if(k==='desc'&&o.name)return '尚无关于「'+o.name+'」的进一步观察记录。';return ''}
+function leanContext(task,context,issues,obj){let data;try{data=JSON.parse(context)}catch{}if(task==='seed')return {固有能力:obj.trunkName,作用:obj.trunkDesc,原始意象:context};if(task==='battle'&&data)return {地点:data.地形,我方:data.我方,敌方:data.敌方,参战:data.人员?.map(x=>[x.姓名,shorten(x.能力)])};if(data?.受检人)return {...data,受检人:data.受检人.filter(x=>issues.some(i=>i.o.n===x.n))};if(task==='beast')return issues.map(({o})=>[o.name,shorten(o.desc)]);if(task==='geo')return [obj.name,obj.coreConcept,obj.silhouette];if(task==='alchemy'&&obj.recipe)return [obj.name,shorten(obj.recipe),shorten(obj.pharmacopoeia)];return shorten(context)}
+function proseFallback(k,o){if(k==='battleNarrative')return '';if(k==='matDesc')return '从'+(o.name||'异类')+'身上取得的标本。';if(k==='ritual')return '';if(k==='recipe')return '配方见本次炼制记录。';if(k==='usage')return '施用前请核对药性与适配度。';if(k==='soil')return '精神鉴定尚未完成。';if(k==='desc'&&o.name)return '尚无关于「'+o.name+'」的进一步观察记录。';return ''}
+const riteGuide='ritual 字段：先确定固有能力的关键作用，再把它暗藏在仪轨的操作关系中。只写一段约100至180字的西方克苏鲁邪典仪轨，像残卷中的司仪规程，直接从动作开始。写清器物如何布置，依何种反常征兆变换动作，最后怎样收束。以非人几何、逆因果或不可能的观测关系制造邪性，每次另创规则，不照搬示例。禁写圣树、果实、果肉、种子、吞服、播种、能力名称及解释；无缘起、心理、登记、觉醒结果、事后说明或总结。不可重复旧流程或只替换器物与名字。';
+function riteHistory(world){return [...new Set([...(world?.rites||[]),...(world?.chars||[]).map(c=>c.ritual)].filter(Boolean))]}
+function riteHint(world){return riteGuide+' 避免复用这些近期仪式：'+riteHistory(world).slice(-3).join('／')}
+function validRite(text,role,world){
+ if(typeof text!=='string'||text.length<40||/圣树|果实|果肉|果核|浆果|金果|圣果|果皮|果汁|种子|种仁|种核|果仁|播种|赐果|吞服|吞下|咽下|服下|觉醒|主干|获得能力|仪式完成|仪式结束|登记完毕|象征着|意味着|因此获得|从此/.test(text)||badWording.test(text)||tailBad(text)||redundant(text))return false;
+ if(role.trunkName?.length>1&&text.includes(role.trunkName))return false;
+ const clean=v=>canon(v).replace(/[一二三四五六七八九十百零0-9]/g,'');const now=clean(text);
+ return !riteHistory(world).some(old=>{const prior=clean(old);return prior===now||sim(prior,now)>.68||text.split(/[。；]/).some(x=>x.length>=18&&old.includes(x))});
+}
 function proseHint(task){
   const recent=G?.words?.[task]||[];
   const rules=['seed','study','ability'].includes(task)?abilityStyle:'';
-  return '\n'+proseGuide+'\n'+rules+(writingTasks[task]||'')+' 回避近期用过的名称及套话：'+recent.slice(-12).join('、')+'。避免复用：'+recentHint(task)+'。'+(task==='battle'?fieldRules.battleNarrative:task==='geo'?'见闻只写布局，异常写规律，周边写生态影响，历史写遗物，四项不复述。':task==='alchemy'?'配方写原料物性，用法写注意事项，药典写历史案例，分别提供新信息。':task==='seed'||task==='ability'?'不复述姓名或能力名。人格写行为不堆近义词，仪式变化结构。衍生能力须有新用途，极限能力须有新机制，不仅增大范围或威力。':'');
+  return '\n'+proseGuide+'\n'+rules+(task==='seed'?riteHint(G):'')+(writingTasks[task]||'')+' 回避近期用过的名称及套话：'+recent.slice(-12).join('、')+'。避免复用：'+recentHint(task)+'。'+(task==='battle'?fieldRules.battleNarrative:task==='geo'?'见闻只写布局，异常写规律，周边写生态影响，历史写遗物，四项不复述。':task==='alchemy'?'配方写原料物性，用法写注意事项，药典写历史案例，分别提供新信息。':task==='seed'||task==='ability'?'不复述姓名或能力名。人格写行为不堆近义词，仪式变化结构。衍生能力须有新用途，极限能力须有新机制，不仅增大范围或威力。':'');
 }
 const badWording=/作为.{0,3}AI|根据你的要求|以下是|生成结果|语言模型|系统判定|智能分析|战力倍率|算法|底层逻辑|完美契合|闭环|无与伦比|圣树意志|圣树.{0,5}(创造世界|神谕|裁定)|不可名状|古老而神秘|仿佛在诉说|真正可怕的是|命运的齿轮|不仅.{1,26}更是|恐怖如斯|抗药性|药性抗性|毁天灭地|根系汲取|天赋树|主干|枝条|叶片耗尽|花系战力|系统提示|作为一名助手/i;
 function paragraph(v,long=false){const a=String(v||'').replace(/\*\*|```|\r/g,'').trim().split(/\n+/).map(x=>x.trim()).filter(Boolean),out=[];for(const x of a){const n=out.length-1;if(n<0||long&&n<3&&out[n].length>=95&&/[。！？]$/.test(out[n]))out.push(x);else out[n]+=x;}return out.join('\n\n')}
@@ -1142,9 +1151,9 @@ function finishLine(t){if(!tailBad(t)&&!badWording.test(t))return /[。！？…
 function editScore(v,key,kind,grade){let score=100;if(!v||badWording.test(v)||tailBad(v))return 0;if(kind==='seed'&&key==='name'&&!formal(v))return 0;if(grade&&key==='name'&&!fitsGrade(grade,v))return 0;if(key==='name'||key==='dropMat'){if(v.length>14||/^(尚未|仍在|失去|具有|被遗忘的|无法).+的/.test(v))score-=45;}else if(v.length>20&&!/[。！？」”]$/.test(v))score-=22;if(/神秘的|强大的力量|某种未知|令人不寒而栗|无法言喻/.test(v))score-=30;if(/(.{5,})\1/.test(v))score-=35;return score}
 async function editProse(obj,task,prompt,context,request){if(!obj||!task)return obj;const world=G,grade=prompt.match(/限定为【(SSR|UR|SR|R|N)】/)?.[1],fields=[],history=world?(world.words??={}):{};const rec=history[task]??=[];
  function walk(o){if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(typeof o[k]==='object'){if(!['layers','tags','colors','picks','keywords'].includes(k))walk(o[k]);continue;}if(typeof o[k]!=='string'||! /^(name|desc|worldLore|source|matDesc|dropMat|soil|ritual|rootSource|rootCost|trunkName|trunkDesc|branchName|branchDesc|flowerName|flowerDesc|battleNarrative|newSoil|newTrunkDesc|logSummary|recipe|usage|pharmacopoeia|description|anomaly|historyHint|environment|reason|comment|explanation|analysis|synergyDesc)$/.test(k))continue;const label=/name$|^(dropMat|rootSource|source)$/i.test(k);o[k]=paragraph(o[k],k==='worldLore');fields.push({o,k,label});}}
- walk(obj);const historyText=world?(world.fragments??={}):{};const prior=historyText[task]||[];
+ if(task==='seed'&&typeof obj.ritual!=='string')obj.ritual='';walk(obj);const historyText=world?(world.fragments??={}):{};const prior=historyText[task]||[];
  function duplicate(o,k,t){if(t.length<8)return false;return redundant(t)||prior.some(x=>x.k===k&&similarProse(t,x.t))||fields.some(f=>f.o===o&&f.k!==k&&!f.label&&similarProse(t,o[f.k]))||k==='battleNarrative'&&/成功击杀|成功逃脱|最终取得胜利|负伤撤离|返回城邦休整/.test(t)}
- const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
+ const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (k==='ritual'&&!validRite(t,o,world))||(!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
  try{for(let round=0;round<2&&world===G;round++){let issues=errors();if(!issues.length)break;const sys=proseHint(task)+'\n只改写所列文字，保留事实、结果、人物与因果，不改变任何数值，不返回机制字段。只返回JSON对象 {"texts":["按顺序改写后的完整文字"]}。'+(grade?gradeGuide[grade]:'');const query={依据:leanContext(task,context,issues,obj),结局:obj.outcome,条目:issues.map(({o,k})=>[k,o[k],o.name||o.trunkName||'',fieldRules[k]||'与相邻描述区分，避免重复',o.n])};let res;if(request)res=await request(sys,query);else{const m=JSON.stringify(query),raw=await aiOne(aiEndpoint(),aiBody([{role:'system',content:sys},{role:'user',content:m}],.68,aiJsonMode,Math.min(4096,Number(apiConfig.maxTokens)||4096)),aiTimeoutMs());if(world!==G)return obj;const msg=aiPickMessage(raw);recordTokens(raw.usage,sys+m,msg.content||msg.reasoning||'');res=aiExtract(msg.content||'');}if(!Array.isArray(res?.texts))break;issues.forEach(({o,k},i)=>{if(typeof res.texts[i]==='string'&&res.texts[i].trim())o[k]=paragraph(res.texts[i],k==='worldLore')});}}catch(e){console.warn('未取得补全记录')}
  const pending=errors();const fresh=[];
  for(const {o,k,label} of fields){if(!label){let t=finishLine(o[k]);if(pending.some(f=>f.o===o&&f.k===k)&&k==='battleNarrative')t='';if(t&&redundant(t)){const seen=new Set();t=(t.match(/[^。！？]+[。！？]?/g)||[]).filter(x=>{if(seen.has(x.trim()))return false;seen.add(x.trim());return true}).join('');}o[k]=t||proseFallback(k,o);if(t.length>=8)fresh.push({k,t:shorten(t)});}else if(badWording.test(o[k])||tailBad(o[k]))o[k]='';if(label&&o[k]&&!rec.includes(o[k]))rec.push(o[k]);}
@@ -1750,11 +1759,12 @@ function pickBranchParent(c) {
   return list[list.length - 1].p;
 }
 /* 抽枝概率：对某个父节点，越接近上限越难抽（前快后慢） */
+const NEW_SHOOT_RATE=0.1;
 function sproutChance(c, parent) {
   var cap = parent ? CHILD_MAX : MAIN_BRANCH_MAX;
   var cur = parent ? childCount(c, parent.code) : mainBranchCount(c);
   var fill = Math.min(1, cur / cap);
-  return 0.62 * Math.pow(1 - fill, 1.35);
+  return NEW_SHOOT_RATE * 0.62 * Math.pow(1 - fill, 1.35);
 }
 function nextBranchCode(c,type,parent){
   const prefix=(parent?parent.code+'-':'')+type;
@@ -2555,7 +2565,7 @@ async function confirmSeed() {
 {
   "name":"中国正式本名，单姓或复姓加一或二字名，不得使用称号、职业、外文译名或编号，与能力无关",
   "soil": "当下纯粹心理与精神状态客观描写，不关联能力",
-  "ritual": "诡异邪典风格的完整播种仪式过程描写",
+  "ritual": "仅写秘仪的方法与步骤，完整一段，隐合固有能力",
   "rootSource":"独立于圣树的力量来源，可以是地点、异常存在、失传的知识或现象",
   "rootCost": "汲取力量时伴随的当下感官或精神代价",
   "trunkName": "主干象征名称",
@@ -2598,7 +2608,8 @@ async function confirmSeed() {
     if (!res.branchDesc) res.branchDesc = rndPick(FALL_DESC);
     if (!res.flowerDesc) res.flowerDesc = rndPick(FALL_DESC);
     if (!res.soil) res.soil = "情绪长期压抑，对周遭保持疏离，睡眠极浅";
-    if (!res.ritual) res.ritual = "在无光密室中将" + k1 + "的碎屑与" + k2 + "的余烬混合咽下，于" + k3 + "般的耳鸣中静坐到天明";
+    res.ritual=cleanNoBracket(paragraph(res.ritual));
+    if(!validRite(res.ritual,res,G))throw Error('仪轨残缺、重复或不合要求，本次果实已退还。');
     if (!res.rootSource) res.rootSource = "沉入内海的旧观测站";
     if (!res.rootCost) res.rootCost = "每次汲取力量时耳内都会泛起短促的尖鸣";
     const height = rand4(10.15, 13.85);
@@ -2636,6 +2647,7 @@ async function confirmSeed() {
       activePotion: null,
       pastPotions: []
     };
+    G.rites=riteHistory(G);G.rites.push(ch.ritual);
     G.chars.push(ch);
     ch.ap = calcCharSpeed(ch);
     if (!G.baseCP) G.baseCP = Number(calcTotalCP(ch).toFixed(2));
@@ -3037,7 +3049,7 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
     c.speedAffinity = Math.min(1.0, Math.max(0.15, c.speedAffinity + Number(res.speedAffinityDelta || 0)));
     c.visionAffinity = Math.min(1.0, Math.max(0.15, c.visionAffinity + Number(res.visionAffinityDelta || 0)));
 
-    if(res.spawnBranch&&canAddBranch(c,'α')){
+    if(res.spawnBranch&&canAddBranch(c,'α')&&Math.random()<NEW_SHOOT_RATE){
       const type=pickBranchType(pot.grade==='N'?'impure':null);
       const placement=branchPlacement(c,type);
       if(placement){
@@ -3374,7 +3386,7 @@ function consumeLeaves(c, amount) {
 const manualOrders = {
   explore: ['狩猎','M2 12H6M18 12H22M12 2V6M12 18V22M6 18L10 10L18 6L14 14Z','⌖'],
   meditate:['冥想','M2 9Q12 21 22 9M5 12L3 16M9 15L8 19M15 15L16 19M19 12L21 16','◌'],
-  train:['训练','M9 4L14 9L4 20L2 18L12 7M12 2L22 12L18 16L8 6Z','ᛏ'],
+  train:['训练','M9 4L14 9L4 20L2 18L12 7M12 2L22 12L18 16L8 6Z',''],
   guard:['驻防','M3 4L12 2L21 4V11Q20 18 12 22Q4 18 3 11ZM12 3V20','◇']
 };
 function orderLabel(mode){return manualOrders[mode]?.[0] || (mode==='return'?'负伤返程':'原地待命');}
@@ -4788,7 +4800,6 @@ function renderLeft() {
     el.innerHTML = `
       <div class="doc-box">
         <h1 style="color:#d0adff;">混沌魔药调配台</h1>
-        <p class="smallPrint">每件素材独立存放，可选 2 至 20 件，同名可一同入炉。</p>
         ${mats}
         ${aiComboNote ? '<div style="font-size:11.5px;color:#ffd479;margin:6px 0;">' + esc(aiComboNote) + '</div>' : ''}
         ${oddsHtml}
