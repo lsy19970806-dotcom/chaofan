@@ -358,6 +358,7 @@
 .san{color:#c3b69a;margin:6px 0;padding:6px 9px;border:1px solid #584e3b;background:#161a18;border-radius:6px;line-height:1.65;font-size:12px}.san summary{cursor:pointer}.san progress{display:block;width:100%;accent-color:#bc9b58}.branch-card,.doc-box,.doc-row,.archiveEntry,.fieldNote,.modal-content,.mat-check{overflow-wrap:anywhere;word-break:normal;text-overflow:clip;line-clamp:unset;-webkit-line-clamp:unset}.smallPrint{font-size:12px;color:#c8baa4;line-height:1.65;margin:8px 0}.mat-check.selected{outline:1px solid #c9a968}.sig{width:1.13em;height:1.13em;vertical-align:-.17em;display:inline-block;margin-right:3px;pointer-events:none}.log-item,.event-card,.fieldNote,.doc-row{white-space:pre-line;overflow-wrap:anywhere}.ritualText{white-space:pre-line;overflow-wrap:anywhere;line-height:1.75}.panel-right .doc-box,.branch-card{line-height:1.65}.mat-check>div{min-width:0}.san summary::marker{color:#c0a474}
 #nightAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.day-box #phase{display:block;font-size:10px;line-height:1.3;color:#cebf94;letter-spacing:1px}.day-box{text-align:center}.atlasIntro{border:1px solid #6e6346;border-radius:9px;padding:17px;background:radial-gradient(ellipse at 90% 0,#41392b88,transparent 72%),#0b1513;margin-bottom:12px;color:#b5c4ba;font-size:12px;line-height:1.8}.atlasIntro h2{font:600 23px serif;letter-spacing:2px;color:#ead298;margin:6px 0}.fieldNote small,.relic small,.archiveEntry small,.atlasIntro small{font-size:11px;display:block;color:#aca488;letter-spacing:.5px}.archiveEntry{border-left:2px solid #b3965a;background:#10201c;margin-bottom:9px;padding:12px;border-radius:0 8px 8px 0}.relic{border-top:1px solid #60573e75;margin-top:6px;padding:6px 0;line-height:1.65;font-size:12px}.relic strong,#siteTitle{color:#efd395;letter-spacing:1px}.relic p{color:#c5d4cd;margin:5px 0}.archiveEntry button,.hex-inspector button{font-size:12px;margin-top:5px;max-width:100%;white-space:normal;overflow-wrap:anywhere}.tiers{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.tiers span{border:1px solid #4a5243;border-radius:5px;padding:2px 6px;font-size:11px}.fieldNote{margin:9px 0;line-height:1.75}.fieldNote small{color:#dabc80}#plateView{width:100%;height:auto;border-radius:8px;background:radial-gradient(ellipse,#283331,#080f10);border:1px solid #594e36}.hex-inspector{max-height:32vh;overflow-y:auto;min-width:0;overflow-wrap:anywhere}.hex-inspector .btn-primary{display:block;width:100%;min-height:36px}.panel-right .tab{font-size:12px;padding:10px 3px;white-space:nowrap}.map-quick,.map-roster{pointer-events:none}.map-quick button,.map-roster .mr-scroll,.map-roster button{pointer-events:auto}.map-quick .q-line{pointer-events:auto}.map-wrap .map-bottom{z-index:6}.map-bottom .hex-inspector{max-width:min(440px,100%)}@media(max-width:900px){.top-controls .day-box{padding:2px 4px}.hex-inspector{max-height:28vh}.day-box #phase{font-size:9px}.panel-right .tab{font-size:13px}.map-quick .q-line{font-size:11px}.map-bottom .minimap-box{flex-shrink:0}}
 details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflow-wrap:anywhere}details.branch-card[open] summary{margin-bottom:6px}.foldBar{display:flex;gap:8px;margin-bottom:7px}.foldBar button{flex:1}.journalDay{position:sticky;top:0;background:#14221e;padding:7px 10px;color:#e8ce90;border-bottom:1px solid #635030;z-index:1}.log-item{white-space:pre-line;overflow-wrap:anywhere}
+.day-box{min-height:3.1em;display:flex;flex-direction:column;align-items:center;justify-content:center}.day-box #phase{cursor:pointer}.day-box #phase:empty{display:none}#firmament{z-index:8500;align-items:center;justify-content:center;background:#020710bb;backdrop-filter:blur(5px);padding:12px}#firmament article{width:min(470px,96vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(150deg,#151d24,#070d10 72%);border:1px solid #997f51;border-radius:13px;color:#d6d6cc;box-shadow:0 20px 80px #000b;text-align:center;position:relative}#skyImage{width:100%;height:auto;display:block;position:relative;inset:auto;pointer-events:none}#skyStamp{position:absolute;top:12px;left:0;right:0;color:#fae7b6;font:11px serif;letter-spacing:.24em;text-shadow:0 1px 4px #000,0 0 12px #000}#skyHead{font:600 26px var(--font-serif);color:var(--star);letter-spacing:.2em;padding-left:.2em;margin:12px 0}#skyStory{margin:0 7% 16px;text-align:justify;font:14px/1.85 var(--font-serif);color:#dad3c2}#firmament small{color:#d8be85;letter-spacing:4px}#skyBenefits{list-style:none;padding:0;margin:10px 7%;font-size:13px;text-align:left;line-height:1.65}#skyBenefits li{padding:4px 0;border-bottom:1px solid #ffffff0a}#skyBenefits li:before{content:'✧';margin-right:9px;color:#d4b277}#skyBenefits .grace:before{color:#90dcb8}#skyBenefits .peril:before{color:#ee8a79}#firmament footer{position:sticky;bottom:0;background:#0a1014;padding:12px}#firmament button{min-width:140px;letter-spacing:3px;padding:9px 16px;color:#f7dc9f;background:#29241b;border:1px solid #967746}
 </style>
 </head>
 <body>
@@ -372,7 +373,7 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
     </div>
   </div>
   <div class="top-controls">
-    <div class="day-box">纪元第 <span id="dayNum">1</span> 天<span id="phase"></span></div>
+    <div class="day-box"><span>纪元第 <span id="dayNum">1</span> 天</span><span role="button" id="phase"></span></div>
     <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">度过今日 (Space)</button>
     <button onclick="focusHex(0,0)">定位圣树(0,0)</button>
     <button onclick="openSaveModal()">存档</button>
@@ -673,7 +674,7 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
     </div>
   </div>
 </div>
-
+<div id="firmament" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="skyHead"><article><canvas id="skyImage" width="900" height="354" aria-hidden="true"></canvas><div id="skyStamp"></div><h2 id="skyHead"></h2><p id="skyStory"></p><small>─　天象影响　─</small><ul id="skyBenefits"></ul><footer><button type="button" onclick="dismissSky()">继续纪元</button></footer></article></div>
 <script>
 
 /* 01 · 基础常量与坐标 */
@@ -1296,7 +1297,8 @@ function markVisionDisk(cq,cr,radius,who=null){
 }
 
 /* 06 · 属性、SAN 与能力结构 */
-function calcCharSpeed(c) {
+function calcCharSpeed(c){return skyInt(c,baseSpeed(c),'speed')}
+function baseSpeed(c){
   const h = c.trunk.height;
   if (h < 35) return 1; // 低级别严格为 1
   const aff = Math.min(1.0, Math.max(0.15, c.speedAffinity || 0.45));
@@ -1304,7 +1306,8 @@ function calcCharSpeed(c) {
   return Math.min(33, Math.max(1, 1 + Math.floor(32 * Math.pow(ratio, 0.72) * aff)));
 }
 
-function calcCharVision(c) {
+function calcCharVision(c){return skyInt(c,baseView(c),(c.q||c.r)&&skyMod('fog')!==1?'fog':'view')}
+function baseView(c){
   const h = c.trunk.height;
   if (h < 30) return 1; // 低级别严格为 1
   const aff = Math.min(1.0, Math.max(0.15, c.visionAffinity || 0.45));
@@ -1395,6 +1398,7 @@ function closeCourse(c,p,status){
   history.unshift({name,grade,recipe,usage,pharmacopoeia,maxDays,daysLeft,daysUsed:(+past?.daysUsed||0)+elapsed,[status]:true});
 }
 function prepareWorld(world){
+ensureHeavens(world);
   world.respawnTimers??={};world.populatedChunks??={};world.explored??={};world.squads??=[];
   const store=world.mother;
   store.itemSeq=store.materials.reduce((v,m)=>/^m\d+$/.test(m.uid)?Math.max(v,Number(m.uid.slice(1))):v,Number.isSafeInteger(store.itemSeq)?store.itemSeq:0);
@@ -1427,7 +1431,7 @@ function applyKillShock(c, enemyPower, myPower, fled) {
     pct = 0.30 - 0.29 * t;
     days = 5 + Math.floor(Math.random() * 16);
   }
-  var used = applyStabShock(c, pct, days);
+  var used = applyStabShock(c, pct*skyMod("shock"), days);
   if (used > 0) {
     addLog(" 【" + (fled ? "溃逃余震" : "战后余震") + "】「" + c.name + "」SAN值骤降 " + Math.round(used * 100) + "%，预计 " + days + " 天恢复。", "danger");
   }
@@ -1436,10 +1440,10 @@ function applyKillShock(c, enemyPower, myPower, fled) {
 }
 
 function san(c){return Math.round(effectiveSan(c))}
-function sanRisk(n){return Math.min(1,Math.max(0,(56-n)/12))}
+function sanRisk(n){return Math.min(1,Math.max(0,(56-n)/12*skyMod('risk')))}
 function dailyLoss(c){let n=san(c);if(n<45)return true;if(n>55||c.sanDay===G.day)return false;c.sanDay=G.day;let h=0;for(let ch of String(c.id))h=Math.imul(31,h)+ch.charCodeAt(0)|0;return atlasHash(h,G.day,G.mapSettings.seed)/4294967296<sanRisk(n)}
 function sanLabel(n){return n<45?'失控':n<=55?'失控临界':n<65?'极度危险':n<75?'精神不稳':n<90?'尚可维持':n<=110?'稳定':n<=125?'高度稳定':n<140?'趋于固化':n<=150?'固化临界':'精神固化'}
-function sanCard(c){const n=san(c),color=n<=55?'#ff666a':n<75?'#ffac68':n<90?'#ead395':n<=125?'#88e4bf':'#c7a2ff';return `<details class="san"><summary style="color:${color}">SAN值 <b>${n}</b> · ${c.lignified?'精神固化':sanLabel(n)}</summary><div>基础 ${Math.round(baseSan(c))}　永久损伤 ${+(100*(c.permStabPct||0)).toFixed(1)}%　临时损伤 ${+(100*stabPenalty(c)).toFixed(1)}%（${c.stabDebuff?.leftDays||0} 日）<br>按当前状态，每日失控概率 ${+(100*sanRisk(n)).toFixed(2)}%。</div></details>`}
+function sanCard(c){const n=san(c),color=n<=55?'#ff666a':n<75?'#ffac68':n<90?'#ead395':n<=125?'#88e4bf':'#c7a2ff';return `<details class="san"><summary style="color:${color}">SAN值 <b>${n}</b> · ${c.lignified?'精神固化':sanLabel(n)}</summary><div>基础 ${Math.round(baseSan(c))}　永久损伤 ${+(100*(c.permStabPct||0)).toFixed(1)}%　临时损伤 ${+(100*stabPenalty(c)).toFixed(1)}%（${Math.ceil(c.stabDebuff?.leftDays||0)} 日）<br>按当前状态，每日失控概率 ${+(100*sanRisk(n)).toFixed(2)}%。</div></details>`}
 function checkLowStability(c){if(!G.chars.includes(c))return;const n=san(c),level=n<=55?2:n<75?1:n>=140?3:0;if(level&&level!==c.warnBand&&!c.lignified)addLog('【'+sanLabel(n)+'】'+c.name+' 的 SAN值为 '+n+'。'+(level===2?'今日结束时有失控危险，请尽快恢复。':level===3?'超过 150 将永久固化。':'请留意精神负担。'),'danger');c.warnBand=level;}
 function integrity(b){return Math.round(structureRatio(b.diameter,b.length)*4000*1e8)/1e8}
 function capable(b){return integrity(b)>=50}
@@ -1453,7 +1457,7 @@ function fieldSkills(c){return c.trunk.name+'（'+c.trunk.desc+'）'+c.branches.
 function masteryEligible(b){return !!b&&(b.type==='β'||b.type==='δ');}
 
 function masteryGain(myPower,enemyPower){const ratio=Math.max(0,Number(myPower)||0)/Math.max(1e-9,Number(enemyPower)||0);const t=Math.max(0,Math.min(1,(3-ratio)/2));const base=1+19*(t*t*(3-2*t));return Number(Math.max(1,Math.min(20,base+(Math.random()*2-1))).toFixed(1));}
-function grantVictoryMastery(c,myPower,enemyPower){if(!c||!Array.isArray(c.branches))return;for(const b of c.branches){if(!capable(b)||!masteryEligible(b)||masteryPct(b)>=100)continue;const m=setMastery(b,masteryPct(b)+masteryGain(myPower,enemyPower));if(m>=100)addLog(' 「'+c.name+'」已完全掌握能力【'+b.code+' '+b.name+'】。','mystic');}}
+function grantVictoryMastery(c,myPower,enemyPower){if(!c||!Array.isArray(c.branches))return;for(const b of c.branches){if(!capable(b)||!masteryEligible(b)||masteryPct(b)>=100)continue;const m=setMastery(b,masteryPct(b)+skyMod('master')*masteryGain(myPower,enemyPower));if(m>=100)addLog(' 「'+c.name+'」已完全掌握能力【'+b.code+' '+b.name+'】。','mystic');}}
 
 function calcTotalCP(c) {
   let sum = c.trunk.height * 0.5;
@@ -1488,7 +1492,7 @@ function branchGrowTick(c) {
       var _hr = Math.min(0.045, (Number(c.trunk.height) || 1) / 1000 * 0.006);
       var d = Math.max(0.03, parentLenOf(c, b) * (0.015 + _hr));   /* 大树新枝长得更快，约 15~44 天到顶 */
     const beforeLen=b.length;
-      b.length = Number(Math.min(cap, Number(b.length) + d).toFixed(3));
+      b.length = Number(Math.min(cap, Number(b.length) + d*skyMod('branch')).toFixed(3));
     const oldRatio=Number(b.diameter)/Math.max(.000001,beforeLen);if(!b.stabTarget)b.stabTarget=oldRatio*100;
     b.diameter=+(b.length*Math.max(oldRatio,(b.stabTarget-(b.wound||0)/40)/100)).toFixed(10);
 
@@ -1537,12 +1541,12 @@ function initRoot(c,w){
  c.toxinLoss??=0;
 }
 function rootGoal(c,L=totalLeafCap(c)){return (5+2.5*Math.sqrt(Math.max(1,c.trunk.height))+.65*Math.sqrt(L))*(c.root?.talent||1)}
-function rootTick(c,wave=.85+.3*Math.random(),L){
- if(c.root)c.root.depth+=Math.max(0,rootGoal(c,L)-c.root.depth)*.03*wave;
+function rootTick(c,wave=.85+.3*Math.random(),L,ahead=0){
+ if(c.root)c.root.depth+=Math.max(0,rootGoal(c,L)-c.root.depth)*.03*wave*skyMod('root',ahead);
 }
-function leafRegenRate(c,L=totalLeafCap(c)){
+function leafRegenRate(c,L=totalLeafCap(c),ahead=0){
  const d=Math.max(0,c.root?.depth??10);
- return L*.4/(1+Math.sqrt(L/1000))*(.90+.20*d/(d+30))*(c.q===0&&c.r===0?1:.9);
+ return L*.4/(1+Math.sqrt(L/1000))*(.90+.20*d/(d+30))*skyMod('regen',ahead)*(c.q===0&&c.r===0?1:.9*skyMod('field',ahead));
 }
 function regenLeaves(c,amount){
  const rows=[];let missing=0;
@@ -1633,12 +1637,12 @@ function checkUsurpationAndStability(c,atDusk=false) {
 }
 
 /* 07 · 成长、训练与共同研究 */
-function wound(c,ratio,result){let span=result==='char_flee'||result==='char_dead'?[3,8]:result==='monster_flee'?[0,1]:ratio>=3?null:ratio>=1.6?[0,1]:ratio>=1?[1,3]:[2,5];if(!span)return;let pool=c.branches.filter(b=>result==='char_flee'||result==='char_dead'||(capable(b)&&masteryPct(b)>0));if(!pool.length)return;const b=pool[randInt(0,pool.length-1)],s=integrity(b),loss=+rand(...span).toFixed(2);b.diameter=+(b.length*Math.max(0,s-loss)/4000).toFixed(10);b.wound=+(Math.max(0,((b.stabTarget||s/40)*40-integrity(b)))).toFixed(7);if(s>=50&&!capable(b)&&integrity(b)>=33)addLog('【失效】'+c.name+' · '+b.name,'danger');sever(c)}
+function wound(c,ratio,result){let span=result==='char_flee'||result==='char_dead'?[3,8]:result==='monster_flee'?[0,1]:ratio>=3?null:ratio>=1.6?[0,1]:ratio>=1?[1,3]:[2,5];if(!span)return;let pool=c.branches.filter(b=>result==='char_flee'||result==='char_dead'||(capable(b)&&masteryPct(b)>0));if(!pool.length)return;const b=pool[randInt(0,pool.length-1)],s=integrity(b),loss=+(rand(...span)*skyMod('wound')).toFixed(2);b.diameter=+(b.length*Math.max(0,s-loss)/4000).toFixed(10);b.wound=+(Math.max(0,((b.stabTarget||s/40)*40-integrity(b)))).toFixed(7);if(s>=50&&!capable(b)&&integrity(b)>=33)addLog('【失效】'+c.name+' · '+b.name,'danger');sever(c)}
 function fieldReport(group,outcome,cp,enemyPower){const living=[...new Set(group.filter(c=>G.chars.includes(c)))];const R=cp/Math.max(.0001,enemyPower),t=Math.min(1,Math.max(0,(3-R)/2)),mul={kill:1,monster_flee:.6,char_flee:.4,char_dead:.4}[outcome]||0;
  for(const c of living){wound(c,R,outcome);for(const p of living){if(p===c||p.q!==c.q||p.r!==c.r)continue;const study=c.study??={};const a=study[p.id]??={fights:0,wins:0,hard:0,days:0,combat:0,work:0,learned:[]};a.fights++;if(outcome==='kill'){a.wins++;if(R<=1.5)a.hard++}a.combat=Math.min(70,+(a.combat+mul*Math.min(10,Math.max(2,2+8*t*t*(3-2*t)+rand(-.5,.5)))).toFixed(1));}}}
 function progress(a){return Math.min(100,+(a.combat+a.work).toFixed(1))}
 function researchPanel(c){const roster=G.chars.filter(p=>c.study?.[p.id]);if(!roster.length)return '';return '<details class="san"><summary>共同研究 · '+roster.length+' 名同伴</summary>共同作战满 3 次后，同格冥想至少 3 日。每日优先研究进度最高的同伴。'+roster.map(p=>{const a=c.study[p.id];return `<div class="doc-box">${esc(p.name)}　${progress(a)}%<br>共战 ${a.fights} 次 · 击杀 ${a.wins} 次 · 强敌 ${a.hard} 次 · 研究 ${a.days} 日<progress max="100" value="${progress(a)}"></progress>${a.learned.length?'已领悟 '+esc(a.learned.join('、')):''}</div>`}).join('')+'</details>'}
-async function researchDay(){const seated=c=>!c.lignified&&c.mode==='meditate'&&!getSquadOf(c)?.pending;for(const c of [...G.chars]){if(!seated(c)||c.studyDay===G.day)continue;let peers=G.chars.filter(p=>p!==c&&p.mode==='meditate'&&p.q===c.q&&p.r===c.r&&!getSquadOf(p)?.pending&&c.study?.[p.id]?.fights>=3).sort((a,b)=>progress(c.study[b.id])-progress(c.study[a.id]));if(!peers.length)continue;const p=peers[0],a=c.study[p.id];c.studyDay=G.day;if(progress(a)<100||a.days<3){a.days++;a.work=Math.min(100,+(a.work+rand(4,6)).toFixed(1));}if(progress(a)>=100&&a.days>=3&&canAddBranch(c,'γ')){const name=await aiGenerateGammaBranch(c,p);if(name){a.learned.push(name);a.combat=a.work=a.days=0;}}}}
+async function researchDay(){const seated=c=>!c.lignified&&c.mode==='meditate'&&!getSquadOf(c)?.pending;for(const c of [...G.chars]){if(!seated(c)||c.studyDay===G.day)continue;let peers=G.chars.filter(p=>p!==c&&p.mode==='meditate'&&p.q===c.q&&p.r===c.r&&!getSquadOf(p)?.pending&&c.study?.[p.id]?.fights>=3).sort((a,b)=>progress(c.study[b.id])-progress(c.study[a.id]));if(!peers.length)continue;const p=peers[0],a=c.study[p.id];c.studyDay=G.day;if(progress(a)<100||a.days<3){a.days++;a.work=Math.min(100,+(a.work+rand(4,6)*skyMod('study')).toFixed(1));}if(progress(a)>=100&&a.days>=3&&canAddBranch(c,'γ')){const name=await aiGenerateGammaBranch(c,p);if(name){a.learned.push(name);a.combat=a.work=a.days=0;}}}}
 
 function trainingFactor(grade, score) {
   /* S 型曲线：以 sigmoid 归一化，中点与陡峭度按魔药等级设定 */
@@ -1707,7 +1711,7 @@ async function fixBranchText(c, b) {
 async function trainTick(c) {
   if (!c || c.lignified) { if (c) c.mode = "meditate"; return; }
   // 每次只计三分之一；余数随角色保存，避免整数取整造成长期误差。
-  const thirds=leafCostBase(c)+(c.trainingRemainder||0),need=Math.floor(thirds/3);
+  const thirds=leafCostBase(c)*skyMod('drain')+(c.trainingRemainder||0),need=Math.floor(thirds/3);
   if (totalLeaves(c).cur < need) {
     c.mode = "meditate"; c.resumeTrain = true;
     addLog(c.name+'力量不足，转入冥想。','normal');
@@ -1719,6 +1723,7 @@ async function trainTick(c) {
   var compat = (c.activePotion?.grade!=='N' && c.activePotion && c.activePotion.appliedCompat) ? c.activePotion.appliedCompat : null;
   var fac = 0.6;
   if (compat) fac = trainingFactor(c.activePotion.grade, Number(compat.score) || 0);
+ if(fac>1)fac=1+(fac-1)*skyMod('compat');
   /* 维持稳定所需的直径增量 = 直径 × 当日长高量 ÷ 高度；factor 1.0 即刚好持平 */
   /* 锤炼强度只由「这瓶药每天拔多高」与契合度决定，与树有多高无关：
      这样在任何高度，临界契合度都是同一条线（f=1 时稳定度收敛到 1.8） */
@@ -1730,6 +1735,7 @@ async function trainTick(c) {
   }
   var tGain = Math.max(0.0001, C * fac * (1 + (Math.random() * 2 - 1) * 0.04));
   var bGain = Math.max(0.00002, tGain * 0.28);
+ tGain*=skyMod('train');bGain*=skyMod('repair');
   c.trunk.diameter = Number((c.trunk.diameter + tGain).toFixed(5));
   for (var i = 0; i < c.branches.length; i++) {
     var bb = c.branches[i];
@@ -1754,7 +1760,7 @@ async function maybeSproutNatural(c) {
   c.lastSproutCheck = G.day;
   const parent=pickBranchParent(c);
   if(parent===undefined)return;
-  if(Math.random()>sproutChance(c,parent))return;
+  if(Math.random()>Math.min(1,sproutChance(c,parent)*skyMod('sprout')))return;
   setBusy(true,c.name+"正在研习新能力……");
   try {
     var lf = totalLeaves(c);
@@ -1938,7 +1944,7 @@ function flowerCPOf(b) {
   var base = calcBranchCP(b);
   var cap = base * Math.max(0, Math.min(0.8, Number(b.flowerCapPct) || 0));
   var per = (cap / Math.max(1, maxFlowersOf(b))) * (Number(b.flowerUnitJitter) || 1);
-  return Number(Math.min(cap, per * open).toFixed(2));
+  return Number((Math.min(cap, per * open)*skyMod('flower')).toFixed(2));
 }
 
 async function buildFlowerSpecies(c, b) {
@@ -1984,7 +1990,7 @@ async function flowerTick(c) {
       }
     }
     if (b.flowerBud === 0 && (Number(b.flowerOpen) || 0) < capN && G.day >= (Number(b.flowerCooldownDay) || 0)
-        && leafRatio >= 0.45 && value >= 60 && value <= 130 && G.day % 3 === 0 && Math.random() < 0.24) {
+        && leafRatio >= 0.45 && value >= 60 && value <= 130 && G.day % 3 === 0 && Math.random() < Math.min(1,.24*skyMod('bud'))) {
       if (!b.flowerSpecies || !b.flowerSpecies.ai) await buildFlowerSpecies(c, b);
       var room = capN - (Number(b.flowerOpen) || 0);
       b.flowerBud = Math.min(room, randInt(1, 2));
@@ -2880,10 +2886,10 @@ async function handleBrewPotion() {
   }
   if(world!==G||new Set(selectedMats).size!==selectedMats.length)return;
 
-  const rolledGrade = rollGradeFromOdds(previewOdds);
+  const rolledGrade = rollGradeFromOdds(skyOdds(previewOdds));
   const stock=selectedStock(),usedNames=stock.map(m=>m.name);
 
-  const savedOdds = { ...previewOdds };
+  const savedOdds = { ...skyOdds(previewOdds) };
 
   setBusy(true,"正在炼制魔药……");
   try {
@@ -3212,7 +3218,7 @@ function absorbCorpses() {
     usedForHeal++;
   }
   const remain = total - usedForHeal;
-  const gain = Number((perCorpseNut * remain).toFixed(2));
+  const gain = Number((perCorpseNut * remain*skyMod('corpse')).toFixed(2));
   G.mother.nutrients = Number((G.mother.nutrients + gain).toFixed(2));
 
   let made = 0;
@@ -3307,7 +3313,7 @@ function winChance(a,b){
 function localResult(cp,power,roll=Math.random(),second=Math.random()){
  const p=winChance(cp,power);if(!cp&&!power)return 'stalemate';
  if(roll<p){const r=cp/power;return second<(r<1?.50:r<1.5?.65:r<2?.75:r<3?.85:r<5?.95:1)?'kill':'monster_flee';}
- const r=power/cp;return second<(r<.5?.01:r<1?.02:r<1.5?.05:r<2?.10:r<3?.20:r<5?.35:r<10?.55:.8)?'char_dead':'char_flee';
+ const r=power/cp;return second<Math.min(1,skyMod('death')*(r<.5?.01:r<1?.02:r<1.5?.05:r<2?.10:r<3?.20:r<5?.35:r<10?.55:.8))?'char_dead':'char_flee';
 }
 async function adjudicate({members,team,enemy,isBoss,cp,enemyPower,limit,open}) {
  const lead=members[0];let outcome=localResult(cp,enemyPower);
@@ -3342,12 +3348,12 @@ function payCombatCost({members,team,cp,enemyPower,limit},result) {
       remaining-=used;
       if (used) addLog(`【极限能力】${m.name}施展了 ${used} 次。`,'mystic');
     }
-    consumeLeaves(m,Math.max(team?2:4,Math.round(leafCostBase(m)*multiplier/share)));
+const fee=Math.max(team?2:4,Math.round(leafCostBase(m)*multiplier/share));consumeLeaves(m,Math.max(1,Math.round(fee*skyMod('fight')*(m.mode==='guard'?skyMod('defense'):1))));
   }
 }
 function collectSpecimen(enemy,escaped=false) {
   if (escaped&&!looseDrop(enemy)) return;
-  addMaterialToMother(enemy.dropMat,enemy.matDesc,1,enemy.name);
+const qty=escaped?1:skyMod('loot');addMaterialToMother(enemy.dropMat,enemy.matDesc,Math.floor(qty)+(qty%1&&Math.random()<qty%1?1:0),enemy.name);
   addLog(escaped?`逃走的${enemy.name}遗落了「${enemy.dropMat}」。`:`【收取】从${enemy.name}的遗骸上取得「${enemy.dropMat}」。`,'good');
 }
 function escapeCell(enemy){
@@ -3416,8 +3422,8 @@ if(foughtToday.has(enemy))return 'stalemate';
   if(!G.chars.includes(c)) return 'char_dead';
   const {team,members}=combatParty(c);
   if(!members.length) return 'char_dead';
-  const cp=team?squadPower(team)*(1+guardBonusSquad(team)):calcTotalCP(c)*(1+guardBonus(c));
-  const enemyPower=isBoss?calcTotalCP(enemy):enemy.power;
+  const cp=skyMod('own')*guardSky(c)*(team?squadPower(team)*(1+guardBonusSquad(team)):calcTotalCP(c)*(1+guardBonus(c)));
+  const enemyPower=skyMod('foe')*(isBoss?calcTotalCP(enemy):enemy.power);
   const open=members.reduce((s,m)=>s+totalOpenFlowers(m),0);
   const battle={team,members,enemy,isBoss,cp,enemyPower,open,limit:flowerBudget(open,enemyPower,cp)};
   setBusy(true,(team?.name||c.name)+"与"+enemy.name+"交战中……");
@@ -3526,7 +3532,7 @@ function replenish(m,amount){
   for(const b of m.branches)b.leaves=Math.min(b.maxLeaves,b.leaves+amount);
 }
 function exhausted(mem){return mem.some(m=>totalLeaves(m).cur<stepCost(m));}
-function canDrill(m){const lf=totalLeaves(m);return !m.lignified&&lf.max>0&&lf.cur>=Math.floor((leafCostBase(m)+(m.trainingRemainder||0))/3);}
+function canDrill(m){const lf=totalLeaves(m);return !m.lignified&&lf.max>0&&lf.cur>=Math.floor((leafCostBase(m)*skyMod('drain')+(m.trainingRemainder||0))/3);}
 function setPoints(unit,n){
   unit.ap=n;
   if(unit.members)for(const m of walkers(unit))m.ap=n;
@@ -3562,14 +3568,14 @@ if(boss){const res=await resolveCombatByAI(p,boss,true);if(res!=='kill'&&res!=='
   await populateMonstersNear(p.q,p.r,Math.min(6,unitVision(unit)+2));
 }
 function unitVision(u){return u.members?squadVision(u):calcCharVision(u);}
-function stepCost(m){return Math.max(1,Math.round(leafCostBase(m)*.02));}
+function stepCost(m,ahead=0){return skyInt(m,Math.max(1,Math.round(leafCostBase(m)*.02)),'cost',1,ahead)}
 function huntTarget(u,p,speed){
   const vision=unitVision(u),cp=u.members?squadPower(u):calcTotalCP(u);
   let nearest=null,best=Infinity;
   for(const key in G.monsters){
     if(!visibleSet.has(key))continue;
     const m=G.monsters[key],d=torusHexDist(p.q,p.r,m.q,m.r);
-    if(d<=vision&&m.power<=cp*1.25&&d<best){best=d;nearest=m;}
+    if(d<=vision&&m.power*skyMod('foe')<=cp*skyMod('own')*1.25&&d<best){best=d;nearest=m;}
   }
   if(nearest)return nearest;
   if(!Array.isArray(u.exploreHeading)||Math.random()<.22)u.exploreHeading=HEX_DIRS[randInt(0,5)];
@@ -3580,7 +3586,7 @@ async function unitDay(u){
   const mem=liveMembers(u),p=mem[0];
   if(!p)return;
   const speed=marchSpeed(u),home=!p.q&&!p.r;
-  const rest=()=>mem.forEach(m=>regenLeaves(m,leafRegenRate(m)));
+  const rest=()=>mem.forEach(m=>regenLeaves(m,leafRegenRate(m)*(u.mode==='meditate'?skyMod('med'):1)));
 if(u.members&&u.mode==='train'&&!mem.every(canDrill)){setOrder(u,'meditate');u.resumeTrain=true;}
 if(u.mode==='explore'&&(exhausted(mem)||mem.some(m=>{const a=totalLeaves(m);return a.max>0&&a.cur/a.max<.2;}))){
     setOrder(u,'meditate');u.resumeHunt=true;
@@ -3698,13 +3704,13 @@ function marchInfo(u,dest){
  const mem=walkers(u),p=mem[0];if(!p)return null;
  const dist=torusHexDist(p.q,p.r,dest.q,dest.r),speed=marchSpeed(u);
  if(!dist)return null;
-const sims=mem.map(m=>({trunk:m.trunk,root:{...m.root,depth:m.root?.depth??10},cost:stepCost(m),...totalLeaves(m)}));
+const sims=mem.map(m=>({actor:m,base:baseSpeed(m),trunk:m.trunk,root:{...m.root,depth:m.root?.depth??10},cost:stepCost(m),...totalLeaves(m)}));
  if(sims.some(s=>s.max<s.cost))return null;
  let days=0,left=dist;const path=marchPath(p,dest);
- while(left>0){days++;const pos=path[dist-left];let strides=Math.min(left,speed);
- for(const s of sims){rootTick(s,1,s.max);strides=Math.min(strides,Math.floor(s.cur/s.cost));}
+ while(left>0){days++;const pos=path[dist-left];let strides=Math.min(left,...sims.map(s=>skyInt(s.actor,s.base,'speed',1,days)));
+ for(const s of sims){rootTick(s,1,s.max,days);s.cost=stepCost(s.actor,days);strides=Math.min(strides,Math.floor(s.cur/s.cost));}
  if(strides>0){left-=strides;for(const s of sims)s.cur-=strides*s.cost;}
- else for(const s of sims){s.q=pos.q;s.r=pos.r;const n=Math.round(leafRegenRate(s,s.max));if(!n&&s.cur<s.cost)return null;s.cur=Math.min(s.max,s.cur+n);}
+ else for(const s of sims){s.q=pos.q;s.r=pos.r;const n=Math.round(leafRegenRate(s,s.max,days));if(!n&&s.cur<s.cost&&days>=(G.worldPhenomena?.daysRemaining||0))return null;s.cur=Math.min(s.max,s.cur+n);}
  }
 
 
@@ -3790,7 +3796,7 @@ function squadSynergy(sq) {
   var base = (sq.ai && sq.ai.synergy) || 1;
   var days = Number(sq.days) || 0;
   var train = Number(sq.trainBonus) || 0;
-  return Math.min(10, Number((base * (1 + days * 0.01) + train).toFixed(3)));
+  return Math.min(10, Number((1+(base*(1+days*.01)+train-1)*(base*(1+days*.01)+train>1?skyMod('team'):1)).toFixed(3)));
 }
 function squadPower(sq) { return squadBaseCP(sq) * squadSynergy(sq); }
 
@@ -4030,7 +4036,7 @@ async function squadDaily(sq) {
 }
 
 async function siege(enemy,isBoss){
- const defenders=combatUnits(0,0),power=isBoss?calcTotalCP(enemy):enemy.power;
+ const defenders=combatUnits(0,0),power=skyMod('foe')*(isBoss?calcTotalCP(enemy):enemy.power);
  if(defenders.length){const res=await resolveCombatByAI(defenders[randInt(0,defenders.length-1)],enemy,isBoss);
  if(['kill','monster_flee','stalemate'].includes(res))return;}
  if(!Number.isFinite(power)||power<0)throw Error('战力数据异常');
@@ -4045,7 +4051,7 @@ async function siege(enemy,isBoss){
           }
 }
 async function advanceDay() {
-  if (!G || G.gameOver || isBusy) return;
+  if (!G || G.gameOver || G.worldPhenomena?.notice || isBusy) return;
   if (!canAdvance()) {
     const pend=pendingUnits();
     if (pend.length > 0) {
@@ -4065,7 +4071,7 @@ foughtToday=new WeakSet();
 
   try {
     G.day += 1;
-    atlasInit();skyAdvance();
+    atlasInit();skyAdvance();rebuildVision();
     resetDailyAP();
     const actedSquads=new Set();
     /* 记录当日快照，便于观察每天到底有没有长 */
@@ -4090,10 +4096,10 @@ foughtToday=new WeakSet();
     }
     /* 母树每日自然修复 0.5 */
     if (G.mother && G.mother.hp < G.mother.maxHp) {
-      G.mother.hp = Number(Math.min(G.mother.maxHp, G.mother.hp + 0.5).toFixed(2));
+      G.mother.hp = Number(Math.min(G.mother.maxHp, G.mother.hp + 0.5*skyMod('tree')).toFixed(2));
     }
     /* 时间驱动野怪：不依赖探索，每天有概率在离城 5~15 格刷 1~2 只 */
-    if (Math.random() < 0.10) {
+    if (Math.random() < Math.min(1,.1*skyMod('spawn'))) {
       const wild = [];
       for (let wi = 0; wi < 2; wi++) {
         let wq = 0, wr = 0, ok = false;
@@ -4124,9 +4130,10 @@ foughtToday=new WeakSet();
 
       // Fruit countdown → 成熟自动入库
       for (const b of c.branches) {
+if(b.flowerCooldownDay>=G.day)b.flowerCooldownDay=Math.max(G.day,b.flowerCooldownDay-(skyMod('cool')-1));
         if(!capable(b))continue;
         if (b.fruitState === "孕育中") {
-          b.fruitDaysLeft = Math.max(0, b.fruitDaysLeft - 1);
+          b.fruitDaysLeft = Math.max(0, b.fruitDaysLeft - skyMod('fruit'));
           if (b.fruitDaysLeft === 0) {
             b.fruitState = "已成熟";
             b.fruitCount = 1;
@@ -4154,7 +4161,7 @@ foughtToday=new WeakSet();
           if (!isFinite(hdBase)) hdBase = 1.0;
           p.hidden.daily_height_delta = hdBase;
         }
-        let hd = hdBase * (1 + (Math.random() * 2 - 1) * 0.03);   /* 每日药性有 ±3% 的自然波动 */
+        let hd = hdBase * skyMod('pot') * (1 + (Math.random() * 2 - 1) * 0.03);   /* 每日药性有 ±3% 的自然波动 */
         c.trunk.height = Math.max(1.0, Number((c.trunk.height + hd).toFixed(4)));
         /* 粗度不受魔药影响，只由训练提供 */
         if(!checkUsurpationAndStability(c))continue;
@@ -4169,7 +4176,7 @@ foughtToday=new WeakSet();
         }
       }
       if (c.stabDebuff) {
-        c.stabDebuff.leftDays = Math.max(0, (Number(c.stabDebuff.leftDays) || 0) - 1);
+        c.stabDebuff.leftDays = Math.max(0, (Number(c.stabDebuff.leftDays) || 0) - skyMod('heal'));
         if (c.stabDebuff.leftDays <= 0) c.stabDebuff = null;
       }
       rootTick(c);
@@ -4214,7 +4221,7 @@ foughtToday=new WeakSet();
 if(foughtToday.has(m))continue;
 const here=combatUnits(m.q,m.r)[0];if(here&&(m.q||m.r)){await resolveCombatByAI(here,m,false);continue;}
 if(m.raid)continue;
-      const mVis = Math.max(0, Number(m.vision) || 0);
+const mVis=skyInt(m,Math.max(0,Number(m.vision)||0),'mview',0);
 
       const wanderOne = () => {
         const dirs = HEX_DIRS.slice().sort(() => Math.random() - 0.5);
@@ -4253,13 +4260,14 @@ if(m.raid)continue;
       let charCP = calcTotalCP(nearestChar);
       const team=getSquadOf(nearestChar);
       if(team)charCP=squadPower(team);
+charCP*=skyMod('own')*guardSky(nearestChar);
 
       let nextPos = null;
       
-      if (m.power >= charCP * 0.95) {
+      if (m.power*skyMod('foe') >= charCP * 0.95) {
         // 怪物自觉占优或凶性大发 -> 主动追击猎物
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, false);
-      } else if (m.power < charCP * 0.35 && Math.random() < 0.4) {
+      } else if (m.power*skyMod('foe') < charCP * 0.35 && Math.random() < 0.4) {
         // 只有明显弱小的怪物才会逃跑，且不是每次都逃
         nextPos = stepToroidalToward(m.q, m.r, nearestChar.q, nearestChar.r, true);
       } else if (Math.random() < 0.3) {
@@ -4304,7 +4312,7 @@ if(victims.length)await resolveCombatByAI(victims[0],cm,false);
       const rm = G.monsters[rk];
 if(!rm||foughtToday.has(rm))continue;
       const rd = torusHexDist(rm.q, rm.r, 0, 0);
-      if (!rm.raid && rd <= 30 && Math.random() < 0.025) {
+      if (!rm.raid && rd <= 30 && Math.random() < Math.min(1,.025*skyMod('raid'))) {
         rm.raid = true;
         addLog(" 城邦外围的【" + rm.name + "】循着圣树根系的气味，向 (0, 0) 逼近。", "danger");
       }
@@ -4420,15 +4428,124 @@ if(!bs.q&&!bs.r){await siege(bs,true);if(G.gameOver)break;continue;}
 
 /* 17 · 异常地理志与生成队列 */
 /* 失落地理志：种子地块、发现、独立的世界档案 */
-const skyNames=['灰昼','薄暮','永夜','苍白之月','血月','黑日','黄金雨','群星错位','无光之日'],skyText=['铅灰的云层渐渐散开，天际重新有了微光。','地平线上只剩一线旧金。','夜色沉降，残星藏进了林间。','月色冷白，万物投下两道影子。','一轮赤月从地平线下升起。','黑色的日轮遮住了天光。','细小的金屑如雨落下。','群星偏离了古老的星图。','万籁俱寂，远处的光尽数熄灭。'];
+const heavens=[null,
+['日食','月影掠过太阳。光从黑色圆盘的边缘一粒粒漏下，在树叶间投出成片的弯月。','ffcb79',{view:-15,mview:-25,med:15,bud:-10}],
+['月食','弧形暗影漫过月面。最后一寸银光熄灭时，湖底浮起一轮铜色的月亮。','ed926e',{train:15,study:15,heal:10,field:-10}],
+['极光','翠绿的光幕从北方垂下。紫色的细丝轻轻摆动，林海也跟着起伏。','69edc5',{regen:15,root:20,branch:10,view:15}],
+['流星雨','星火从夜空中的一点迸出。最亮的几颗在山脊上方碎裂，留下久久不散的银痕。','b8dcff',{speed:15,cost:-15,sprout:15,master:20}],
+['苍白之月','月面失去了所有纹理。每个人脚下都有两道影子，其中一道总是慢上半步。','e6f5ff',{train:25,repair:30,med:25,shock:15}],
+['血月','月面深处的赤色纹路随心跳舒张。荒野深处，一阵又一阵低吼应声而起。','ff5457',{foe:30,raid:80,loot:50,master:40,shock:20}],
+['双日凌空','另一颗太阳从西方升起。两道炽热的光在圣树顶端相遇，枝头的嫩芽顷刻舒展。','ffe08a',{pot:35,branch:30,view:25,regen:-20,cost:20}],
+['逆行星群','半数星辰开始逆行。新旧星轨相交之处，浮现出失传已久的几何图样。','9ebfff',{study:40,master:35,sprout:25,drain:15}],
+['永夜','黎明未至。地平线上那一线金色始终没能越过山脊，林间的眼睛却越来越亮。','7994e9',{view:-30,mview:30,field:-25,guard:25,loot:40}],
+['黑日','太阳依然高悬。它缓慢吸去群山和树木的颜色，连星光也向那漆黑的边沿弯去。','df8543',{regen:-40,foe:25,tree:-60,view:-35,guard:40}],
+['猩红日蚀','赤色天体覆上日面，火舌在边沿反复卷起。荒野中的兽群一齐转向城邦。','ff423d',{own:25,foe:45,fight:-30,loot:100,raid:120,death:35}],
+['三月同辉','银白、幽蓝与淡紫的月亮彼此环绕。三道月光依次拂过枝头，花苞悄然绽开。','c9abff',{bud:70,fruit:60,cool:50,regen:35}],
+['紫金星环','一条横贯天穹的星环自海面升起。炼金炉中，多年不化的沉淀映出了紫金色的光。','e9af64',{UR:75,SSR:50,N:-40,pot:30,compat:25}],
+['破碎之月','一道白金色裂缝切开了月亮。散开的月岩仍守在原先的位置，细小碎片绕着空隙飞行。','f4dcb5',{wound:50,repair:75,corpse:80,sprout:60,heal:-25}],
+['无光之日','最后一颗星辰熄灭。城外只剩风声，归途的尽头还亮着圣树的微光。','6979ad',{fog:-70,field:-65,cost:80,raid:180,foe:40,city:75}],
+['天穹裂隙','裂隙的另一侧也有星空。那些遥远的星辰如今近在咫尺，山脊上的旅人伸手便可触及。','bf87ff',{view:80,speed:60,cost:-40,shock:50,study:100}],
+['九星连珠','九颗颜色各异的星辰连成一线。光沿着星列逐一传递，直到众人的呼吸也合上了节拍。','fbda92',{train:80,master:120,study:120,team:30,drain:-40}],
+['倒悬银河','星河自天顶倾泻，亿万星屑汇成的瀑布没入地平线。树根深处传来奔流的回声。','97e8ff',{root:150,branch:100,regen:80,fruit:100,bud:100}],
+['日月交叠','日月同居一处，彼此透过对方的轮廓。金银交织的光纹从树梢一路游向根部。','ffe4ac',{pot:100,train:100,repair:80,regen:60,shock:-40}],
+['逆坠星海','水面的星光纷纷升起，拖着长尾回到天空。旧伤旁的树皮一点点合拢。','92cfff',{heal:150,cool:150,tree:200,repair:120,sprout:-40}],
+['苍穹之眼','环形星云中央的黑暗骤然收紧。仰望它的人忽然发现，自己的视线正被一道目光迎住。','54dfdd',{view:120,mview:80,study:150,master:100,risk:60}],
+['黄金日冕','日冕伸展出千万道金色分枝。每一道光的末梢，都有一片新叶缓缓展开。','ffcf54',{root:300,branch:200,regen:150,bud:200,fruit:200,tree:500}],
+['千月临空','第一轮月亮升起之后，更多月轮越过山巅。新月与满月挤满了夜空，水面无处容纳它们的倒影。','c6c6ff',{bud:300,flower:150,cool:250,study:200,med:150,fight:-50}],
+['永恒日蚀','日蚀早已超过星历记载的极限。日月的边缘融在一起，只剩一道纹丝不动的白色火环。','d5ecff',{field:-75,view:-60,foe:65,raid:250,tree:-80,guard:100,defense:-60}],
+['天外之日','一颗蓝白色恒星从群星背后显露。它只露出一角，旧日的太阳便暗成了针尖大小的金点。','8adfff',{pot:200,train:180,sprout:250,view:100,branch:180,regen:-40}],
+['万星归墟','群星被拉成长线，接连没入同一个深渊。最后的余辉沿着深渊的边缘越转越快。','ff884e',{foe:80,raid:300,field:-70,shock:100,corpse:300,loot:250,master:200}],
+['星辰诞生','一团玫瑰色的星云向内收缩。第一点光从尘埃中透出，随后整片天空亮起了无数新生的太阳。','ffa5db',{sprout:350,study:300,master:250,bud:200,root:150,drain:-50}],
+['绯红星海','群星同时转为绯红。明暗相间的波浪沿着银河传向远方，荒野与城邦都听见了战鼓声。','ff485d',{own:60,foe:100,spawn:200,raid:300,fight:-60,loot:300,master:300,death:100}],
+['宇宙重叠','天空深处展开了另一片天空。两条银河彼此穿过，陌生太阳的光照进了这一个纪元。','af95ff',{root:[300,-60],branch:[250,-60],train:[200,-50],regen:[200,-60],own:[80,-35],foe:[-35,100],UR:[300,-70],speed:[150,-50],study:[300,-60]}]];
+const signTerms={view:'超凡者的视野',fog:'野外视野',mview:'荒野怪物的视野',med:'冥想恢复量',bud:'花苞萌发的机会',train:'训练时主干增粗的速度',study:'共同研究效率',heal:'临时精神损伤的恢复速度',field:'野外力量恢复量',regen:'力量恢复量',root:'根系生长速度',branch:'枝条生长速度',speed:'行军速度',cost:'行军力量消耗',sprout:'自然抽枝的机会',master:'获胜后的掌握度收益',repair:'训练时枝条修复效率',shock:'战斗中的精神冲击',foe:'怪物与灾厄的战力',raid:'怪物袭城的可能性',loot:'击杀怪物的素材收获',pot:'无毒魔药的主干催长效果',drain:'训练所需力量',guard:'驻防战力',tree:'圣树自然修复速度',own:'我方战力',fight:'战斗力量消耗',death:'战败后的阵亡风险',fruit:'果实孕育速度',cool:'极限能力冷却恢复速度',UR:'炼出极品魔药的机会',SSR:'炼出上乘魔药的机会',N:'炼出劣质魔药的机会',compat:'高适配魔药对训练的额外助益',wound:'交锋中的枝条损伤',corpse:'吸收尸骸所得养分',city:'圣树中心的驻防战力',team:'小队协同增益',risk:'精神濒危者每日失控的风险',flower:'极限能力提供的战力',defense:'驻防交战的力量消耗',spawn:'荒野怪物出现的机会'};
+const astralBands=[[0,0,55,2,8],[1,4,25,2,5],[5,9,11.5,2,5],[10,14,5.5,2,4],[15,21,2.2,2,4],[22,29,.8,1,3]];
+function astralCycle(w,cycle,previous,forced,days){
+ const seed=atlasHash(w.mapSettings.seed,cycle,473),r=dice(seed),weights=astralBands.map(b=>b[2]*2/(b[3]+b[4]));let n=r()*weights.reduce((a,b)=>a+b,0);
+ const [a,b,,lo,hi]=astralBands[weights.findIndex(x=>(n-=x)<0)]||astralBands[0];let sky=forced;
+ if(sky===undefined)do{sky=a+Math.floor(r()*(b-a+1))}while(sky&&sky===previous);
+ const daysRemaining=days??(lo+Math.floor(r()*(hi-lo+1))),mods={},src=heavens[sky]?.[3]||{},keys=Object.keys(src);
+ if(sky===29)for(let i=keys.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[keys[i],keys[j]]=[keys[j],keys[i]]}
+ keys.forEach((k,i)=>{const delta=Array.isArray(src[k])?src[k][i<5?0:1]:src[k];mods[k]=+(1+delta*(.9+.2*r())/100).toFixed(6)});
+ return {schema:4,sky,cycle,seed,mods,daysRemaining,start:w.day,previous,notice:forced===undefined&&previous!==sky};
+}
+function ensureHeavens(w){const z=w.worldPhenomena;if(z?.schema===4&&Number.isInteger(z.sky)&&z.sky>=0&&z.sky<heavens.length&&z.mods)return;
+ const id=([0,0,9,5,6,10,0,0,15][z?.sky]||0);w.worldPhenomena=astralCycle(w,z?.cycle||0,0,id,z?.daysRemaining||4);}
+function skyAdvance(){let z=G.worldPhenomena;if(--z.daysRemaining>0)return;z=G.worldPhenomena=astralCycle(G,z.cycle+1,z.sky);if(z.notice)addLog(z.sky?'☾ 【'+heavens[z.sky][0]+'】'+heavens[z.sky][1]:'【天象消隐】天穹重归平静。','mystic');}
+function skyMod(key,ahead=0){const z=G?.worldPhenomena;return z&&ahead<z.daysRemaining?(z.mods?.[key]??1):1}
+function starHash(m,key){let h=0;for(const c of String(m.id??m.name??'')+key)h=Math.imul(h,31)+c.charCodeAt(0)|0;return h}
+function skyInt(m,base,k,min=1,ahead=0){const value=base*skyMod(k,ahead);if(value===base)return base;const z=G.worldPhenomena,d=G.day+ahead-z.start;
+ const running=k==='speed'||k==='cost',phase=atlasHash(starHash(m,k),z.seed,running?0:d)/4294967296;
+ return Math.max(min,running?Math.floor((d+1)*value+phase)-Math.floor(d*value+phase):Math.floor(value+phase));}
+function guardSky(m){return m.mode==='guard'?skyMod('guard')*(!m.q&&!m.r?skyMod('city'):1):1}
+function skyOdds(p){if(!p)return null;const tags=['UR','SSR','SR','R','N'],w=tags.map(k=>p[k]*skyMod(k)),sum=w.reduce((a,b)=>a+b,0);if(!sum)return p;
+ const raw=w.map(n=>n*100/sum),out=raw.map(Math.floor),order=tags.map((_,i)=>i).sort((a,b)=>raw[b]-out[b]-(raw[a]-out[a]));
+ for(let i=0,left=100-out.reduce((a,b)=>a+b,0);i<left;i++)out[order[i]]++;return Object.fromEntries(tags.map((k,i)=>[k,out[i]]));}
+
 const regions=['黄金庇护区','失落郊野','无主荒原','禁忌边境','旧神遗域','现实裂隙','神弃之地','世界尽头'],bounds=[10,30,100,200,400,600,800,Infinity],cover=[0,.01,.03,.06,.1,.15,.22,.3],sizes=[[1,3,30],[4,12,28],[13,37,22],[38,91,12],[92,217,6],[218,469,1.8],[470,1261,.2]],scaleNames=['微型异常','小型奇观','中型奇观','大型奇观','巨型奇观','超巨型奇观','世界级奇观'];
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x)),pi2=Math.PI*2;
 function atlasHash(a,b,c=0){let n=Math.imul(a,1597334677)^Math.imul(b,3812015801)^Math.imul(c,1103515245);n=Math.imul(n^n>>>16,0x7feb352d);n=Math.imul(n^n>>>15,0x846ca68b);return (n^n>>>16)>>>0;}
 function dice(seed){let n=seed;return ()=>atlasHash(++n,seed,957)/4294967296;}
 function zone(q,r){const d=torusHexDist(q,r);return bounds.findIndex(v=>d<=v);}
-function skyAdvance(){const z=G.worldPhenomena;if(--z.daysRemaining>0)return;const rng=dice(atlasHash(G.mapSettings.seed,++z.cycle,27));let x;do{const n=rng()*100;x=[35,55,70,80,87,92,96,99,100].findIndex(a=>a>n)}while(x===z.sky);z.sky=x;z.daysRemaining=2+Math.floor(rng()*6);addLog('☾ 【'+skyNames[x]+'】'+skyText[x],'mystic');}
+const skyPanel=document.getElementById('firmament'),skyImage=document.getElementById('skyImage');let skyDrawing=null,skyTransition=0,skyCache=null,skyLast=0;
+function skyDescription(k,v){const n=Math.abs(v-1),adverb=n<.1?'略微':n<.2?'有所':n<.4?'明显':n<.7?'大幅':n<1?'极大':'成倍';return signTerms[k]+adverb+(v>1?'增加':'降低')+'。'}
+function syncSky(){const z=G.worldPhenomena,phase=document.getElementById('phase');phase.textContent=z.sky?'☾ '+heavens[z.sky][0]+' · '+z.daysRemaining+'日':'';phase.parentElement.classList.toggle('quiet',!z.sky);phase.tabIndex=z.sky?0:-1;phase.onclick=()=>openSky(true);phase.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();e.stopPropagation();openSky(true)}};
+ if(skyDrawing&&skyDrawing!==z){skyPanel.classList.remove('show');skyDrawing=null;}if(z.notice)requestAnimationFrame(()=>openSky(false));}
+function openSky(manual){const z=G?.worldPhenomena;if(!z||isBusy||G.gameOver||turnSnapshot||skyDrawing||(!manual&&!z.notice)||(!z.sky&&manual)||document.querySelector('.modal-backdrop.show,#wizardScreen.show'))return;
+ skyDrawing=z;skyTransition=performance.now();const item=heavens[z.sky],old=heavens[z.previous];const put=(id,str)=>document.getElementById(id).textContent=str;
+ put('skyStamp',z.sky?'星  辰  志   ·   天  象':'星  辰  志   ·   归  寂');put('skyHead',item?.[0]||'天象消隐');put('skyStory',item?(!manual&&old?'「'+old[0]+'」消退了。':'')+item[1]:'「'+(old?.[0]||'异象')+'」最后的余辉隐入地平线。群星各归其位，天空恢复了久违的平静。');
+ const ul=document.getElementById('skyBenefits');ul.replaceChildren();for(const [k,v] of Object.entries(z.mods)){const li=document.createElement('li');li.textContent=skyDescription(k,v);let danger=['foe','raid','shock','wound','death','cost','drain','fight','mview','N','spawn','risk','defense'].includes(k);li.className=(v>1)!==danger?'grace':'peril';ul.append(li)}
+ if(!item){const li=document.createElement('li');li.textContent='此前的天象影响已全部消退。';ul.append(li)}
+ skyPanel.style.setProperty('--star','#'+(item||old)[2]);skyPanel.classList.add('show');skyPanel.querySelector('article').scrollTop=0;skyPanel.querySelector('button').focus({preventScroll:true});renderCelestial(performance.now());}
+function dismissSky(){if(!skyDrawing)return;const z=skyDrawing;skyDrawing=null;skyPanel.classList.remove('show');if(G?.worldPhenomena===z&&z.notice){z.notice=false;saveGame(false)}updateAdvanceBtn()}
+function renderCelestial(ms){if(!G||document.hidden)return;const z=G.worldPhenomena;if(z?.notice&&!skyDrawing&&!isBusy&&!G.gameOver)openSky(false);if(!skyDrawing||!G?.worldPhenomena||ms-skyLast<40)return;skyLast=ms;
+ const g=skyImage.getContext('2d');g.fillStyle='#050a13';g.fillRect(0,0,900,354);g.save();const elapsed=(ms-skyTransition)/1000;const still=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+ g.globalAlpha=still?1:z.sky?Math.min(1,.36+elapsed*1.8):Math.max(.13,1-elapsed*.6);g.drawImage(celestialPlate(z.sky||z.previous,z.seed,still?1.3:elapsed),0,0);g.restore();}
+function celestialPlate(id,seed,t){
+ const key=id+'-'+seed, make=()=>{const c=document.createElement('canvas');c.width=900;c.height=354;return c},col='#'+heavens[id][2],rand=dice(seed+id*719),tau=Math.PI*2,S=Math.sin,C=Math.cos;
+ if(!skyCache||skyCache.key!==key){const bg=make(),g=bg.getContext('2d'),r=dice(seed);skyCache={key,bg,pic:make(),t:-1};g.fillStyle='#030610';g.fillRect(0,0,900,354);g.globalCompositeOperation='lighter';
+ for(let i=0;i<130;i++){const x=r()*900;halo(g,x,202+S(x/156)*65+r()*126-63,28+r()*172,(i%3?col:'#7486d7')+(id===15?'01':'04'))}
+ for(let i=0;i<(id===15?55:1070);i++){const x=r()*900,y=r()*354,R=r()**6*1.65+.24;disc(g,x,y,R,i%4?'#eef4ff87':col+'9e');if(R>1.84){star(g,x,y,R*3.1,4,'#ffffffcc',null,0,.12);halo(g,x,y,16,col+'59')}}
+ g.globalCompositeOperation='source-over';const mountain=make(),m=mountain.getContext('2d');skyCache.foot=mountain;
+ for(let j=0;j<4;j++){m.beginPath();m.moveTo(0,354);let d=0;for(let x=0;x<=904;x+=4){d=.83*d+r()*9-4.5;let y=284+j*17+S(x/72+j)*14-34*Math.abs(x-450)/450+d;m.lineTo(x,y)}m.lineTo(904,354);m.fillStyle=['#182036ba','#11192de0','#09131df5','#03080c'][j];m.fill();m.strokeStyle=col+'48';m.lineWidth=.9;m.stroke()}
+ for(let i=0;i<120;i++){const x=r()*900,h=6+r()*25;m.fillStyle='#03080c';m.beginPath();m.moveTo(x,345-h);m.lineTo(x-h*.25,351);m.lineTo(x+h*.25,351);m.fill()}
+ }
+ const {pic,bg,foot}=skyCache;if(Math.abs(t-skyCache.t)<.039)return pic;skyCache.t=t;const g=pic.getContext('2d');g.drawImage(bg,0,0);g.save();const phase=rand()*tau;
+ function line(x,y,X,Y,color,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=color;g.lineWidth=w;g.stroke()}
+ function planet(x,y,r,c=col,shade=false){halo(g,x,y,r*2.25,c+'55');const grad=g.createRadialGradient(x-r*.38,y-r*.45,r*.02,x,y,r);grad.addColorStop(0,shade?'#04060d':'#fffbed');grad.addColorStop(.64,shade?'#03050b':c);grad.addColorStop(.97,shade?'#080911':'#18192d');grad.addColorStop(1,c);disc(g,x,y,r,grad,c,1);if(!shade&&r>17){g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip();for(let j=0;j<65;j++){let dx=rand()*2-1,dy=rand()*2-1;disc(g,x+r*dx,y+r*dy,r*(.006+rand()*.094),'#090b1914','#ffffff17',.7)}g.restore()}}
+ function ring(x,y,r,c=col,ratio=1,ang=0){disc(g,x,y,r,null,c,1,r*ratio,ang)}
+ function swirl(x,y,r,c,rot,squash,arms=3){g.save();g.translate(x,y);g.rotate(rot);g.scale(1,squash);g.globalCompositeOperation='lighter';halo(g,0,0,r*.72,c+'40');for(let j=0;j<1150;j++){const q=rand(),a=q*5.5+j%arms*tau/arms+rand()*.55+t*.09,b=q*r*(.86+rand()*.23);disc(g,C(a)*b,S(a)*b,rand()*1.85+.35,(j%6?c:'#fafaff')+(j%3?'65':'be'))}halo(g,0,0,r*.21,'#fffedf');g.restore()}
+ function comet(x,y,a,len,c){const X=x+C(a)*len,Y=y+S(a)*len,gr=g.createLinearGradient(x,y,X,Y);gr.addColorStop(0,'#ffffff');gr.addColorStop(.2,c+'c0');gr.addColorStop(1,c+'00');line(x,y,X,Y,gr,1.6);halo(g,x,y,12,c+'ba');disc(g,x,y,1.8,'#ffffff')}
+ if([1,10,11,22,24,25].includes(id)){
+ const R=id===25?316:93,X=id===25?540:450,Y=id===25?410:160;g.save();g.translate(X,Y);halo(g,0,0,R*2.9,col+'be');g.globalCompositeOperation='lighter';for(let i=0;i<330;i++){let a=i*.067+phase+t*.03,b=a+rand()*.24,h=R*(1.01+rand()*(id===22?.84:.29))*(1+.045*S(a*12+t));g.beginPath();g.moveTo(C(a)*R*.96,S(a)*R*.96);g.quadraticCurveTo(C(a)*h,S(a)*h,C(b)*R*.97,S(b)*R*.97);g.strokeStyle=col+(i%5?'34':'9c');g.stroke()}
+ if(id===22)for(let i=0;i<63;i++){const a=i*tau/63+t*.02;for(let j=0;j<3;j++)line(C(a)*R,S(a)*R,C(a+j*.055)*(R*2.2),S(a+j*.055)*R*2.2,'#ffdc7849',.8)}g.restore();planet(X,Y,R,col,[10,11,24].includes(id));if(id===1){let x=X+R*(.06+.3*(1-C(t*.4)));disc(g,x,Y-1,R*.99,'#040711');star(g,X-R,Y,22,4,'#fff',null,0,.1)}if(id===25)planet(197,150,12,'#ffd26d');if(id===24)for(let i=0;i<8;i++)ring(X,Y,R+i*.65,'#e8fbffcc');if(id===11||id===10||id===24)for(let k=0;k<12;k++)ring(X,Y,R+12+k*9,col+'38',1-.016*k,.4*t+k);
+ }else if([2,5,6,14].includes(id)){
+ const x=450,y=155,r=102;if(id===14){for(let i=0;i<11;i++){let a=t*.08+i*2.4;planet(x+C(a)*159,y+S(a)*70,2+rand()*9)}}
+ planet(x,y,r,col);if(id===2){g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip();disc(g,x+99+35*S(t*.45),y-51,147,'#240c18ca');g.restore()}
+ if(id===5){disc(g,x,y,r-1,'#f2fbff');for(let i=0;i<4;i++)ring(x,y,110+i*16+S(t+i)*4,'#ecfcff7c');for(let i=0;i<90;i++){let X=x+(rand()-.5)*195;line(X,y,X,y+130+rand()*70,'#ecfcff20')}}
+ if(id===6||id===14){g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip();if(id===6)disc(g,x,y,r,'#bc081882');for(let i=0;i<13;i++){let a=i*2.4+phase,X=x,Y=y;for(let k=1;k<11;k++){let h=a+(rand()-.5)*.3,u=x+C(h)*k*12,v=y+S(h)*k*12;line(X,Y,u,v,'#1d071e',id===14?8:2.3);line(X,Y,u,v,id===14?'#fffde3':'#ee4444',id===14?2:.65);X=u;Y=v}}g.restore();if(id===6)halo(g,x,y,r*1.35,'#ff0303'+Math.floor(90+40*S(t*2)).toString(16))}
+ }else if(id===3){g.globalCompositeOperation='lighter';for(let j=0;j<3;j++)for(let x=0;x<900;x+=2){const y=142+38*S(x/119+j+t*.43)+31*C(x/69+t*.6+j)+j*16,h=85+50*S(x*.02+j+t)+rand()*48,c=['#41ffbd','#75aaff','#ce67ff'][j];let grad=g.createLinearGradient(x,y,x,y-h);grad.addColorStop(0,c+'16');grad.addColorStop(.08,c+'78');grad.addColorStop(1,c+'00');line(x,y,x+35,y-h,grad,2.3)}
+ }else if(id===4||id===20){for(let i=0;i<44;i++){let a=phase+rand()*tau,b=(t*(.18+rand()*.23)+rand())%1,x=440+C(a)*b*568,y=92+S(a)*b*300;if(id===20){x=rand()*900;y=365-b*410;a=-1.55}comet(x,y,a+Math.PI,20+rand()*90,col)}if(id===20)swirl(450,54,300,col,.04,.17);
+ }else if(id===7){planet(298,126,86,'#ffd269');planet(580,162,64,'#f0fdff');for(let i=0;i<10;i++)ring(285+rand()*332,127+rand()*50,rand()*50,'#ffe28944');
+ }else if(id===8){for(let i=0;i<64;i++){let r=26+i*6.8,a=(i%2?1:-1)*t*.21+rand()*tau;g.beginPath();g.arc(450,143,r,a,a+1.7);g.strokeStyle=col+'66';g.stroke();star(g,450+r*C(a),143+r*S(a),3+rand()*5,4,'#fff',null,0,.15)}
+ }else if(id===9){swirl(480,113,512,col,-.24,.26);halo(g,450,310,360,'#df975576');line(0,286,900,286,'#ffcf9955',2);
+ }else if(id===12){for(let i=0;i<3;i++){let a=-1.57+i*tau/3+.11*S(t*.45);planet(450+C(a)*162,158+S(a)*89,49,['#edfaff','#70afff','#bc8bff'][i])}ring(450,158,162,'#f9eaff88',.55);star(g,450,158,20,6,'#fff5bb',null,0,.17);
+ }else if(id===13||id===26){g.save();g.translate(450,159);g.rotate(id===13?-.28:.14);for(let j=0;j<84;j++)ring(0,0,160+j*3,(j%3?col:'#ad87ed')+'66',.21);planet(0,0,89,col,id===26);for(let j=0;j<68;j++){g.beginPath();g.ellipse(0,0,159+j*3,.215*(159+j*3),0,0,Math.PI);g.strokeStyle=(j%4?col:'#fffadc')+'77';g.stroke()}if(id===26){for(let j=0;j<40;j++)ring(0,0,90+j*1.5,'#ffab6344',.94);disc(g,0,0,86,'#01010a')}for(let i=0;i<210;i++){const a=t*.33+i,r=150+rand()*247;disc(g,r*C(a),r*S(a)*.21,1.15,'#ffeccc')}g.restore();
+ }else if(id===15){halo(g,450,155,468,'#00000a');disc(g,450,140,154,'#000109');for(let i=0;i<120;i++){let a=rand()*tau,r=155+rand()*28;disc(g,450+C(a)*r,140+S(a)*r,.8,'#7686a3')}halo(g,450,316,78,'#edbd68a1');
+ }else if(id===16){g.save();g.beginPath();for(let i=0;i<=45;i++){let x=i*20,y=173-S(x/125)*37-rand()*27;g.lineTo(x,y)}for(let i=45;i>=0;i--){let x=i*20,y=177-S(x/125)*37+rand()*42+58*S(x/900*Math.PI);g.lineTo(x,y)}g.closePath();g.strokeStyle='#f7e1ff';g.lineWidth=3;g.stroke();g.clip();g.fillStyle='#301851';g.fillRect(0,0,900,354);swirl(470,182,530,col,-.21,.29);g.restore();
+ }else if(id===17){line(42,203,858,93,'#f5ce87aa',2);for(let i=0;i<9;i++){const x=90+i*90,y=197-i*12;planet(x,y,13+27*S(i*.39),['#ed8861','#85b6ff','#dfb873','#aadaab','#fff4ce'][i%5]);halo(g,x,y,79,'#ffefae'+Math.floor(110+75*C(t*2-i)).toString(16))}
+ }else if(id===18){for(let j=0;j<1500;j++){const y=(rand()*355+t*22)%355,x=450+(rand()-.5)*Math.pow(rand(),2)*510+S(y*.021)*53;line(x,y,x,y+rand()*14,j%3?'#8cdeff6a':'#f9d7ff70',1.4)}swirl(450,46,357,col,0,.14);
+ }else if(id===19){planet(424,152,102,'#ffd978');g.globalAlpha=.68;planet(476,152,102,'#cce7ff');for(let i=0;i<19;i++)ring(450,152,82+i*5,col+'70',.7,t*.13+i*.16);
+ }else if(id===21){g.save();g.translate(450,155);g.scale(1.6,1);let r=68+9*S(t*.85);for(let i=0;i<720;i++){let a=rand()*tau+t*.028,b=99+rand()*42;line(C(a)*r,S(a)*r,C(a)*b,S(a)*b,(i%2?col:'#b3aeff')+'57',1.4)}disc(g,0,0,r,'#020510',col,1);for(let j=0;j<12;j++)ring(0,0,132+j*7,col+'30',.7);g.restore();
+ }else if(id===23){for(let i=0;i<92;i++){let x=rand()*900,y=rand()*314,r=2+rand()*17;planet(x,y,r,i%2?col:'#83a7e7');disc(g,x+r*.37,y-r*.1,r*.8,'#0a102fc8')}planet(244,170,56);planet(660,171,85);planet(420,90,62,'#edf3ff');
+ }else if(id===27){g.globalCompositeOperation='lighter';for(let i=0;i<130;i++){let a=rand()*tau,r=rand()*240;halo(g,450+C(a)*r*1.6,152+S(a)*r*.53,rand()*85+35,(i%2?col:'#805cfd')+'22')}swirl(450,158,281,col,.12,.53,6);star(g,450,158,95+15*S(t),8,'#fffde6',null,0,.07);
+ }else if(id===28){swirl(450,147,493,col,-.24,.3);for(let i=0;i<12;i++){let x=rand()*900,y=rand()*286;halo(g,x,y,46+20*S(t+i),'#ff3d45af');disc(g,x,y,6,'#ffccaa')}
+ }else if(id===29){swirl(302,156,433,col,.38,.36);swirl(605,151,420,'#ffbb75',-.41,.33);planet(685,109,46,'#ffc385');planet(169,213,65,'#859fff');for(let i=0;i<22;i++)ring(450,149,135+i*5,'#dadfff3a',.49,i*.14+S(t*.23)*.4)}
+ g.restore();g.drawImage(foot,0,0);return pic;
+}
+
 let atlasWorld=null,atlasCells=new Map(),siteCache=new Map(),sectorCache=new Map(),atlasEpoch=0,atlasPage=0;
-function atlasInit(){if(!G||atlasWorld===G)return;atlasWorld=G;atlasEpoch++;atlasPage=0;folio.clear();atlasCells.clear();siteCache.clear();sectorCache.clear();G.mapVisualVersion=1;G.worldPhenomena??={sky:0,daysRemaining:4,cycle:0};G.worldWonders??=[];G.wonderStats??={generated:0,failed:0,retries:0,tokens:0,calls:0};for(const [i,w] of G.worldWonders.entries()){if(!Array.isArray(w.tiles)||!w.tiles.length||!Array.isArray(w.known))throw Error('奇观记录不完整');w.id=i;if(w.design)w.design=validateDesign(w.design);for(const k of w.tiles)atlasCells.set(k,w);}scheduleAtlas();}
+function atlasInit(){if(!G||atlasWorld===G)return;atlasWorld=G;atlasEpoch++;atlasPage=0;folio.clear();atlasCells.clear();siteCache.clear();sectorCache.clear();G.mapVisualVersion=1;ensureHeavens(G);G.worldWonders??=[];G.wonderStats??={generated:0,failed:0,retries:0,tokens:0,calls:0};for(const [i,w] of G.worldWonders.entries()){if(!Array.isArray(w.tiles)||!w.tiles.length||!Array.isArray(w.known))throw Error('奇观记录不完整');w.id=i;if(w.design)w.design=validateDesign(w.design);for(const k of w.tiles)atlasCells.set(k,w);}scheduleAtlas();}
 function hexDisk(q,r,n,fn){for(let i=-n;i<=n;i++)for(let j=Math.max(-n,-n-i);j<=Math.min(n,n-i);j++)fn(wrapCoord(q+i),wrapCoord(r+j),i,j);}
 function cacheSet(cache,key,item,cap){if(cache.size>=cap)cache.delete(cache.keys().next().value);cache.set(key,item);return item;}
 // 87×87 sectors tile the torus exactly. Coordinates and sites are always computed before any AI request.
@@ -4622,7 +4739,7 @@ function treeEngraving(x,y,s){const g=ctx,h=treeHealth(),rng=dice(823);g.save();
  if(depth>1){for(const sign of [-1,1])twig(X,Y,dir*.77+sign*(.24+rng()*.64),len*(.60+rng()*.22),depth-1);}
  if(depth<=2){for(let n=0;n<10;n++){const u=X+rng()*18-9,v=Y+rng()*14-7,z=rng(),shade=rng();if(z<h)disc(g,u,v,1+shade*2,shade>.78?'#fff0a1':shade>.38?'#efb849':'#96662c',null,0,.7+shade,.6*Math.sin(u));}}}
  twig(0,0,.04,30,7);twig(0,-12,-.92,23,5);twig(0,-12,.96,23,5);if(h<.5)pen(g,'#1c1115',2,[2,-3,-2,-18,3,-23,-1,-30]);if(h>0)star(g,0,-25,6,4,'#fff2b4','#d69745',.75,.28);g.restore();}
-function monsterEtch(t,m,boss,power,shared){const g=ctx,s=t.s,ratio=(boss?calcTotalCP(m):m.power)/Math.max(.01,power),tone=boss?'#ff4057':ratio<.3?'#c7cdc7':ratio<.7?'#78b998':ratio<1?'#e8c168':ratio<1.5?'#ff9258':ratio<3?'#ff5259':'#ca8bfd';
+function monsterEtch(t,m,boss,power,shared){const g=ctx,s=t.s,ratio=(boss?calcTotalCP(m):m.power)*skyMod('foe')/Math.max(.01,power*skyMod('own')),tone=boss?'#ff4057':ratio<.3?'#c7cdc7':ratio<.7?'#78b998':ratio<1?'#e8c168':ratio<1.5?'#ff9258':ratio<3?'#ff5259':'#ca8bfd';
  const text=(m.name||'')+(m.desc||''),seed=Array.from(text).reduce((n,v)=>atlasHash(n,v.codePointAt(0)),t.h),kind=boss?9:Number.isInteger(m.iconKind)?m.iconKind:[/人|尸|修士|侍/,/狼|犬|兽|虎/,/虫|蛛|蝎/,/魂|鬼|灵/,/树|花|藤/,/鱼|海|鲨|鳍/,/眼|瞳/,/液|泥|雾/,/神|天使|翼/].findIndex(p=>p.test(text));const id=kind<0?seed%9:kind,j=seed%3;
  const z=Math.max(6,s*(boss?.59:shared?.34:.47));g.save();g.translate(t.x,t.y-(shared?.45:0)*s);g.scale(z,z);g.lineJoin='round';g.lineCap='round';const body='#100f17',edge=.083,trace=(...p)=>pen(g,tone,edge,p,body),stroke=(...p)=>pen(g,tone,.11,p),eye=(a,b)=>disc(g,a,b,.096,tone);halo(g,0,0,1.62,'#030609f5');if(ratio>=3||boss)disc(g,0,0,1.12,null,tone,.046);
  if(id===0||id===3){trace(-.73,.85,-.47,-.18,0,-.73,.47,-.18,.75,.92,.27,.61,.11,.91,-.29,.66);disc(g,0,-.38,.37,body,tone,.08);if(!id)for(let v of [-1,1])stroke(.35*v,0,.8*v,.15,.9*v,.7);else for(let i=-1;i<=1;i++)stroke(i*.38,.26,i*.48,.95);}
@@ -4648,7 +4765,7 @@ function drawMap(){if(!G||!canvas.width||!canvas.height)return;atlasInit();const
  hexPoly(x,y,s-.4);g.strokeStyle=vis?'#d0c8a82e':'#9d9f9615';g.lineWidth=.85;g.stroke();
  if(vis&&HEX_DIRS.some(([a,b])=>!G.explored[hexKey(q+a,r+b)])){t.mist=true;halo(g,x,y,s*1.24,'#a8bcd120');}if(t.site||t.mist||vis&&h%3===0)fx.push(t);
  }
- g.fillStyle=['#65727d08','#c66b2426','#07132a78','#bddaff24','#910b2044','#14111b7a','#f2b83a16','#4223754c','#02030cc2'][sky];g.fillRect(0,0,W,H);
+if(sky){g.fillStyle=sky===15?'#01040b95':[9,10,24,26].includes(sky)?'#08051a66':'#08081724';g.fillRect(0,0,W,H);g.fillStyle='#'+heavens[sky][2]+(sky===15?'08':'13');g.fillRect(0,0,W,H);}
  if(origin)treeEngraving(origin.x,origin.y,s);
  const vig=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);vig.addColorStop(.3,'#00000000');vig.addColorStop(1,'#02050788');g.fillStyle=vig;g.fillRect(0,0,W,H);
  drawOrders(W,H,s);const bosses=new Map(G.bosses.map(b=>[hexKey(b.q,b.r),b]));
@@ -4688,10 +4805,10 @@ function paintAir(t){const f=skyFrame;if(!f||f.world!==G)return;const {W,H,s,sky
  if(type==='snow'||type==='tundra')for(let i=0;i<5;i++)disc(g,x+Math.sin(i+a*.3)*s*.57,y+s*((a*.28+i*.42)%1-.5),1,'#eff9ff88');
  if(type==='desert')pen(g,'#d7b67b66',1,[x+Math.sin(a)*s*.42,y,x+Math.sin(a)*s*.42+s*.25,y-1]);
  if(/forest|jungle/.test(type))halo(g,x+s*.37*Math.sin(a*.6),y,s*.78,'#b5debc25');}
- for(let i=0;i<Math.min(145,W*H/6400);i++){const x=(i*179+Math.sin(t*.25+i)*16+W)%W,y=(i*131+t*(sky===6?32:5))%H;g.globalAlpha=.35+.3*Math.sin(t*1.6+i);if(sky===7)star(g,x,y,2.7,4,'#cfbcff',null,0,.2);else disc(g,x,y,sky===6?1.5:.74,sky===6?'#ffc551':'#dddbce');}g.globalAlpha=1;
+if(sky&&!skyDrawing){g.save();const z=G.worldPhenomena,wide=Math.min(W*1.4,H*1.4),h=wide*354/900;g.globalAlpha=sky===15?.43:.28;const moment=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches?1.3:Math.floor(t*10)/10;const plate=celestialPlate(sky,z.seed,moment);if(sky!==15)g.globalCompositeOperation='screen';g.drawImage(plate,(W-wide)/2,-h*.043,wide,h);g.globalCompositeOperation='source-over';for(let i=0;i<Math.min(100,W*H/6000);i++){const x=(i*179+Math.sin(t*.25+i)*16+W)%W,y=(i*131+(sky===20?-1:1)*t*(sky===4?45:6))%H;g.globalAlpha=.28+.23*Math.sin(t*1.5+i);star(g,x,(y+H)%H,1+i%3,4,'#'+heavens[sky][2],null,0,.21)}g.restore();}
  for(const {list,idx} of routes){const last=list[list.length-1],project=p=>[W/2+s*1.732050808*(wrapCoord(p.q-cam.centerQ)+wrapCoord(p.r-cam.centerR)/2),H/2+s*1.5*wrapCoord(p.r-cam.centerR)];disc(g,...project(last),lim(s*.28,5,10)+3+Math.sin(t*2),null,'#ffffff99',1);for(let i=idx+t*1.1%4;i<list.length-1;i+=4){const a=project(list[Math.floor(i)]),b=project(list[Math.floor(i)+1]);if(Math.hypot(b[0]-a[0],b[1]-a[1])>s*2)continue;const x=a[0]+(b[0]-a[0])*(i%1),y=a[1]+(b[1]-a[1])*(i%1);if(x>=0&&x<W&&y>=0&&y<H)disc(g,x,y,3,'#fff','#8da3a7',.7);}}
  g.restore();}
-function moonLoop(ms){if(!document.hidden&&skyFrame&&canvas.clientWidth&&ms-lastLight>=32){lastLight=ms;paintAir(Date.now()/1000);}requestAnimationFrame(moonLoop);}
+function moonLoop(ms){requestAnimationFrame(moonLoop);if(document.hidden)return;if(skyDrawing||G?.worldPhenomena?.notice)renderCelestial(ms);if(!skyDrawing&&skyFrame&&canvas.clientWidth&&ms-lastLight>=32){lastLight=ms;paintAir(Date.now()/1000)}}
 
 /* 全球 2001×2001 环面小地图绘制与点击跳转 */
 function renderMiniMap() {
@@ -4785,7 +4902,7 @@ function formatFlowerText(b) {
   return "无";
 }
 function formatFruitText(b) {
-  if (b.fruitState === "孕育中") return "孕育中，剩余时间：" + (Number(b.fruitDaysLeft) || 0) + "天";
+  if (b.fruitState === "孕育中") return "孕育中，剩余时间：" + (Math.ceil(b.fruitDaysLeft) || 0) + "天";
   if (b.fruitState === "已成熟") return "已成熟：" + (Number(b.fruitCount) || 0) + "颗";
   return "无";
 }
@@ -4940,13 +5057,13 @@ function renderLeft() {
       </div>`;
     }).join("") || `<div style="color:var(--text-muted);margin-bottom:8px;">暂无炼金素材，请派遣超凡者探索视野并狩猎怪物。</div>`;
 
-    const oddsHtml = previewOdds ? `
+const shownOdds=skyOdds(previewOdds);    const oddsHtml = previewOdds ? `
       <div class="odds-bar">
-        <div><div class="grade-UR">UR</div>${previewOdds.UR}%</div>
-        <div><div class="grade-SSR">SSR</div>${previewOdds.SSR}%</div>
-        <div><div class="grade-SR">SR</div>${previewOdds.SR}%</div>
-        <div><div class="grade-R">R</div>${previewOdds.R}%</div>
-        <div><div class="grade-N">N</div>${previewOdds.N}%</div>
+        <div><div class="grade-UR">UR</div>${shownOdds.UR}%</div>
+        <div><div class="grade-SSR">SSR</div>${shownOdds.SSR}%</div>
+        <div><div class="grade-SR">SR</div>${shownOdds.SR}%</div>
+        <div><div class="grade-R">R</div>${shownOdds.R}%</div>
+        <div><div class="grade-N">N</div>${shownOdds.N}%</div>
       </div>
       <div style="font-size:11.5px;color:#d6b4ff;margin-bottom:8px;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> 药性初判：${esc(previewOdds.comment)}</div>
     ` : (selectedMats.length > 0 ? `<div style="font-size:11.5px;color:var(--accent-gold);margin:6px 0;">已选 ${selectedMats.length} 件材料，请先点击【鉴别药性】查看成药概率。</div>` : "");
@@ -5163,7 +5280,7 @@ function renderHexInspector() {
   if (isVis) {
     const m = G.monsters[k];
     if (m) {
-      html += `<div style="color:#ffd479;margin-top:3px;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> <strong>${esc(m.name)}</strong> · ${powerLabel(m.power)} · 视野 ${m.vision} 格<br><span style="color:var(--text-muted)">${esc(m.desc)} | 掉落：${esc(m.dropMat)}</span></div>`;
+      html += `<div style="color:#ffd479;margin-top:3px;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> <strong>${esc(m.name)}</strong> · ${powerLabel(m.power*skyMod('foe'))} · 视野 ${skyInt(m,m.vision||0,'mview',0)} 格<br><span style="color:var(--text-muted)">${esc(m.desc)} | 掉落：${esc(m.dropMat)}</span></div>`;
     }
     const boss = G.bosses.filter(b => b.q === wq && b.r === wr);
     if (boss.length > 0) {
@@ -5185,7 +5302,7 @@ function renderHexInspector() {
 
 function renderAll() {
   if (!G) return;
-  atlasInit();document.getElementById("phase").textContent="☾ "+skyNames[G.worldPhenomena.sky]+" · "+G.worldPhenomena.daysRemaining+"日";
+atlasInit();syncSky();
   var safe = function (fn, name) { try { fn(); } catch (e) { console.error("渲染失败: " + name, e); } };
   document.getElementById("dayNum").textContent = G.day;
   safe(updateTopTokenUI, "token");
