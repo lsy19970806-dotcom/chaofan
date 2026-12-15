@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#070a09">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>黄金圣树 · 无尽纪元｜失落地理志</title>
+<title>黄金圣树 · 无尽纪元｜奇观</title>
 <style>
   :root {
     --bg-deep: #070a09;
@@ -359,6 +359,7 @@
 #nightAir{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.day-box #phase{display:block;font-size:10px;line-height:1.3;color:#cebf94;letter-spacing:1px}.day-box{text-align:center}.atlasIntro{border:1px solid #6e6346;border-radius:9px;padding:17px;background:radial-gradient(ellipse at 90% 0,#41392b88,transparent 72%),#0b1513;margin-bottom:12px;color:#b5c4ba;font-size:12px;line-height:1.8}.atlasIntro h2{font:600 23px serif;letter-spacing:2px;color:#ead298;margin:6px 0}.fieldNote small,.relic small,.archiveEntry small,.atlasIntro small{font-size:11px;display:block;color:#aca488;letter-spacing:.5px}.archiveEntry{border-left:2px solid #b3965a;background:#10201c;margin-bottom:9px;padding:12px;border-radius:0 8px 8px 0}.relic{border-top:1px solid #60573e75;margin-top:6px;padding:6px 0;line-height:1.65;font-size:12px}.relic strong,#siteTitle{color:#efd395;letter-spacing:1px}.relic p{color:#c5d4cd;margin:5px 0}.archiveEntry button,.hex-inspector button{font-size:12px;margin-top:5px;max-width:100%;white-space:normal;overflow-wrap:anywhere}.tiers{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}.tiers span{border:1px solid #4a5243;border-radius:5px;padding:2px 6px;font-size:11px}.fieldNote{margin:9px 0;line-height:1.75}.fieldNote small{color:#dabc80}#plateView{width:100%;height:auto;border-radius:8px;background:radial-gradient(ellipse,#283331,#080f10);border:1px solid #594e36}.hex-inspector{max-height:32vh;overflow-y:auto;min-width:0;overflow-wrap:anywhere}.hex-inspector .btn-primary{display:block;width:100%;min-height:36px}.panel-right .tab{font-size:12px;padding:10px 3px;white-space:nowrap}.map-quick,.map-roster{pointer-events:none}.map-quick button,.map-roster .mr-scroll,.map-roster button{pointer-events:auto}.map-quick .q-line{pointer-events:auto}.map-wrap .map-bottom{z-index:6}.map-bottom .hex-inspector{max-width:min(440px,100%)}@media(max-width:900px){.top-controls .day-box{padding:2px 4px}.hex-inspector{max-height:28vh}.day-box #phase{font-size:9px}.panel-right .tab{font-size:13px}.map-quick .q-line{font-size:11px}.map-bottom .minimap-box{flex-shrink:0}}
 details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflow-wrap:anywhere}details.branch-card[open] summary{margin-bottom:6px}.foldBar{display:flex;gap:8px;margin-bottom:7px}.foldBar button{flex:1}.journalDay{position:sticky;top:0;background:#14221e;padding:7px 10px;color:#e8ce90;border-bottom:1px solid #635030;z-index:1}.log-item{white-space:pre-line;overflow-wrap:anywhere}
 .day-box{min-height:3.1em;display:flex;flex-direction:column;align-items:center;justify-content:center}.day-box #phase{cursor:pointer}.day-box #phase:empty{display:none}#firmament{z-index:8500;align-items:center;justify-content:center;background:#020710bb;backdrop-filter:blur(5px);padding:12px}#firmament article{width:min(470px,96vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(150deg,#151d24,#070d10 72%);border:1px solid #997f51;border-radius:13px;color:#d6d6cc;box-shadow:0 20px 80px #000b;text-align:center;position:relative}#skyImage{width:100%;height:auto;display:block;position:relative;inset:auto;pointer-events:none}#skyStamp{position:absolute;top:12px;left:0;right:0;color:#fae7b6;font:11px serif;letter-spacing:.24em;text-shadow:0 1px 4px #000,0 0 12px #000}#skyHead{font:600 26px var(--font-serif);color:var(--star);letter-spacing:.2em;padding-left:.2em;margin:12px 0}#skyStory{margin:0 7% 16px;text-align:justify;font:14px/1.85 var(--font-serif);color:#dad3c2}#firmament small{color:#d8be85;letter-spacing:4px}#skyBenefits{list-style:none;padding:0;margin:10px 7%;font-size:13px;text-align:left;line-height:1.65}#skyBenefits li{padding:4px 0;border-bottom:1px solid #ffffff0a}#skyBenefits li:before{content:'✧';margin-right:9px;color:#d4b277}#skyBenefits .grace:before{color:#90dcb8}#skyBenefits .peril:before{color:#ee8a79}#firmament footer{position:sticky;bottom:0;background:#0a1014;padding:12px}#firmament button{min-width:140px;letter-spacing:3px;padding:9px 16px;color:#f7dc9f;background:#29241b;border:1px solid #967746}
+.top-controls button{min-width:4.6em;padding-inline:.42em;text-overflow:clip;white-space:nowrap;flex-shrink:0}.day-box{white-space:nowrap;flex-shrink:0;text-align:center}@media(max-width:560px){.top-controls{overflow-x:auto}.top-controls button{font-size:12px}}
 </style>
 </head>
 <body>
@@ -373,11 +374,11 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
     </div>
   </div>
   <div class="top-controls">
-    <div class="day-box"><span>纪元第 <span id="dayNum">1</span> 天</span><span role="button" id="phase"></span></div>
-    <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">度过今日 (Space)</button>
-    <button onclick="focusHex(0,0)">定位圣树(0,0)</button>
+    <div class="day-box"><span>第<span id="dayNum">1</span>天</span><span role="button" id="phase"></span></div>
+    <button class="btn-primary" id="nextDayBtn" onclick="advanceDay()">度过今日</button>
+    <button onclick="focusHex(0,0)">定位圣城</button>
     <button onclick="openSaveModal()">存档</button>
-    <button class="btn-danger" onclick="reopenNewWorldWizard()">开启新纪元</button>
+    <button class="btn-danger" onclick="reopenNewWorldWizard()">新纪元</button>
   </div>
 </header>
 
@@ -405,7 +406,7 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
     <div class="map-roster" id="mapRoster"></div>
     <div class="map-quick" id="mapQuick"></div>
     <div class="map-bottom">
-      <div class="hex-inspector" id="hexInspector">正在凝视圣树圣域 (0, 0)。</div>
+      <div class="hex-inspector" id="hexInspector">正在凝视圣城。</div>
       <div class="minimap-box">
         <div style="font-size:11px;color:var(--text-muted);">世界舆图（点击定位）</div>
         <canvas id="miniCanvas" width="168" height="112"></canvas>
@@ -416,7 +417,7 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
   <section class="panel panel-right">
     <div class="tabs">
       <div class="tab active" onclick="switchRightTab('archive', this)">超凡者档案</div>
-<div class="tab" onclick="switchRightTab('wonders',this)">异常地理志</div>
+<div class="tab" onclick="switchRightTab('wonders',this)">奇观</div>
       <div class="tab" onclick="switchRightTab('log', this)">纪元编年史</div>
     </div>
     <div class="panel-body" id="rightBody"></div>
@@ -640,7 +641,7 @@ details.branch-card summary{cursor:pointer;line-height:1.7;color:#e9d6a1;overflo
 <!-- Game Over Modal (Only when Mother Tree falls) -->
 <div class="modal-backdrop" id="endModal">
   <div class="modal">
-    <div class="modal-header"><span id="endTitle">城邦覆灭</span></div>
+    <div class="modal-header"><span id="endTitle">圣城覆灭</span></div>
     <div class="modal-content" id="endContent"></div>
     <div class="modal-footer">
       <button class="btn-primary" onclick="reopenNewWorldWizard()">重启纪元</button>
@@ -806,13 +807,36 @@ function repairSquads(){
   if(!living.has(G.selectedCharId))G.selectedCharId=active?.leaderId??G.chars[0]?.id??null;
 }
 function retireChar(c){G.chars=G.chars.filter(x=>x.id!==c.id);repairSquads();}
-function combatUnits(q,r){
- const seen=new Set();return G.chars.filter(c=>{
-   if(c.q!==q||c.r!==r)return false;
-   const sq=getSquadOf(c);if(!sq||sq.pending)return true;
-   if(seen.has(sq.id))return false;seen.add(sq.id);return true;
- });
-}
+const workLine=[];let activeAI=0,activeBack=0,dialogChain=Promise.resolve(),reportClock=0;
+function aiOne(url,body,timeout,priority=0,world=G){return new Promise((resolve,reject)=>{workLine.push({world,url,body,timeout,priority,resolve,reject,at:Date.now()});pumpAI()})}
+function pumpAI(){while(activeAI<3){const now=Date.now(),weight=v=>v.priority===2&&now-v.at>35000?.5:v.priority;
+ workLine.sort((a,b)=>weight(a)-weight(b)||a.at-b.at);const i=workLine.findIndex(t=>!t.priority||activeBack<2);if(i<0)return;const j=workLine.splice(i,1)[0];if(j.world!==G){j.reject(Error('纪元已变化'));continue}activeAI++;if(j.priority)activeBack++;
+ Promise.resolve().then(()=>transportAI(j.url,j.body,j.timeout)).then(j.resolve,j.reject).finally(()=>{activeAI--;if(j.priority)activeBack--;pumpAI()})}}
+function askRetry(msg){let wait=dialogChain.then(()=>retryDialog(msg));dialogChain=wait.catch(()=>false);return wait}
+const memoWorlds=new WeakMap();function memoAI(tag,key,load,valid){let table=memoWorlds.get(G);if(!table)memoWorlds.set(G,table=new Map());const id=tag+':'+key;if(table.has(id))return table.get(id);const p=Promise.resolve().then(load);cacheSet(table,id,p,64);p.then(x=>{if(!valid(x))table.delete(id)},()=>table.delete(id));return p}
+function battleSheet(world,rows){const roster=[],ids=new Map();const events=rows.map(l=>{const {人员,...facts}=l.dispatch;return {id:l.reportID,...facts,人员:人员.map(({极限能力,...m})=>{let key=JSON.stringify(m);if(!ids.has(key)){ids.set(key,roster.length);roster.push(m)}return [ids.get(key),极限能力]})}});return JSON.stringify({人物表:roster,战斗:events})}
+const dispatching=new WeakSet();
+function startReports(){const world=G;if(!world||dispatching.has(world)||!world.logs?.some(l=>l.dispatch))return;dispatching.add(world);setTimeout(async()=>{try{while(world===G){if(turnSnapshot||isBusy||document.hidden){await atlasPause();continue}
+ const pending=world.logs.filter(l=>l.dispatch).reverse();if(!pending.length)break;const group=[];let len=0;for(const row of pending){if(row.day!==pending[0].day||group.length>=8)break;let n=JSON.stringify(row.dispatch).length;if(group.length&&len+n>5400)break;len+=n;group.push(row)}
+ const sys='依据既定战果撰写各场独立的中文黑暗奇幻战报。人员为[人物表下标,实际施展的极限能力]，下标从0开始。只描写在场者及其确实具备的能力、地形和交锋动作，不虚构伤亡、掉落或额外能力，勿点名阵亡者。只返回JSON {"reports":[{"id":"原样复制战斗id","text":"战斗过程"}]}。勿输出其他内容。';
+ const user=battleSheet(world,group);let answers=[];
+ try{const url=aiEndpoint();if(!url||(!apiConfig.key&&!apiConfig.proxy&&!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)))throw Error('未配置接口');const body=aiBody([{role:'system',content:sys},{role:'user',content:user}],.85,aiJsonMode,Number(apiConfig.maxTokens)||8192);const data=await aiOne(url,body,aiTimeoutMs(),1,world),msg=aiPickMessage(data);if(G!==world)return;recordTokens(data.usage,sys+user,msg.content||msg.reasoning||'');const res=aiExtract(msg.content||'')||aiExtractLast(msg.reasoning||'');if(Array.isArray(res?.reports))answers=res.reports;}catch(e){console.warn('战斗纪要已保留',e.message)}
+ while(G===world&&(turnSnapshot||isBusy))await atlasPause();if(world!==G)return;
+ for(const row of group){if(!world.logs.includes(row))continue;const found=answers.filter(t=>t?.id===row.reportID);if(found.length===1&&typeof found[0].text==='string'){let text=found[0].text.trim();if(text){const lines=row.text.split('\n');lines.splice(1,0,text);row.text=lines.join('\n')}}delete row.dispatch;delete row.reportID}
+ saveGame(false);if(rightTab==='log')queuePaint('journal');
+ }}finally{dispatching.delete(world);if(world===G&&world.logs.some(l=>l.dispatch))startReports()}},0)}
+function prioritize(c){const sq=getSquadOf(c),team=sq&&!sq.pending?sq:null,u=team||c;const rank=sq?.pending?2:runningRoute(u)?2:({guard:0,explore:1,return:2,train:3,meditate:4})[u.mode]??5;
+ const power=skyMod('own')*guardSky(c)*(team?squadPower(team)*(1+guardBonusSquad(team)):calcTotalCP(c)*(1+guardBonus(c)));return {rank,power,id:String(u.id),c}}
+function combatUnits(q,r){const seen=new Set(),candidates=[];for(const c of G.chars){if(c.q!==q||c.r!==r)continue;const sq=getSquadOf(c);if(sq&&!sq.pending){if(seen.has(sq.id))continue;seen.add(sq.id)}candidates.push(prioritize(c))}return candidates.sort((a,b)=>a.rank-b.rank||b.power-a.power||a.id.localeCompare(b.id)).map(x=>x.c)}
+const frameBits=new Set();let scheduledUI=false;
+function queuePaint(...parts){for(const k of parts)frameBits.add(k);if(scheduledUI)return;scheduledUI=true;requestAnimationFrame(()=>{scheduledUI=false;let bits=new Set(frameBits);frameBits.clear();if(!G)return;if(bits.has('all')){renderAll();if(bits.has('mini'))renderMiniMap();return}if(bits.has('left'))renderLeft();if(bits.has('right')||bits.has('journal')&&rightTab==='log')renderRight();if(bits.has('map'))drawMap();if(bits.has('hex'))renderHexInspector();if(bits.has('mini'))renderMiniMap();if(bits.has('roster'))renderMapRoster();if(bits.has('advance'))updateAdvanceBtn()})}
+
+
+
+
+
+
+
 document.addEventListener('click',e=>{
  if(isBusy && !e.target.closest('#retryModal, #eventModal, #apiModal, #saveAlert, #backupDialog') && e.target.closest('button,[onclick]')){
   e.preventDefault();e.stopImmediatePropagation();
@@ -952,7 +976,7 @@ function aiBody(messages, temperature, withJson, maxTok) {
   if (withJson) b.response_format = { type: "json_object" };
   return b;
 }
-function aiOne(url, bodyObj, timeoutMs) {
+function transportAI(url, bodyObj, timeoutMs) {
   const ctrl = (typeof AbortController !== "undefined") ? new AbortController() : null;
   let timer = null;
   const t0 = Date.now();
@@ -1042,7 +1066,7 @@ async function callAI(systemPrompt,userPrompt,temperature=.88,task=''){
   throw new Error(aiStats.lastError);
 }
 var __retryResolve = null;
-function askRetry(msg) {
+function retryDialog(msg) {
   return new Promise(function (resolve) {
     var el = document.getElementById("retryModal");
     if (!el) { resolve(false); return; }
@@ -1144,21 +1168,21 @@ function fitsGrade(g,n){
   return g==='SR'?arcane.test(n):g==='R'&&n.length<=5&&!arcane.test(n);
 }
 function properPotionName(g,raw,ingredients){let n=cleanNoBracket(raw);if(fitsGrade(g,n))return n;let a=plainRx[g],i=atlasHash(G.day,G.mother.potions.length,ingredients.join('').length)%a.length;return a.slice(i).concat(a.slice(0,i)).find(x=>!G.mother.potions.some(p=>p.name===x))||a[i]}
-const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的城邦档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
-const writingTasks={world:'编年史。每个世界重新撰写一篇有当地史实的开篇，不写当前玩家经历。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。标本名须有鲜明的秘仪、巫术或异常解剖意象，不能只用普通器官名。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
+const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的圣城档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
+const writingTasks={world:'仅生成五种互异标本。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。标本名须有鲜明的秘仪、巫术或异常解剖意象，不能只用普通器官名。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
 const abilityStyle='能力名不得是物品名或以枝、条、藤、蔓、根结尾；不写外形、生长或未来趋势，不用括号。位置和类型由程序指定。';
 const fieldRules={soil:'一种性格配一项行为证据，不堆近义词',ritual:'只写秘仪的操作、次序、禁忌和终止动作。不得讲述缘起、果实、人物经历或事后结果',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'体现新的运用机制，不能只放大威力和范围',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
 const themes=['低语','凝视','倒影','影子','钟声','遗忘','祷文','地下','教堂','手稿','失踪','梦境','呼吸','眼球','仪式','祭坛','星历','尸体','解剖','观测'];
 function summaryOf(t){return [...new Set(themes.filter(w=>t.includes(w)))].join('、')}
 function shorten(t){return String(t||'').replace(/[^。？]+[。！？]/g,(x,i)=>i>130?'':x).slice(0,220)}
-function recentHint(task){let rows=G?.fragments?.[task]||[],counts={};for(let a of rows)for(let w of [a.t.slice(0,5),a.t.slice(-6),...summaryOf(a.t).split('、')])if(w)counts[w]=(counts[w]||0)+1;return Object.keys(counts).filter(k=>counts[k]>1).sort((a,b)=>counts[b]-counts[a]).slice(0,6).join('、')}
+function recentHint(task){let rows=G?.fragments?.[task]?.slice(-12)||[],counts={};for(let a of rows)for(let w of [a.t.slice(0,5),a.t.slice(-6),...summaryOf(a.t).split('、')])if(w)counts[w]=(counts[w]||0)+1;return Object.keys(counts).filter(k=>counts[k]>1).sort((a,b)=>counts[b]-counts[a]).slice(0,6).join('、')}
 function similarProse(a,b){if(!a||!b||Math.min(a.length,b.length)<8)return false;const norm=t=>t.replace(/听见|听到|察觉到/g,'感知').replace(/能够|可以|这种能力|使用者|该能力|这一能力|赋予了他|从而|这使他拥有了|无法|不能/g,v=>v==='无法'||v==='不能'?'不':'');const nums=t=>JSON.stringify(t.match(/\d+(?:[.]\d+)?|[不未无仅除须限若当]/g));return nums(a)===nums(b)&&sim(norm(a),norm(b))>=.78}
 function redundant(t){const sentences=t.split(/[。！？]/).map(x=>x.trim()).filter(Boolean);return sentences.some((a,i)=>sentences.slice(0,i).some(b=>similarProse(a,b)))}
 function leanContext(task,context,issues,obj){let data;try{data=JSON.parse(context)}catch{}if(task==='seed')return {固有能力:obj.trunkName,作用:obj.trunkDesc,原始意象:context};if(task==='battle'&&data)return {地点:data.地形,我方:data.我方,敌方:data.敌方,参战:data.人员?.map(x=>[x.姓名,shorten(x.能力)])};if(data?.受检人)return {...data,受检人:data.受检人.filter(x=>issues.some(i=>i.o.n===x.n))};if(task==='beast')return issues.map(({o})=>[o.name,shorten(o.desc)]);if(task==='geo')return [obj.name,obj.coreConcept,obj.silhouette];if(task==='alchemy'&&obj.recipe)return [obj.name,shorten(obj.recipe),shorten(obj.pharmacopoeia)];return shorten(context)}
 function proseFallback(k,o){if(k==='battleNarrative')return '';if(k==='matDesc')return '从'+(o.name||'异类')+'身上取得的标本。';if(k==='ritual')return '';if(k==='recipe')return '配方见本次炼制记录。';if(k==='usage')return '施用前请核对药性与适配度。';if(k==='soil')return '精神鉴定尚未完成。';if(k==='desc'&&o.name)return '尚无关于「'+o.name+'」的进一步观察记录。';return ''}
 const riteGuide='ritual 字段：先确定固有能力的关键作用，再把它暗藏在仪轨的操作关系中。只写一段约100至180字的西方克苏鲁邪典仪轨，像残卷中的司仪规程，直接从动作开始。写清器物如何布置，依何种反常征兆变换动作，最后怎样收束。以非人几何、逆因果或不可能的观测关系制造邪性，每次另创规则，不照搬示例。禁写圣树、果实、果肉、种子、吞服、播种、能力名称及解释；无缘起、心理、登记、觉醒结果、事后说明或总结。不可重复旧流程或只替换器物与名字。';
 function riteHistory(world){return [...new Set([...(world?.rites||[]),...(world?.chars||[]).map(c=>c.ritual)].filter(Boolean))]}
-function riteHint(world){return riteGuide+' 避免复用这些近期仪式：'+riteHistory(world).slice(-3).join('／')}
+function riteHint(world){return eraBrief+'果实化光入体后才有仪式；只写仪式本身。'+riteGuide+' 避免复用这些近期仪式：'+riteHistory(world).slice(-3).join('／')}
 function validRite(text,role,world){
  if(typeof text!=='string'||text.length<40||/圣树|果实|果肉|果核|浆果|金果|圣果|果皮|果汁|种子|种仁|种核|果仁|播种|赐果|吞服|吞下|咽下|服下|觉醒|主干|获得能力|仪式完成|仪式结束|登记完毕|象征着|意味着|因此获得|从此/.test(text)||badWording.test(text)||tailBad(text)||redundant(text))return false;
  if(role.trunkName?.length>1&&text.includes(role.trunkName))return false;
@@ -1178,7 +1202,7 @@ function editScore(v,key,kind,grade){let score=100;if(!v||badWording.test(v)||ta
 async function editProse(obj,task,prompt,context,request){if(!obj||!task)return obj;const world=G,grade=prompt.match(/限定为【(SSR|UR|SR|R|N)】/)?.[1],fields=[],history=world?(world.words??={}):{};const rec=history[task]??=[];
  function walk(o){if(!o||typeof o!=='object')return;for(const k of Object.keys(o)){if(typeof o[k]==='object'){if(!['layers','tags','colors','picks','keywords'].includes(k))walk(o[k]);continue;}if(typeof o[k]!=='string'||! /^(name|desc|worldLore|source|matDesc|dropMat|soil|ritual|rootSource|rootCost|trunkName|trunkDesc|branchName|branchDesc|flowerName|flowerDesc|battleNarrative|newSoil|newTrunkDesc|logSummary|recipe|usage|pharmacopoeia|description|anomaly|historyHint|environment|reason|comment|explanation|analysis|synergyDesc)$/.test(k))continue;const label=/name$|^(dropMat|rootSource|source)$/i.test(k);o[k]=paragraph(o[k],k==='worldLore');fields.push({o,k,label});}}
  if(task==='seed'&&typeof obj.ritual!=='string')obj.ritual='';walk(obj);const historyText=world?(world.fragments??={}):{};const prior=historyText[task]||[];
- function duplicate(o,k,t){if(t.length<8)return false;return redundant(t)||prior.some(x=>x.k===k&&similarProse(t,x.t))||fields.some(f=>f.o===o&&f.k!==k&&!f.label&&similarProse(t,o[f.k]))||k==='battleNarrative'&&/成功击杀|成功逃脱|最终取得胜利|负伤撤离|返回城邦休整/.test(t)}
+ function duplicate(o,k,t){if(t.length<8)return false;return redundant(t)||prior.some(x=>x.k===k&&similarProse(t,x.t))||fields.some(f=>f.o===o&&f.k!==k&&!f.label&&similarProse(t,o[f.k]))||k==='battleNarrative'&&/成功击杀|成功逃脱|最终取得胜利|负伤撤离|返回圣城休整/.test(t)}
  const errors=()=>fields.filter(({o,k,label})=>{const t=o[k];return (k==='ritual'&&!validRite(t,o,world))||(!label&&duplicate(o,k,t))||editScore(t,k,task,grade)<80||k==='dropMat'&&!physical(t,o.matDesc)||task==='world'&&k==='name'&&o.source&&!physical(t,o.desc)||task==='battle'&&k==='battleNarrative'&&(obj.outcome==='kill'&&/逃走|逃脱|溃败/.test(t)||obj.outcome!=='kill'&&/击杀|成功斩杀/.test(t))||label&&rec.includes(t)&&k==='name'&&['beast','study','seed'].includes(task)});
  try{for(let round=0;round<2&&world===G;round++){let issues=errors();if(!issues.length)break;const sys=proseHint(task)+'\n只改写所列文字，保留事实、结果、人物与因果，不改变任何数值，不返回机制字段。只返回JSON对象 {"texts":["按顺序改写后的完整文字"]}。'+(grade?gradeGuide[grade]:'');const query={依据:leanContext(task,context,issues,obj),结局:obj.outcome,条目:issues.map(({o,k})=>[k,o[k],o.name||o.trunkName||'',fieldRules[k]||'与相邻描述区分，避免重复',o.n])};let res;if(request)res=await request(sys,query);else{const m=JSON.stringify(query),raw=await aiOne(aiEndpoint(),aiBody([{role:'system',content:sys},{role:'user',content:m}],.68,aiJsonMode,Math.min(4096,Number(apiConfig.maxTokens)||4096)),aiTimeoutMs());if(world!==G)return obj;const msg=aiPickMessage(raw);recordTokens(raw.usage,sys+m,msg.content||msg.reasoning||'');res=aiExtract(msg.content||'');}if(!Array.isArray(res?.texts))break;issues.forEach(({o,k},i)=>{if(typeof res.texts[i]==='string'&&res.texts[i].trim())o[k]=paragraph(res.texts[i],k==='worldLore')});}}catch(e){console.warn('未取得补全记录')}
  const pending=errors();const fresh=[];
@@ -1190,7 +1214,7 @@ async function editProse(obj,task,prompt,context,request){if(!obj||!task)return 
 /* 05 · 地形与视野 */
 
 const DEFAULT_PALETTE = {
-  sanctuary: { name: "圣树圣域", fill: "#1e4a35" },
+  sanctuary: { name: "圣城", fill: "#1e4a35" },
   ocean:     { name: "无垠深海", fill: "#0e2238" },
   coast:     { name: "迷雾浅海", fill: "#183954" },
   grassland: { name: "丰饶草原", fill: "#233d24" },
@@ -1222,9 +1246,9 @@ function __terrainRaw(q, r) {
   if (elev < seaCut - 0.07) return "ocean";
   if (elev < seaCut) return "coast";
 
-  // Rift anomaly pockets
-  const anom = torusFBM(wq, wr, 11.5, seed + 99);
-  if (anom > 0.79) return "rift";
+
+
+
   if (elev > 0.74) return "mountain";
 
   // Latitude-like temperature band that wraps smoothly North-South + noise
@@ -1246,23 +1270,124 @@ function __terrainRaw(q, r) {
   return "plains";
 }
 
-var __terrainCache = Object.create(null), __terrainCacheN = 0;
-function getTerrainKeyAt(q, r) {
-  var ms = (G && G.mapSettings) ? G.mapSettings : {};
-  var ck = (ms.seed || 0) + "|" + (ms.landmass || "") + "|" + (ms.seaLevel || "") + "|" + (ms.temperature || "") + "|" + (ms.rainfall || "") + "|" + q + "," + r;
-  var v = __terrainCache[ck];
-  if (v !== undefined) return v;
-  v = __terrainRaw(q, r);
-  __terrainCache[ck] = v;
-  if (++__terrainCacheN > 60000) { __terrainCache = Object.create(null); __terrainCacheN = 0; }
-  return v;
-}
+const priorEra=`在黄金圣树被发现以前，人类曾拥有一个无比繁盛的时代。
 
-function getBiomeInfo(q, r) {
-  const tk = getTerrainKeyAt(q, r);
-  const pal = (G?.worldArt && G.worldArt[tk]) ? G.worldArt[tk] : DEFAULT_PALETTE[tk];
-  return { key: tk, ...pal };
-}
+他们用钢铁与混凝土筑起高耸入云的城市，让道路穿越荒原，将桥梁架设在江河与海峡之上。列车昼夜不停地往返于大陆的两端，数以万计的飞行器掠过云层，环绕世界运行的卫星将遥远彼岸的声音与影像送入每一个家庭。
+
+那时的人们能够预知风暴的到来，能够窥见数十亿年前诞生的星辰，甚至能够篡改构成生命的遗传信息。他们已经习惯了灯火永不熄灭的夜晚，也习惯了相信，世间的一切终有一日能够得到解释。
+
+直到黑潮出现。
+
+最初的异常记录来自一座沿海城市。凌晨四时十七分，海岸监测站发现近海水域出现大面积黑色沉积物。当地政府将其认定为一次严重的工业污染事故，封锁了附近的港口与海滩。
+
+三天后，负责清理污染物的人员全部失踪。
+
+随后，远离海岸数千公里的内陆地区也出现了相同的黑色物质。它们从地下水井中涌出，沿着河床向上游蔓延，渗入土壤、岩层与建筑物的缝隙。没有人能够确定它们的来源，也没有任何已知的手段能够彻底清除它们。
+
+人们将这种现象称为黑潮。
+
+受到黑潮侵染的生命开始发生无法解释的变化。森林中的树木在一夜之间长出了类似血肉的组织，失踪的牲畜以截然不同的形态返回村庄。越来越多从未被记录过的生物从黑暗中出现，其中一部分尚能辨认出原有物种的轮廓，另一部分则仿佛从诞生之初便不属于这个世界。
+
+黑潮仍在扩散。
+
+最先陷落的是沿海城市，随后是工业区、交通枢纽与人口密集的内陆都市。大规模的疏散行动持续了数月，通往安全区的公路上挤满了抛锚的车辆。医院停止接收伤员，发电设施相继瘫痪，最后一批能够正常运行的卫星也陆续失去了地面的回应。
+
+某一日，幸存者们像往常一样打开收音机，却再也没有从任何一个频段中听见人类的声音。
+
+旧纪元的最后一份联合观测报告停留在了那个冬天。
+
+此后究竟过去了多少年，已经无人能够说清。
+
+幸存的人类离开了被黑潮吞没的故乡。他们穿过覆满藤蔓的高架道路，在废弃的车站与倾塌的村舍之间寻找食物，沿着残存的铁路向尚未被黑暗笼罩的远方迁徙。曾经拥有数万人口的逃亡队伍，在漫长的旅途中逐渐只剩下数百人。
+
+他们曾经以为，世界上已经不存在真正安全的地方。
+
+直到有一天，负责探路的人在远方的群山之间，看见了一缕金色的光。
+
+幸存者们循着光芒翻越群山，在一片平原中央发现了一棵巨大的黄金圣树。它的枝叶散发着柔和的金色光辉，树冠之下悬挂着两枚金色的果实。
+
+一名幸存者壮着胆子走到树下，伸手触碰了其中一枚果实。
+
+就在指尖与果实接触的瞬间，那枚果实化作一道金色的光芒，没入了他的身体。
+
+随后，大量禁忌的知识涌入了他的意识。
+
+在同伴的帮助下，他依照这些知识完成了一个邪性的仪式，成为了第一名超凡者。
+
+幸存者们围绕着黄金圣树建立了一座城市。
+
+他们将其命名为——
+
+圣城。`;
+const eraBrief='旧纪元是毁于全球黑潮和异变怪物的现代文明。幸存者触碰黄金圣树的果实，让它化光入体，依禁忌知识完成邪性仪式，成为超凡者。圣城围绕圣树建立。其余聚落均为旧纪元废墟。';
+function place(q,r){return !Number(q)&&!Number(r)?'圣城':'（'+q+'，'+r+'）'}
+const landKeys='ocean coast grassland plains forest desert tundra snow mountain metropolis town village road airport industrial harbor'.split(' '),landNames='深海 浅海 草原 平原 森林 荒漠 冻土 冰原 山脉 都市 小镇 乡村 道路 机场 工业区 港口'.split(' '),omens='血肉增生 白骨沉积 晶化 菌丝寄生 瘴雾弥漫 永燃 灰化 镜像 空间折叠 时间停滞 重力失序 灵体滞留 光蚀 机械活化 眼眸繁殖 活体根须'.split(' ');
+const landTitles=`深渊胃囊 鲸神葬场 蓝晶王座 孢海母巢 无息之渊 海底炼狱 沉烬之海 第二片天空 无底回廊 凝固洋流 悬海深井 溺亡者归宿 无星之渊 沉机墓海 沉睡者的凝视 世界根底
+猩红胎湾 珊骨浅滩 碎钻水庭 漂浮菌筏 窒息水湾 沸腾潮池 灰盐滩涂 天穹倒影 莫比乌斯湾 永恒浪尖 逆悬潮汐 亡船浅湾 吞光潮池 钢鳞水湾 潮下窥视者 盘根水庭
+大地脉搏 万兽遗冢 星屑牧场 伞盖乐园 病绿牧地 不灭火毯 焦穗原野 双生牧场 重叠牧野 不落花穗 浮根牧场 失群者之野 黑穗牧地 铁草风场 万目牧野 缠足原野
+蠕动原野 苍白葬野 玻璃旷境 地下菌床 黄泉洼地 赤焰旷境 无色大地 对称地平线 无穷地平线 静止的午后 离地荒野 游魂旷境 失明旷野 钢铁虫巢 观测者原野 地底脉网
+千肢密苑 肋木圣林 棱光秘境 巨伞王国 毒露迷林 永昼炭林 灰烬树海 千面林庭 千重树门 永不坠落的叶 倒悬树海 低语者林场 无影密林 电缆树海 百眼树庭 绞杀王庭
+赤髓沙海 巨骸陵寝 璀璨沙宫 孢尘旱境 毒蜃沙域 熔金流沙 余烬荒墟 海市真境 回环沙宫 凝固沙暴 逆行沙丘 失途者墓园 黑沙葬地 锈蚀机冢 沙下千瞳 枯根迷宫
+寒腥冻层 猛犸遗冢 蓝棘冻原 冬眠菌毯 绿瘴寒沼 地火冻层 炭霜荒野 双重冻境 重层寒境 永眠地层 浮冻断层 冻亡者营地 极暗寒境 冻锈机群 霜下凝视 活脉冻层
+冰下心脏 远古封棺 永恒棱镜 霜孢摇篮 窒息冰盖 冰下熔海 失色冰川 无尽银镜 千层冰宫 封存的世纪 天悬冰川 冰下送葬队 无昼冰盖 冰封发动机 冰层之眼 寒渊根柱
+巨人脊背 龙骸长垣 万棱冠冕 孢冠群峰 黄雾天险 熔冠诸峰 焦黑山陵 倒峰绝壁 无尽山腹 凝止雪崩 群峰浮岛 登山者终点 日光禁地 钢脊群峰 天际守望者 贯山巨藤
+万脏之都 苍白都会 琉璃圣市 百层菌塔 窒息都会 燃烧纪念碑 灰都遗墟 另一座城 无限街区 终末时刻 天上废都 不眠之城 永暗都会 自律之城 全视之都 绞楼巨巢
+蠕动街区 白瓷墓镇 水晶钟楼 孢子钟镇 黄灯疫镇 永燃长街 失色旧街 双面钟镇 第十三条街 永远的傍晚 倒悬钟楼 无人的集市 灯火禁区 齿轮街区 窥窗镇 缠绕旧街
+胎衣村落 羊骨灯乡 透光农庄 蘑菇粮仓 病井村落 焚麦之乡 灰穗故里 水井彼岸 回家的岔路 最后的收获 飘浮农庄 归乡者村落 黑灯故里 自耕农庄 窥井人家 吞屋村落
+大动脉 脊椎长廊 碎镜通途 菌毯驿道 迷失路标 炽轨长道 灰白归途 反向车流 无终归途 静止车潮 断空高架 末班车道 影行长廊 自驶车潮 监视者长街 蛇根古道
+巨翼产房 折翼坟场 琉璃航站 孢云起降场 禁飞雾港 燃翼跑道 灰白航站 对岸候机厅 无数登机口 未曾起飞的清晨 失重航站 失约候机厅 无灯航站 自航机巢 天空监视站 缠翼停机坪
+器官铸坊 骨瓷窑群 棱柱熔炉 发酵母厂 黄肺工厂 永动熔炉 焦渣堆场 倒置装配线 无限流水线 停摆的正午 浮空钢厂 永不交班的工厂 暗炉禁区 自我复制厂 监察者车间 根系反应炉
+肉锚船坞 鲸骨泊地 蓝钻码头 菌潮船台 失踪船湾 燃油海门 沉灰船坞 水下第二港 千门船坞 最后一声汽笛 天泊船群 归航者码头 失明灯塔 自航船坞 千眼海关 巨根锚地`.split('\n').map(x=>x.split(' '));
+const surfaces='海床上的沉船|退潮后露出的礁石|没过膝盖的草浪|一望无际的旷野|相互交错的树冠|被风切开的沙丘|积水的冻土裂缝|层叠的冰川|刀锋般的山脊|玻璃幕墙破碎的高楼|商铺紧闭的街巷|谷仓和荒芜田垄|挤满锈蚀车辆的路面|倾斜的塔台与空旷跑道|停产的厂房和储罐|半沉的货轮与堆满集装箱的码头'.split('|');
+const traces='血管沿着表面舒张，深处传来沉闷的搏动|巨大肋骨穿出地层，骨缝间积着发白的碎屑|透明晶簇折射出被封在其中的旧日景象|夜光菌丝连成一片，成团的孢子随之起伏|黄绿色微粒向靠近的活物聚拢|没有燃料的火舌经年不息，周围却毫无暖意|完整的外壳轻触便坍作细灰|一重倒影在无人经过时依旧自行移动|走过的路径在远方重叠，近处的轮廓反而断开|飞散的碎片仍停在灾变发生的一瞬|碎石悬在投影上方，越靠近中心升得越高|苍白的身影反复走过同一条路线|阳光在边缘消失，影子却仍向外爬行|锈铁抽出细如神经的铜线，断电的机器再次运转|成排的瞳孔循着足音齐齐转动|陌生的粗根绞紧一切，不见半点圣树的金光'.split('|');
+const specialScenes={'万脏之都':'楼群之间动脉交错。每当高架桥下的心脏搏动，整条街道的窗户便一齐亮起。','未曾起飞的清晨':'客机停在离地的瞬间，碎玻璃与行李悬在半空，舷窗里的人仍望着航站楼。','末班车道':'一辆没有实体的客车反复开过，最后一排坐着未能逃出旧纪元的人。','海底炼狱':'海床的裂口涌出火焰。火星穿过冰冷的深水，照亮沉船舱内的餐盘。','冰封发动机':'旧科考站的钻头还在转动。冰下的电缆从一座机房伸向下一座，像一副缓慢生长的神经。','铁草风场':'废弃农机吐出细长的金属叶片。风一吹，成千上万片铁叶便沿同一方向伏倒。','世界根底':'海床上的巨根一直长到近水面处，须根合拢时能把巨鲸牢牢困住。','监察者车间':'车间的镜头和轴承里挤满活眼，空荡的流水线旁，瞳孔跟着来者逐次转动。','全视之都':'大楼的窗口接连眨动，一枚金色瞳孔正从塔顶俯瞰街道。'};
+const stain='dc5262 eedbb6 9cc7ff c1d662 b0cc5a ff7a32 c3bfbb 96dcea c28bff fac16d b5b7ff 90edd4 422759 76bad7 ffa655 84aa59'.split(' ').map(c=>'#'+c);
+const estateColors='565864 735244 686442 494b49 505660 604438 385967'.split(' ');
+function terrainUpgrade(w){if(!w.landVersion){w.legacyCells=Object.keys(w.explored||{});if(w.worldLore&&w.worldLore!==priorEra)w.legacyLore=w.worldLore;w.landVersion=51}w.worldLore=priorEra;w.worldArt??={}}
+let envWorld,oldGround,envSeed,rawCache=new Map(),landCache=new Map(),districts=new Map(),centres=new Map(),pockets=new Map();
+function groundReset(){if(G===envWorld)return;envWorld=G;envSeed=G.mapSettings.seed|0;oldGround=new Set(G.legacyCells||[]);for(const m of [rawCache,landCache,districts,centres,pockets])m.clear()}
+function rememberLand(m,k,v,cap=60000){if(m.size>=cap)m.clear();m.set(k,v);return v}
+function natural(q,r){q=wrapCoord(q);r=wrapCoord(r);const k=q*2048+r;let v=rawCache.get(k);if(!v)v=rememberLand(rawCache,k,__terrainRaw(q,r));return v}
+const dryGround=t=>!['ocean','coast','mountain','sanctuary'].includes(t);
+// The 69 x 69 districts tile the torus exactly; feature ownership is independent of discovery order.
+function civicCentre(i,j){i=(i+69)%69;j=(j+69)%69;const id=i*69+j;if(centres.has(id))return centres.get(id);const h=atlasHash(i,j,envSeed+892),rng=dice(h);let best=null;if(h%1000<305)return rememberLand(centres,id,null,5000);
+ for(let n=0;n<5;n++){const q=i*29-994+Math.floor(rng()*17),r=j*29-994+Math.floor(rng()*17),t=natural(q,r);if(!dryGround(t))continue;const f=({grassland:1,plains:1,forest:.88,jungle:.57,tundra:.47,snow:.2,desert:.57})[t]||0;if(rng()<f){best={q,r,h,kind:h%100<32?9:h%100<72?10:11};break}}
+ return rememberLand(centres,id,best,5000)}
+function borough(i,j){i=(i+69)%69;j=(j+69)%69;const id=i*69+j;if(districts.has(id))return districts.get(id);const sites=new Map(),c=civicCentre(i,j);if(!c)return rememberLand(districts,id,sites,420);const {q,r,h,kind}=c,rng=dice(h+97),p=(x,y)=>({q:wrapCoord(q+x),r:wrapCoord(r+y)});
+ function put(a,t,dir=0){const k=a.q*2048+a.r;if(torusHexDist(a.q,a.r)<=2||oldGround.has(hexKey(a.q,a.r))||!dryGround(natural(a.q,a.r)))return;const rank=t===12?0:t===11?1:t===9?5:t===15?4:3;if(!sites.has(k)||sites.get(k).rank<rank)sites.set(k,{t,dir,rank,owner:id})}
+ function area(a,t,n,d=0){let frontier=[a],seen=new Set();for(let l=0;l<n&&frontier.length;){const b=frontier.splice(Math.floor(rng()**2*frontier.length),1)[0],k=hexKey(b.q,b.r);if(seen.has(k)||!dryGround(natural(b.q,b.r)))continue;seen.add(k);put(b,t,d);l++;for(const [x,y] of HEX_DIRS)frontier.push({q:wrapCoord(b.q+x),r:wrapCoord(b.r+y)})}}
+ function road(a,rail=0){for(const b of marchPath(c,a))put(b,12,rail)}
+ area(c,kind,kind===9?16+h%28:kind===10?6+h%11:3+h%4);
+ for(let n=0;n<2;n++){let v=p(Math.floor(rng()*23)-11,Math.floor(rng()*23)-11);if(dryGround(natural(v.q,v.r))){area(v,11,4+Math.floor(rng()*11));road(v)}}
+ if(kind!==11){const v=p(-6,4);area(v,14,5+h%9);road(v,1);if(kind===9||h%4===1){const d=h%3,[x,y]=HEX_DIRS[d],a=p(7,-6);let cells=[];for(let l=-3;l<=3;l++)for(let z=0;z<2;z++){const b=p(7+x*l+HEX_DIRS[(d+1)%6][0]*z,-6+y*l+HEX_DIRS[(d+1)%6][1]*z);if(['plains','grassland','forest','desert','tundra'].includes(natural(b.q,b.r)))cells.push(b)}if(cells.length>6){cells.forEach(b=>put(b,13,d));road(a)}}}
+ for(const [x,y] of HEX_DIRS){let b=c;for(let l=1;l<15;l++){let v=p(x*l,y*l),t=natural(v.q,v.r);if(t==='coast'||t==='ocean'){for(const u of [b,...HEX_DIRS.map(([s,t])=>({q:wrapCoord(b.q+s),r:wrapCoord(b.r+t)}))])if(HEX_DIRS.some(([s,t])=>['coast','ocean'].includes(natural(u.q+s,u.r+t))))put(u,15);road(b,1);break}if(!dryGround(t))break;b=v}}
+ for(let n=0;n<2;n++){const other=civicCentre(i+1-n,j+n);if(other&&h%7!==n)road(other,kind===9&&n===0?1:0)}return rememberLand(districts,id,sites,420)}
+function estate(q,r){let best;const i=Math.floor((q+1000)/29),j=Math.floor((r+1000)/29);for(let x=i-1;x<=i+1;x++)for(let y=j-1;y<=j+1;y++){let b=borough(x,y).get(q*2048+r);if(b&&(!best||b.rank>best.rank||b.rank===best.rank&&b.owner<best.owner))best=b}return best}
+function omenZone(q,r){const i=Math.floor((q+1000)*157/2001),j=Math.floor((r+1000)*157/2001);let d=1e8,found;for(let x=i-1;x<=i+1;x++)for(let y=j-1;y<=j+1;y++){
+ const u=(x+157)%157,v=(y+157)%157,k=u*157+v;let b=pockets.get(k);if(!b){const hash=atlasHash(u,v,envSeed+701),rnd=dice(hash),a=Math.round((u+.12+.76*rnd())*2001/157)-1000,c=Math.round((v+.12+.76*rnd())*2001/157)-1000,t=natural(a,c),w=[9,8,7,9,8,6,8,5,4,4,4,7,5,5,5,6];const hot=({forest:[3,15],jungle:[3,15],grassland:[3,15],mountain:[8,10,1],ocean:[11,0],coast:[11,0],desert:[2,5,6]})[t]||[9,13];for(const f of hot)w[f]*=1.6;let m=rnd()*w.reduce((s,n)=>s+n);b=rememberLand(pockets,k,{a,c,om:w.findIndex(n=>(m-=n)<0),size:.64+rnd()*.75},9000)}const h=shortestDelta(q,b.a),l=shortestDelta(r,b.c),dist=(h*h+h*l+l*l)/b.size;if(dist<d){d=dist;found=b.om}}
+ return found}
+function getBiomeInfo(q,r){groundReset();q=wrapCoord(q);r=wrapCoord(r);const k=q*2048+r;if(landCache.has(k))return landCache.get(k);if(!q&&!r)return {key:'sanctuary',name:'圣城',fill:'#1e4a35',desc:'黄金圣树扎根于城市中央。幸存者围绕它修筑了城墙与住所，温暖的金色光芒笼罩着街道。'};
+ const ground=natural(q,r),e=dryGround(ground)&&!oldGround.has(hexKey(q,r))?estate(q,r):null,i=e?.t??landKeys.indexOf(ground==='jungle'?'forest':ground),key=landKeys[i],h=atlasHash(q,r,envSeed+123),oldRift=oldGround.has(hexKey(q,r))&&torusHexDist(q,r)>2&&!['ocean','coast'].includes(ground)&&torusFBM(q,r,11.5,envSeed+99)>.79,om=oldRift?8:(i>=9&&atlasHash(q>>2,r>>2,envSeed)%10===0?([9,13][(q>>2)%2?0:1]):omenZone(q,r)),name=landTitles[i][om],intensity=h%100<45?1:h%100<80?2:h%100<95?3:4;
+ return rememberLand(landCache,k,{key,ground,base:landNames[i],om,odd:omens[om],intensity,name,dir:e?.dir,fill:inkMix(i>=9?'#'+estateColors[i-9]:DEFAULT_PALETTE[key].fill,stain[om],.09*intensity),desc:specialScenes[name]||surfaces[i]+'间，'+traces[om]+'。'})}
+function getTerrainKeyAt(q,r){return getBiomeInfo(q,r).key}
+function landscape(q,r){const b=getBiomeInfo(q,r);return b.base?b.name+'（'+b.base+'·'+b.odd+'）':b.name}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* ==================== 移动速度 (1~33) 与 视野 (1~33) 计算公式 ==================== */
 
@@ -1398,7 +1523,7 @@ function closeCourse(c,p,status){
   history.unshift({name,grade,recipe,usage,pharmacopoeia,maxDays,daysLeft,daysUsed:(+past?.daysUsed||0)+elapsed,[status]:true});
 }
 function prepareWorld(world){
-ensureHeavens(world);
+ensureHeavens(world);terrainUpgrade(world);
   world.respawnTimers??={};world.populatedChunks??={};world.explored??={};world.squads??=[];
   const store=world.mother;
   store.itemSeq=store.materials.reduce((v,m)=>/^m\d+$/.test(m.uid)?Math.max(v,Number(m.uid.slice(1))):v,Number.isSafeInteger(store.itemSeq)?store.itemSeq:0);
@@ -1608,7 +1733,7 @@ function checkUsurpationAndStability(c,atDusk=false) {
 
   const score=san(c);sever(c);
   if(score<45||(atDusk&&dailyLoss(c))){
-    addLog(`【失控】${c.name}，SAN值 ${score}。最后确认位置（${c.q}，${c.r}）。原地出现失控灾厄。`,"danger");
+    addLog(`【失控】${c.name}，SAN值 ${score}。最后确认位置${place(c.q,c.r)}。原地出现失控灾厄。`,"danger");
     G.bosses.push({
       id: "boss_" + c.id,
       name: `失控灾厄·${c.name}`,
@@ -1752,7 +1877,7 @@ async function trainTick(c) {
 return true;
 }
 
-async function maybeSproutNatural(c) {
+async function maybeSproutNatural(c,defer=false) {
   if (!G || !c || c.lignified) return;
   if (G.chars.indexOf(c) < 0) return;
   if (!canAddBranch(c, "α")) return;
@@ -1769,13 +1894,13 @@ async function maybeSproutNatural(c) {
     var parentTxt = prePlace.parent
       ? ("本条新枝将从【" + prePlace.parent.code + " " + prePlace.parent.name + "】上分出，因此必须是该枝条能力的细化、延伸或补强，绝不能另起一套不相关的能力。")
       : ("本条新枝从主干直接分出，必须是主干能力的一个新用法。");
-    var siblingTxt = (c.branches || []).map(function (x) { return x.name + "（" + String(x.desc || "") + "）"; }).join("；");
+    var siblingTxt = (c.branches || []).map(function (x) { return x.name + "（" + String(x.desc || "").slice(0,42) + "）"; }).join("；");
     var res = await callAI(
       '判断成长、力量储备、SAN、距离上次领悟的间隔是否足够。α延伸固有能力；β来自杂质或异质环境，初始掌握度零。仅处理指定类型。拒绝雷同，已有能力：'+(siblingTxt||'无')+'。返回 JSON：{"sprout":true,"name":"能力名","desc":"具体效果"}',
       "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生）。" + parentTxt + "\n" +
       "\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，SAN值 " + san(c) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion && c.activePotion.grade!=='N' ? c.activePotion.name : "无") + "。",
       0.8,'ability');
-    if (res && res.sprout) {
+const apply=async()=>{if(!G.chars.includes(c))return;    if (res && res.sprout) {
       var bType = planType;
       var placement = prePlace;
       var code = placement.code;
@@ -1789,6 +1914,7 @@ async function maybeSproutNatural(c) {
       await fixBranchText(c, nb);
       addLog(`【新能力】${c.name}获得了「${nb.name}」。`,"good");
     }
+};if(defer)return apply;await apply();
   } catch (e) {} finally {
     setBusy(false);
   }
@@ -1947,12 +2073,13 @@ function flowerCPOf(b) {
   return Number((Math.min(cap, per * open)*skyMod('flower')).toFixed(2));
 }
 
-async function buildFlowerSpecies(c, b) {
-  try {
+async function flowerDraft(c,b){try{
+
     var res = await callAI(
       '描述该能力的一次极限施展，使用后须长时间恢复。35至55字写清触发、范围、持续时间、命中效果和施术者的代价。返回 JSON：{"name":"2至5字能力名","desc":"完整描述"}',
       "枝条：" + b.code + " " + b.name + "（" + b.desc + "）；超凡者：" + c.name + "，主干：" + c.trunk.name,
-      0.85,'ability');
+      0.85,'ability');return res;}catch{return null}}
+function finishFlower(c,b,res){try{if(!res)throw Error('未取得花种');
     var nm = cleanNoBracket((res && res.name) || "");
     var used = {};
     (c.branches || []).forEach(function (x) { if (x !== b && x.flowerSpecies && x.flowerSpecies.name) used[x.flowerSpecies.name] = 1; });
@@ -1966,7 +2093,8 @@ async function buildFlowerSpecies(c, b) {
     b.flowerSpecies = b.flowerSpecies || { name: (b.name || "能力") + "·终式", desc: "引爆瞬间炸开一圈力场，笼罩十步、持续数息；被卷入者动作与感知被拖慢，表层崩解。一次燃尽，施术者短暂失去一种感官。" };
   }
 }
-
+async function buildFlowerSpecies(c,b){finishFlower(c,b,await flowerDraft(c,b))}
+async function restoreFlowerText(chars){const missing=[];for(const c of chars)if(!c.lignified)for(const b of c.branches){if(capable(b)&&!b._descFix&&b.flowerSpecies&&(!b.flowerSpecies.ai||String(b.flowerSpecies.desc||'').length<60))missing.push([c,b])}for(let i=0;i<missing.length;i+=3){const batch=missing.slice(i,i+3),texts=await Promise.all(batch.map(([c,b])=>flowerDraft(c,b)));batch.forEach(([c,b],j)=>{b._descFix=true;finishFlower(c,b,texts[j])})}}
 async function flowerTick(c) {
   if (!c || c.lignified) return;
   var lf = totalLeaves(c);
@@ -2070,7 +2198,7 @@ async function fruitEvaluate(fid) {
     var sys = "你是《黄金圣树》的果实相性鉴定者。判断这枚传承果实与每位超凡者的能力是否契合，只看能力特性的相性，与该超凡者当前战力无关。返回 JSON：{\"results\":[{\"index\":0,\"score\":78,\"verdict\":\"高度契合\",\"reason\":\"一句话说明共鸣或冲突\"}]}，score 为 0~100 的整数。";
     var usr = "果实：" + f.name + "，核心印记：" + f.desc + "。\n候选超凡者：\n" +
       list.map(function (c, i) { return (i + 1) + ". " + c.name + "：主干【" + c.trunk.name + "】（" + c.trunk.desc + "）；枝条：" + c.branches.map(function (b) { return b.name; }).join("、"); }).join("\n");
-    var res = await callAI(sys, usr, 0.8,'ability');
+var res=await memoAI('fruit',JSON.stringify([fid,list.map(c=>c.id),usr]),()=>callAI(sys,usr,.8,'ability'),v=>Array.isArray(v?.results)&&v.results.length===list.length);
     var arr = Array.isArray(res.results) ? res.results : [];
     list.forEach(function (c, i) {
       var r = arr.filter(function (x) { return Number(x.index) === i; })[0] || arr[i];
@@ -2172,7 +2300,7 @@ function graftWithCompat(fid, charId) {
   closeModal("fruitModal");
   checkUsurpationAndStability(c);
   saveGame(false);
-  renderAll();
+  queuePaint('all','mini');
 }
 
 /* 09 · 纪元与生态 */
@@ -2197,7 +2325,7 @@ function renderWizardStep() {
   if (wizardStep === 1) {
     body.innerHTML = `
       <div style="margin:0 0 12px"><button onclick="chooseBackup()">从本机导入纪元备份</button></div>
-      <p style="color:#b9c5bc;margin-bottom:12px">城墙内只剩一株能结果的黄金圣树。城外的旧路通往矿区、港口和几座从地图上抹去的教区。<br><br>请配置并测试接口。角色、战报与奇观等使用当前模型，文字不完整时最多追加两次文字校订，均计入本局 Token 用量。</p>
+      <p style="color:#b9c5bc;margin-bottom:12px">幸存者围绕黄金圣树建立了圣城。城外，旧纪元的道路穿过荒废的聚落，通往机场、工厂和港口。<br><br>请配置并测试接口。角色、战报与奇观等使用当前模型，文字不完整时最多追加两次文字校订，均计入本局 Token 用量。</p>
       <label>API 接口地址 (OpenAI 兼容 Chat Completions URL)</label>
       <input id="wApiUrl" value="${esc(apiConfig.url)}" placeholder="https://api.deepseek.com/chat/completions">
       <label>API Key</label>
@@ -2216,7 +2344,7 @@ function renderWizardStep() {
   } else if (wizardStep === 2) {
     const s = pendingMapSettings;
     body.innerHTML = `
-      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到城邦圣树 (0, 0)。</p>
+      <p style="color:#a7c4b8;margin-bottom:12px;">配置这颗<strong>半径 1000 圈（2001×2001 星球）</strong>的地理与危险度法则。无论向东、南、西、北走多远，最终都会环绕星球回到圣城。</p>
       <div class="grid-2">
         <div>
           <label>大陆形态</label>
@@ -2335,7 +2463,7 @@ async function wizardStartGenesis() {
       gameOver: false,
       mapSettings: { ...pendingMapSettings },
       tokenStats: { prompt: 0, completion: 0, total: 0, calls: 0 },
-      worldArt: JSON.parse(JSON.stringify(DEFAULT_PALETTE)),
+      worldArt:{},
       worldLore: "",
       explored: {},
       monsters: {},      // key "q,r" -> monster obj
@@ -2359,23 +2487,23 @@ async function wizardStartGenesis() {
       logs: []
     };
     prepareWorld(G);selectedMats=[];previewOdds=null;aiComboNote="";
-    const sys = `为《黄金圣树》构思独立的西方黑暗奇幻世界。圣树只有结果和播种之能。给五种不同异类各一件具有神秘学专名、可从身上取下的标本，注明来源和反常物性。
+const sys=`旧纪元的现代人类文明毁于黑潮，灾变滋生异类。给五种不同异类各一件具有神秘学专名、可从身上取下的标本，注明来源和反常物性。
 返回严格 JSON：
 {
-  "worldLore":"300～600字，2至4个完整段落，独立撰写当地旧史、城邦建立、黄金圣树发现及未解的观测记录。历史与当前人物分开。",
-  "terrains": {
-    "ocean": {"name":"地形名","fill":"#16进制深色底色","desc":"地形风貌简述"},
-    "coast": {"name":"...","fill":"#...","desc":"..."},
-    "grassland": {"name":"...","fill":"#...","desc":"..."},
-    "plains": {"name":"...","fill":"#...","desc":"..."},
-    "forest": {"name":"...","fill":"#...","desc":"..."},
-    "jungle": {"name":"...","fill":"#...","desc":"..."},
-    "desert": {"name":"...","fill":"#...","desc":"..."},
-    "tundra": {"name":"...","fill":"#...","desc":"..."},
-    "snow": {"name":"...","fill":"#...","desc":"..."},
-    "mountain": {"name":"...","fill":"#...","desc":"..."},
-    "rift": {"name":"...","fill":"#...","desc":"..."}
-  },
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   "starterMaterials": [
     {"name":"标本名1","source":"异类本名","desc":"具体取材位置和反常物性"},
     {"name":"标本名2","source":"异类本名","desc":"具体取材位置和反常物性"},
@@ -2385,23 +2513,23 @@ async function wizardStartGenesis() {
 
   ]
 }`;
-    const usr = `地图参数：大陆形态=${pendingMapSettings.landmass}，海平面=${pendingMapSettings.seaLevel}，温度=${pendingMapSettings.temperature}，降水=${pendingMapSettings.rainfall}，危险混沌度=${pendingMapSettings.chaos}。请绘制世界 JSON。`;
+    const usr = `地图参数：大陆形态=${pendingMapSettings.landmass}，海平面=${pendingMapSettings.seaLevel}，温度=${pendingMapSettings.temperature}，降水=${pendingMapSettings.rainfall}，危险混沌度=${pendingMapSettings.chaos}。生成初始标本。`;
     const artRes = await callAI(sys, usr, 0.9,'world');
 
-    if (artRes?.terrains) {
-      for (const k of Object.keys(DEFAULT_PALETTE)) {
-        if (artRes.terrains[k]) {
-          G.worldArt[k] = {
-            ...DEFAULT_PALETTE[k],
-            name: cleanNoBracket(artRes.terrains[k].name || DEFAULT_PALETTE[k].name),
-            fill: artRes.terrains[k].fill || DEFAULT_PALETTE[k].fill,
 
-            desc: cleanNoBracket(artRes.terrains[k].desc || "")
-          };
-        }
-      }
-    }
-    G.worldLore = cleanNoBracket(artRes?.worldLore || "苍白圣树扎根于环形大地中心，未知生态在迷雾深处潜伏。");
+
+
+
+
+
+
+
+
+
+
+
+
+
     starterKit(artRes?.starterMaterials);
 
     document.getElementById("genesisStepText").textContent = "正在核对城外的目击记录……";
@@ -2423,7 +2551,7 @@ async function wizardStartGenesis() {
   }finally{setBusy(false);}
 }
 
-/* ==================== 难度曲线：按距城邦圈数硬性限制怪物战力 ==================== */
+/* ==================== 难度曲线：按距圣城圈数硬性限制怪物战力 ==================== */
 function baseCharCP() {
   if (G && G.baseCP && G.baseCP > 0) return G.baseCP;
   if (!G || !G.chars || !G.chars.length) return 12.5;
@@ -2509,20 +2637,20 @@ async function populateMonstersNear(cq, cr, radius) {
 }
 
 async function aiSpawnMonsterBatch(tileList) {
-  if (tileList.length === 0) return;
+tileList=[...new Map(tileList.filter(t=>(t.q||t.r)&&!G.monsters[hexKey(t.q,t.r)]).map(t=>[hexKey(t.q,t.r),t])).values()];if(!tileList.length)return;if(tileList.length>10){for(let i=0;i<tileList.length;i+=10)await aiSpawnMonsterBatch(tileList.slice(i,i+10));return}
   const chaosDesc = G.mapSettings.chaos === "extreme"
-    ? "极端混沌：距离城邦远近仅作微弱参考，近处也可能偶发高危异种，远处也可能有弱小奇异生物"
+    ? "极端混沌：距离圣城远近仅作微弱参考，近处也可能偶发高危异种，远处也可能有弱小奇异生物"
     : G.mapSettings.chaos === "chaotic"
     ? "诡谲随机：整体趋势近处相对温和、远处相对凶险，但必须打破机械递增，允许显著随机起伏与异常"
     : "温和起伏：距离越近整体越安全，但带有明显随机波动";
 
   const sys = `你是《黄金圣树》的生态怪物与炼金素材生成器。
-根据每个格子的【地形名称】与【距中心城邦距离（0~1000圈）】，生成完全符合该地形生态风格的独特怪物与专属掉落炼金素材。
+根据每个格子的【地形名称】与【距圣城距离（0~1000圈）】，生成完全符合该地形生态风格的独特怪物与专属掉落炼金素材。
 规则：
 1. 严禁使用套路化重复词，名称需富有诡秘奇幻质感，符合地形（例如海洋生成深海畸变体，雪原生成凛冬诡物，雨林生成毒瘴菌兽等）。
 2. 危险度必须严格遵守每个格子给出的 maxPower 硬上限：power 只能落在 maxPower 的 35%~100% 之间，绝对不得超过 maxPower。整体基调偏温和，近处怪物必须明显弱于超凡者，给玩家留出成长空间。${chaosDesc}
 请额外填写 iconKind 整数。人形0，兽1，虫2，幽灵3，植物4，海怪5，眼6，黏液阴影7，神性8。
-3. 怪物视野 vision 范围 1~15（感知敏锐或高阶怪物视野更大）。
+
 返回 JSON：
 {
   "spawns": [
@@ -2531,7 +2659,7 @@ async function aiSpawnMonsterBatch(tileList) {
       "name": "怪物名（无括号）",
       "desc": "怪物外观与习性一句话客观描述（无括号）",
       "power": 14.65,
-      "vision": 2,
+
       "iconKind": 0,
       "dropMat":"神秘学标本名，如缚魂丝、祷骨；须能从本种身上取下，不得只写普通物品或抽象物。",
       "matDesc":"从何处取下及其异常物性，用完整的一段写完。"
@@ -2540,7 +2668,7 @@ async function aiSpawnMonsterBatch(tileList) {
 }`;
   const usr = JSON.stringify(tileList.map((t, idx) => ({
     index: idx,
-    terrain: t.terrainName,
+ terrain:landscape(t.q,t.r),
     distanceFromCity: t.dist,
     maxPower: monsterPowerCap(t.q, t.r)
   })));
@@ -2550,13 +2678,13 @@ async function aiSpawnMonsterBatch(tileList) {
     if (Array.isArray(res?.spawns)) {
       for (const sp of res.spawns) {
         const t = tileList[sp.index];
-        if (!t) continue;
+if(!t||G.monsters[hexKey(t.q,t.r)])continue;
         const cap = monsterPowerCap(t.q, t.r);
         let raw = Number(sp.power);
         if (!isFinite(raw) || raw <= 0) raw = cap * 0.6;
         /* AI 报高时按「偏弱分布」重掷，保证近处存在大量弱怪（视野 0 的瞎子怪） */
         if (raw > cap) raw = cap * (0.32 + 0.68 * Math.pow(Math.random(), 1.5));
-        /* 城邦 10 格内再打八折，前期更容易狩猎 */
+        /* 圣城 10 格内再打八折，前期更容易狩猎 */
         if (t.dist <= 10) raw = Math.min(raw, cap * 0.8);
         let pwr = Math.max(3.15, Number(raw.toFixed(2)));
         const specimen=specimenFor(sp);
@@ -2738,7 +2866,7 @@ initRoot(ch,G);ch.root.depth=Math.min(ch.root.depth,rootGoal(ch));
     rebuildVision();
     addLog(`【播种】${ch.name}完成仪式，获得「${ch.trunk.name}」。`,"good");
     saveGame(false);
-    renderAll();
+    queuePaint('all','mini');
   } catch (e) {
     G.mother.initialFruits += 1;
     alert("播种仪式未完成：" + e.message);
@@ -2780,7 +2908,7 @@ async function evaluateSelectedMaterialsOdds() {
   "N": 22,
   "comment": "一句话神秘学药理直觉评语（无括号）"
 }`;
-    const res = await callAI(sys, `待投料素材组合：${JSON.stringify(selectedStock().map(m=>[m.name,m.source,m.desc]))}`, 0.95,'alchemy');
+const oddsKey=JSON.stringify([...selectedMats].sort());const res=await memoAI('recipe',oddsKey,()=>callAI(sys,'待投料素材组合：'+JSON.stringify(selectedStock().map(m=>[m.name,m.source,m.desc])),.95,'alchemy'),v=>['UR','SSR','SR','R','N'].some(k=>Number(v?.[k])>0));
     const weights=['UR','SSR','SR','R','N'].map(k=>Math.max(0,Number(res[k])||0));
     const sum=weights.reduce((a,b)=>a+b,0);if(!(sum>0&&isFinite(sum)))throw Error('无效概率');
     const parts=weights.map(x=>100*x/sum), rounded=parts.map(Math.floor);
@@ -2831,7 +2959,7 @@ function confirmRecycle() {
   pendingRecycleId = null;
   closeModal("recycleModal");
   saveGame(false);
-  renderAll();
+queuePaint('left','right');
 }
 
 async function aiFindBestCombo() {
@@ -2893,7 +3021,7 @@ async function handleBrewPotion() {
 
   setBusy(true,"正在炼制魔药……");
   try {
-    const sys = `你是城邦的炼金师。成药限定为【${rolledGrade}】级。${gradeGuide[rolledGrade]}
+    const sys = `你是圣城的炼金师。成药限定为【${rolledGrade}】级。${gradeGuide[rolledGrade]}
 等级铁律（除N级外药性只作用于主干高度，不改动粗度）：
 - UR：极品神药，主干拔升极快，近乎无副作用。
 - SSR：上乘灵药，主干稳定拔升，偶有轻微异变。
@@ -2941,7 +3069,7 @@ toxin(pot);
     selectedMats=[];previewOdds=null;
     addLog(` 炼金出炉：投入【${usedNames.join("、")}】调配出 **${rolledGrade} 级**魔药【${pot.name}】。`, rolledGrade === "N" ? "danger" : "mystic");
     saveGame(false);
-    renderAll();
+queuePaint('left','right');
   } catch (e) {
     alert("熬制魔药失败：" + e.message);
   } finally {
@@ -2994,7 +3122,7 @@ async function evaluatePotionForAll(pot){
  const seen=new Set(list.filter(c=>cache[c.id].examined).map(c=>cache[c.id].reason).filter(Boolean));
  for(let i=0;i<missing.length;i+=16){const batch=missing.slice(i,i+16);
  const context={药名:pot.name,品级:pot.grade,药性:pot.pharmacopoeia,配方:pot.recipe,受检人:batch.map((c,n)=>({n,能力:c.trunk.name,特征:c.trunk.desc,适配度:cache[c.id].score}))};
- try{const reply=await callAI('作为城邦药师，依次为受检人写一条不同的具体鉴定理由。联系药物性质与其能力特征。75以上相容、45到74轻微排斥、更低强烈排斥。不能改变分数，不能许诺增益，毒药即使匹配仍然有毒。不要复述姓名、分数和适配结论。返回 JSON {"reports":[{"n":0,"reason":"完整的一句话"}]}。',JSON.stringify(context),.72,'alchemy');
+ try{const reply=await callAI('作为圣城药师，依次为受检人写一条不同的具体鉴定理由。联系药物性质与其能力特征。75以上相容、45到74轻微排斥、更低强烈排斥。不能改变分数，不能许诺增益，毒药即使匹配仍然有毒。不要复述姓名、分数和适配结论。返回 JSON {"reports":[{"n":0,"reason":"完整的一句话"}]}。',JSON.stringify(context),.72,'alchemy');
  if(G!==world)return;
  for(const item of reply?.reports||[]){const c=batch[item.n];if(!c||!Number.isInteger(item.n)||cache[c.id].examined||typeof item.reason!=='string')continue;const t=item.reason?finishLine(paragraph(item.reason)):'';if(!t||seen.has(t))continue;seen.add(t);Object.assign(cache[c.id],{reason:t,examined:true});}
  }catch(e){break;}}
@@ -3093,13 +3221,9 @@ async function confirmFeedExecution(potId, charId) {
 
   await triggerAIPotionMutation(c, pot, true);
   saveGame(false);
-  renderAll();
+  queuePaint('all','mini');
 }
-
-async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
- if(pot.grade==='N')return;
-  setBusy(true,c.name+" · 观察服药反应……");
-  try {
+async function draftMutation(c,pot,isInitialDose){
     const sys = `你是《黄金圣树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
 规则：
 
@@ -3126,7 +3250,38 @@ async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
 }`;
     const usr = `超凡者：${c.name}，当前高度：${fmt(c.trunk.height)}，SAN值：${san(c)}，主干：${c.trunk.name}（${c.trunk.desc}），现有枝条数：${c.branches.length}。
 魔药：[${pot.grade}级] ${pot.name}（${pot.recipe}），适配度：${pot.appliedCompat?.score ?? 50}%，${isInitialDose ? "首次服药冲击" : `已连续施用 ${pot.daysUsed} 天`}。`;
-    const res = await callAI(sys, usr, 0.9,'ability');
+return callAI(sys,usr,.9,'ability');}
+async function triggerAIPotionMutation(c, pot, isInitialDose = false,prepared=null) {
+ if(pot.grade==='N')return;
+  setBusy(true,c.name+" · 观察服药反应……");
+  try {
+    const res=prepared?await prepared:await draftMutation(c,pot,isInitialDose);if(!res)return;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
     if (res.newSoil) c.soil = cleanNoBracket(res.newSoil);
     if (res.newTrunkDesc) c.trunk.desc = cleanNoBracket(res.newTrunkDesc);
@@ -3197,10 +3352,10 @@ function stopCurrentPotion(charId) {
   G.mother.potions.unshift(back);
   c.activePotion = null;
   saveGame(false);
-  renderAll();
+queuePaint('left','right');
 }
 
-/* 12 · 城邦与圣树 */
+/* 12 · 圣城与圣树 */
 /* ==================== 圣树操作、传承果实 AI 觉醒/嫁接与手动派遣 ==================== */
 function absorbCorpses() {
   if (G.mother.corpses <= 0) return;
@@ -3237,7 +3392,7 @@ function absorbCorpses() {
   G.mother.corpses = 0;
   G.mother.corpseNutrientsPool = 0;
   saveGame(false);
-  renderAll();
+queuePaint('left','right','map');
 }
 
 function harvestBranchFruit(charId, branchCode) {
@@ -3262,7 +3417,7 @@ function harvestBranchFruit(charId, branchCode) {
   });
 
   saveGame(false);
-  renderAll();
+queuePaint('left','right');
 }
 
 /* 13 · 交战与战利品 */
@@ -3320,20 +3475,18 @@ async function adjudicate({members,team,enemy,isBoss,cp,enemyPower,limit,open}) 
  const next=outcome==='monster_flee'?escapeCell(enemy):null;
  if(outcome==='monster_flee'&&!next)outcome='stalemate';
  const result={outcome,next,flowerUse:limit,diameterPenaltyRatio:team ? .06 : .08,droppedMaterialOnFlee:outcome==='monster_flee'&&looseDrop(enemy)&&Math.random()<.35};
- const sys='只按已确定的交战结果写一段战报。只描写给定的行动和实际施展的能力，不可更改胜负、伤亡、消耗或掉落，不点名阵亡者，不虚构战果。只返回 JSON {"battleNarrative":"战报正文"}。';
 
 
-  const facts={地形:getBiomeInfo(lead.q,lead.r).name,我方:team?.name||lead.name,战力:cp,移速:team?squadSpeed(team):calcCharSpeed(lead),视野:team?squadVision(team):calcCharVision(lead),协同:team?.ai?.verdict,可用次数:open,
-    人员:members.map(m=>({姓名:m.name,能力:fieldSkills(m),战力:calcTotalCP(m),力量:totalLeaves(m).cur,极限能力:[]})),
-    敌方:{名称:enemy.name,说明:isBoss?'失控灾厄':enemy.desc,战力:enemyPower}};
+
+ const facts={地形:landscape(lead.q,lead.r),天象:heavens[G.worldPhenomena?.sky]?.[0],我方:team?.name||lead.name,强弱:cp>enemyPower*2?'占优':cp*2<enemyPower?'劣势':'相近',
+人员:members.map(m=>({姓名:m.name,能力:[m.trunk.name,...m.branches.filter(available).slice(0,3).map(b=>b.name)],极限能力:[]})),
+敌方:[enemy.name,isBoss?'失控灾厄':String(enemy.desc||'').slice(0,60)]};
  facts.结果=({kill:'敌方被击杀',monster_flee:'敌方逃离一格',stalemate:'双方僵持，未能脱离',char_flee:'我方负伤返程',char_dead:'我方一人阵亡'})[outcome];
  let left=result.flowerUse;
  members.forEach((m,i)=>{for(const b of m.branches.filter(canBloomInBattle).sort((a,b)=>b.flowerOpen-a.flowerOpen)){
  const n=Math.min(left,b.flowerOpen||0);if(n>0)facts.人员[i].极限能力.push({名称:b.flowerSpecies?.name||b.flowerName,次数:n});left-=n;}});
  facts.施展次数=result.flowerUse;facts.遗落标本=result.droppedMaterialOnFlee;
- for(;;){const prose=await callAI(sys,JSON.stringify(facts),.85,'battle');
- if(typeof prose?.battleNarrative==='string'&&prose.battleNarrative.trim()){result.battleNarrative=prose.battleNarrative.trim();break;}
- if(!await askRetry('战报未能生成'))throw Error('战报未能生成');}
+ result.facts=facts;
 
 
   return result;
@@ -3353,8 +3506,8 @@ const fee=Math.max(team?2:4,Math.round(leafCostBase(m)*multiplier/share));consum
 }
 function collectSpecimen(enemy,escaped=false) {
   if (escaped&&!looseDrop(enemy)) return;
-const qty=escaped?1:skyMod('loot');addMaterialToMother(enemy.dropMat,enemy.matDesc,Math.floor(qty)+(qty%1&&Math.random()<qty%1?1:0),enemy.name);
-  addLog(escaped?`逃走的${enemy.name}遗落了「${enemy.dropMat}」。`:`【收取】从${enemy.name}的遗骸上取得「${enemy.dropMat}」。`,'good');
+const qty=escaped?1:skyMod('loot');const count=Math.floor(qty)+(qty%1&&Math.random()<qty%1?1:0);addMaterialToMother(enemy.dropMat,enemy.matDesc,count,enemy.name);
+  addLog(escaped?`逃走的${enemy.name}遗落了「${enemy.dropMat}」。`:`【收取】从${enemy.name}的遗骸上取得「${enemy.dropMat}」${count>1?" ×"+count:""}。`,'good');
 }
 function escapeCell(enemy){
  const cells=HEX_DIRS.map(([q,r])=>({q:wrapCoord(enemy.q+q),r:wrapCoord(enemy.r+r)})).filter(p=>(p.q||p.r)&&!G.monsters[hexKey(p.q,p.r)]&&!G.bosses.some(b=>b.q===p.q&&b.r===p.r)&&!G.chars.some(c=>c.q===p.q&&c.r===p.r));
@@ -3381,7 +3534,7 @@ function combatRecord(battle,result){
  if(['目标已被击杀。','目标脱离了视野。','交战中有人阵亡。','队伍撤出了战场。','交战结束。'].includes(text))text='';
  const notes=[];currentReport=notes;let value;
  try{value=settleCombat(battle,result);}finally{currentReport=null;}
- addLog([title,text,...notes.map(n=>n.text)].filter(Boolean).join('\n'),result.outcome==='kill'?'good':result.outcome==='monster_flee'?'normal':'danger');return value;
+ addLog([title,text,...notes.map(n=>n.text)].filter(Boolean).join('\n'),result.outcome==='kill'?'good':result.outcome==='monster_flee'?'normal':'danger');const l=G.logs[0];if(l&&result.facts){l.reportID=G.day+'-'+(G.nextReport=(G.nextReport||0)+1);l.dispatch=result.facts;if(result.outcome==='kill'&&!battle.isBoss)l.dispatch.标本=enemy.dropMat;}return value;
 }
 function settleCombat(battle,result) {
   const {members,team,enemy,isBoss,cp,enemyPower}=battle;
@@ -3392,7 +3545,7 @@ function settleCombat(battle,result) {
     const victim=members[randInt(0,members.length-1)];
     retireChar(victim);
     if (team) fieldReport(members,outcome,cp,enemyPower);
-    addLog('阵亡者：'+victim.name+'，最后记录位置（'+victim.q+'，'+victim.r+'）。','danger');
+    addLog('阵亡者：'+victim.name+'，最后记录位置'+place(victim.q,victim.r)+'。','danger');
     rebuildVision();
     return outcome;
   }
@@ -3526,7 +3679,7 @@ function setUnitMode(mode){
   if(isBusy||!unit||!Object.prototype.hasOwnProperty.call(manualOrders,mode))return;
   setOrder(unit,mode);
 
-  saveGame(false);renderAll();renderMiniMap();
+  saveGame(false);queuePaint('all','mini');
 }
 function replenish(m,amount){
   for(const b of m.branches)b.leaves=Math.min(b.maxLeaves,b.leaves+amount);
@@ -3598,7 +3751,7 @@ if(u.mode==='explore'&&(exhausted(mem)||mem.some(m=>{const a=totalLeaves(m);retu
     await moveUnit(u,target.q,target.r,Math.min(speed,unitAP(u)));
     const current=liveMembers(u)[0];
     if(current&&runningRoute(u)&&current.q===wrapCoord(target.q)&&current.r===wrapCoord(target.r)){
-      u.travel=null;addLog('【抵达】'+u.name+' · （'+target.q+'，'+target.r+'）','good');
+      u.travel=null;addLog('【抵达】'+u.name+' · '+place(target.q,target.r)+'','good');
     }
     return;
   }
@@ -3655,8 +3808,8 @@ function updateAdvanceBtn() {
   if (!btn) return;
   const ok = canAdvance();
   btn.disabled = !!isBusy;                 /* 没行动完也能点，点了会跳到未行动的单位 */
-  btn.textContent = ok ? "度过今日 (Space)" : "尚有待命者（点击切换）";
-  btn.title = ok ? "" : "还有单位没花完行动力，点击会自动切到其中一个";
+  btn.textContent = ok ? "度过今日" : "尚有待命";
+  btn.title = ok ? "空格键度过今日" : "还有单位没花完行动力，点击会自动切到其中一个";
 }
 
 const pathCache=new WeakMap();
@@ -3724,7 +3877,7 @@ const sims=mem.map(m=>({actor:m,base:baseSpeed(m),trunk:m.trunk,root:{...m.root,
 
 
 
- const label='派遣'+u.name+'前往（'+dest.q+'，'+dest.r+'），需'+days+'日';
+ const label='派遣'+u.name+'前往'+place(dest.q,dest.r)+'，需'+days+'日';
  return {p,mem,dist,days,label};
 }
 function issueMarch(u,q,r){
@@ -3735,11 +3888,11 @@ function issueMarch(u,q,r){
 
  u.travel={...dest,fromQ:info.p.q,fromR:info.p.r};
 
- saveGame(false);renderAll();renderMiniMap();
+ saveGame(false);queuePaint('all','mini');
 }
 function cancelMarch(){
  const u=marchUnit();if(isBusy||!runningRoute(u))return;
- u.travel=null;addLog('「'+u.name+'」已取消行军。','normal');saveGame(false);renderAll();renderMiniMap();
+ u.travel=null;addLog('「'+u.name+'」已取消行军。','normal');saveGame(false);queuePaint('all','mini');
 }
 function mapChoice(){renderHexInspector();drawMap();}
 function routeControl(q,r){
@@ -3822,7 +3975,7 @@ function disbandSquad(id) {
   if (G.selectedSquadId === id) G.selectedSquadId = null;
   addLog(" 小队「" + sq.name + "」已解散。", "normal");
   saveGame(false);
-  renderAll();
+  queuePaint('all','mini');
   if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
 }
 
@@ -3871,7 +4024,7 @@ function confirmRenameSquad() {
   pendingRenameId = null;
   closeModal("renameModal");
   saveGame(false);
-  renderAll();
+  queuePaint('all','mini');
   if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
 }
 
@@ -3891,7 +4044,7 @@ async function aiEvaluateSquad(sq) {
       var bl = c.branches.filter(available).map(function (b) { return b.code + " " + b.name + "（" + b.desc + "）"; }).join("；");
       return (i + 1) + ". " + c.name + "：主干【" + c.trunk.name + "】（" + c.trunk.desc + "）；枝条：" + bl;
     }).join("\n");
-    var res = await callAI(sys, usr, 0.8,'ability');
+var res=await memoAI('team',JSON.stringify([mem.map(m=>m.id),usr]),()=>callAI(sys,usr,.8,'ability'),v=>Number(v?.synergy)>0);
     var syn = Number(res.synergy);
     if (!isFinite(syn) || syn <= 0) syn = 1;
     syn = Math.max(0.55, Math.min(1.9, syn));
@@ -3907,7 +4060,7 @@ async function aiEvaluateSquad(sq) {
     addLog('小队「'+sq.name+'」的协同尚待检验，暂按原战力计算。','normal');
   } finally {
     setBusy(false);
-    renderAll();
+    queuePaint('all','mini');
   }
 }
 
@@ -3955,12 +4108,12 @@ async function createSquadFromPicks() {
     sq.rally = { q: bestQ, r: bestR };
     sq.q = bestQ; sq.r = bestR;
     mem.forEach(function (c) { c.travel = { q: bestQ, r: bestR }; c.mode = "idle"; });
-    addLog(" 小队「" + sq.name + "」开始集结，集合点 (" + bestQ + ", " + bestR + ")，最远成员约需 " + Math.ceil(bestCost / Math.max(1, squadSpeed(sq))) + " 天。", "mystic");
+    addLog(" 小队「" + sq.name + "」开始集结，集合点 " + place(bestQ,bestR) + "，最远成员约需 " + Math.ceil(bestCost / Math.max(1, squadSpeed(sq))) + " 天。", "mystic");
     squadPicks = [];
     G.selectedSquadId = sq.id;
     G.selectedCharId = sq.leaderId;
     closeModal("squadModal");
-    renderAll();
+    queuePaint('all','mini');
     saveGame(false);
     return;
   }
@@ -3969,11 +4122,11 @@ async function createSquadFromPicks() {
   G.selectedCharId = sq.leaderId;
 
   closeModal("squadModal");
-  renderAll();
+  queuePaint('all','mini');
   await aiEvaluateSquad(sq);
   rebuildVision();
   saveGame(false);
-  renderAll();
+  queuePaint('all','mini');
   showSynergyModal(sq);
 }
 
@@ -3985,7 +4138,7 @@ function openSquadModal() {
     var sq = getSquadOf(c);
     var sel = squadPicks.indexOf(c.id) >= 0;
     return '<div class="sq-row ' + (sel ? 'sel' : '') + '" onclick="toggleSquadPick(&quot;' + c.id + '&quot;)">' +
-      '<span class="sq-nm">' + esc(c.name) + ' <span class="sq-tag">(' + c.q + ',' + c.r + ')</span>' + (sq ? ' <span class="sq-tag">' + esc(sq.name) + '</span>' : '') + '</span>' +
+      '<span class="sq-nm">' + esc(c.name) + ' <span class="sq-tag">' + place(c.q,c.r) + '</span>' + (sq ? ' <span class="sq-tag">' + esc(sq.name) + '</span>' : '') + '</span>' +
       '<span class="sq-tag">CP ' + Math.round(calcTotalCP(c)) + '</span>' +
       '<span style="width:18px;text-align:center">' + (sel ? '✓' : '') + '</span></div>';
   }).join("") || '<div class="muted">尚无超凡者</div>';
@@ -4022,7 +4175,7 @@ async function squadDaily(sq) {
       sq.q = wrapCoord(sq.rally.q); sq.r = wrapCoord(sq.rally.r);
       sq.ap = 0;
       mem.forEach(function (m) { m.ap = 0; m.travel = null; });
-      addLog(" 【集结完毕】小队「" + sq.name + "」在 (" + sq.q + ", " + sq.r + ") 汇合。", "good");
+      addLog(" 【集结完毕】小队「" + sq.name + "」在 " + place(sq.q,sq.r) + " 汇合。", "good");
       await aiEvaluateSquad(sq);
     }
     return;
@@ -4037,7 +4190,7 @@ async function squadDaily(sq) {
 
 async function siege(enemy,isBoss){
  const defenders=combatUnits(0,0),power=skyMod('foe')*(isBoss?calcTotalCP(enemy):enemy.power);
- if(defenders.length){const res=await resolveCombatByAI(defenders[randInt(0,defenders.length-1)],enemy,isBoss);
+ if(defenders.length){const res=await resolveCombatByAI(defenders[0],enemy,isBoss);
  if(['kill','monster_flee','stalemate'].includes(res))return;}
  if(!Number.isFinite(power)||power<0)throw Error('战力数据异常');
  const dmg=+Math.max(1,power*.45).toFixed(2);G.mother.hp=Math.max(0,+(G.mother.hp-dmg).toFixed(2));
@@ -4045,7 +4198,7 @@ async function siege(enemy,isBoss){
  if(isBoss)G.bosses=G.bosses.filter(b=>b!==enemy);else delete G.monsters[hexKey(enemy.q,enemy.r)];
           if (G.mother.hp <= 0) {
             G.gameOver = true;
-            document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
+            document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 圣城覆灭";
             document.getElementById("endContent").innerHTML = "<p>第 " + G.day + " 天，袭城的怪物啃断了圣树最后一条主根。本局累计消耗 " + G.tokenStats.total.toLocaleString() + " Tokens。</p>";
             openModal("endModal");
           }
@@ -4089,11 +4242,11 @@ foughtToday=new WeakSet();
         }
       }
     }
-    if (dueRespawns.length > 0) {
-      const batch=dueRespawns.slice(0,6);
-      await aiSpawnMonsterBatch(batch);
-      for(const t of batch){const k=hexKey(t.q,t.r);if(G.monsters[k])delete G.respawnTimers[k];else G.respawnTimers[k]=G.day+1;}
-    }
+const dueBatch=dueRespawns.slice(0,6),spawnList=dueBatch.slice();
+
+
+
+
     /* 母树每日自然修复 0.5 */
     if (G.mother && G.mother.hp < G.mother.maxHp) {
       G.mother.hp = Number(Math.min(G.mother.maxHp, G.mother.hp + 0.5*skyMod('tree')).toFixed(2));
@@ -4110,7 +4263,7 @@ foughtToday=new WeakSet();
           wr = Math.round(dd * Math.sin(ang));
           const kk = wq + "," + wr;
           if (wq === 0 && wr === 0) continue;
-          if(G.monsters[kk]||G.day<G.respawnTimers[kk]||wild.some(t=>t.q===wq&&t.r===wr))continue;
+          if(G.monsters[kk]||dueBatch.some(t=>t.q===wq&&t.r===wr)||G.day<G.respawnTimers[kk]||wild.some(t=>t.q===wq&&t.r===wr))continue;
           const bi = getBiomeInfo(wq, wr);
           if (/ocean|sea|deep|water|lake|river/i.test(String(bi.key))) continue;
           ok = true;
@@ -4119,12 +4272,15 @@ foughtToday=new WeakSet();
         const bi2 = getBiomeInfo(wq, wr);
         wild.push({ q: wq, r: wr, dist: torusHexDist(wq, wr, 0, 0), terrainName: bi2.name, terrainKey: bi2.key });
       }
-      if (wild.length > 0) { try { await aiSpawnMonsterBatch(wild); } catch (e) {} }
+spawnList.push(...wild);
     }
+ if(spawnList.length)await aiSpawnMonsterBatch(spawnList);for(const t of dueBatch){const k=hexKey(t.q,t.r);if(G.monsters[k])delete G.respawnTimers[k];else G.respawnTimers[k]=G.day+1;}
     rebalanceMonsters();
 
     // 2. Transcendent Daily Loop
-    const charSnap = [...G.chars];
+    const charSnap = [...G.chars];await restoreFlowerText(charSnap);
+ const shoots=[];
+ const mutations=new Map();
     for (const c of charSnap) {
       if (!G.chars.find(x => x.id === c.id)) continue;
 
@@ -4166,9 +4322,14 @@ if(b.flowerCooldownDay>=G.day)b.flowerCooldownDay=Math.max(G.day,b.flowerCooldow
         /* 粗度不受魔药影响，只由训练提供 */
         if(!checkUsurpationAndStability(c))continue;
         if (c.activePotion===p&&p.daysUsed % 5 === 0) {
-          await triggerAIPotionMutation(c, p, false);
+          mutations.set(c,{p,task:draftMutation(c,p,false).catch(()=>null)});
         }
 }
+      }
+    }
+ const growing=charSnap.filter(c=>G.chars.includes(c));
+ for(const c of growing){if(!G.chars.includes(c))continue;const change=mutations.get(c);if(change&&change.p===c.activePotion)await triggerAIPotionMutation(c,change.p,false,change.task);if(!G.chars.includes(c))continue;
+ if(c.activePotion){const p=c.activePotion;
         if (c.activePotion===p&&p.daysLeft <= 0) {
           closeCourse(c,p,'exhausted');
           c.activePotion = null;
@@ -4195,10 +4356,11 @@ if(b.flowerCooldownDay>=G.day)b.flowerCooldownDay=Math.max(G.day,b.flowerCooldow
       branchGrowTick(c);
       refreshLeafCaps(c);
       checkLowStability(c);
-      { try { await maybeSproutNatural(c); } catch (e) {} }
-      if (!checkUsurpationAndStability(c)) continue;
+shoots.push(c);
+
 
     }
+    for(let n=0;n<shoots.length;n+=3){const group=shoots.slice(n,n+3);const actions=await Promise.all(group.map(c=>maybeSproutNatural(c,true).catch(()=>null)));for(let j=0;j<group.length;j++){const c=group[j];if(!G.chars.includes(c))continue;if(actions[j])try{await actions[j]()}catch{}checkUsurpationAndStability(c)}}
     for(const c of charSnap){if(!G.chars.includes(c))continue;
       const squad=getSquadOf(c);
       if(squad){
@@ -4245,7 +4407,7 @@ const mVis=skyInt(m,Math.max(0,Number(m.vision)||0),'mview',0);
 
       let nearestChar = null, minDist = 999999;
       for (const c of G.chars) {
-        if (c.q === 0 && c.r === 0) continue; // 城邦中心受圣树庇护，野生怪物不敢踏入
+        if (c.q === 0 && c.r === 0) continue; // 圣城中心受圣树庇护，野生怪物不敢踏入
         const d = torusHexDist(m.q, m.r, c.q, c.r);
         if (d <= mVis && d < minDist) {
           minDist = d;
@@ -4314,7 +4476,7 @@ if(!rm||foughtToday.has(rm))continue;
       const rd = torusHexDist(rm.q, rm.r, 0, 0);
       if (!rm.raid && rd <= 30 && Math.random() < Math.min(1,.025*skyMod('raid'))) {
         rm.raid = true;
-        addLog(" 城邦外围的【" + rm.name + "】循着圣树根系的气味，向 (0, 0) 逼近。", "danger");
+        addLog(" 圣城外围的【" + rm.name + "】循着圣树根系的气味，向圣城逼近。", "danger");
       }
       if (rm.raid) raidKeys.push(rk);
     }
@@ -4422,12 +4584,12 @@ if(!bs.q&&!bs.r){await siege(bs,true);if(G.gameOver)break;continue;}
     if(turnSnapshot){const tokens=G.tokenStats;G=JSON.parse(turnSnapshot);G.tokenStats=tokens;turnSnapshot=null;foughtToday=new WeakSet();closeModal("endModal");atlasInit();rebuildVision();saveGame(false);renderAll();renderMiniMap();alert('本日结算未完成，已恢复至上一回合。'+e.message);}
     else alert('结算后刷新失败。'+e.message);
   } finally {
-    setBusy(false);
+    setBusy(false);startReports();
   }
 }
 
-/* 17 · 异常地理志与生成队列 */
-/* 失落地理志：种子地块、发现、独立的世界档案 */
+/* 17 · 奇观与生成队列 */
+/* 奇观：种子地块、发现、独立的世界档案 */
 const heavens=[null,
 ['日食','月影掠过太阳。光从黑色圆盘的边缘一粒粒漏下，在树叶间投出成片的弯月。','ffcb79',{view:-15,mview:-25,med:15,bud:-10}],
 ['月食','弧形暗影漫过月面。最后一寸银光熄灭时，湖底浮起一轮铜色的月亮。','ed926e',{train:15,study:15,heal:10,field:-10}],
@@ -4439,7 +4601,7 @@ const heavens=[null,
 ['逆行星群','半数星辰开始逆行。新旧星轨相交之处，浮现出失传已久的几何图样。','9ebfff',{study:40,master:35,sprout:25,drain:15}],
 ['永夜','黎明未至。地平线上那一线金色始终没能越过山脊，林间的眼睛却越来越亮。','7994e9',{view:-30,mview:30,field:-25,guard:25,loot:40}],
 ['黑日','太阳依然高悬。它缓慢吸去群山和树木的颜色，连星光也向那漆黑的边沿弯去。','df8543',{regen:-40,foe:25,tree:-60,view:-35,guard:40}],
-['猩红日蚀','赤色天体覆上日面，火舌在边沿反复卷起。荒野中的兽群一齐转向城邦。','ff423d',{own:25,foe:45,fight:-30,loot:100,raid:120,death:35}],
+['猩红日蚀','赤色天体覆上日面，火舌在边沿反复卷起。荒野中的兽群一齐转向圣城。','ff423d',{own:25,foe:45,fight:-30,loot:100,raid:120,death:35}],
 ['三月同辉','银白、幽蓝与淡紫的月亮彼此环绕。三道月光依次拂过枝头，花苞悄然绽开。','c9abff',{bud:70,fruit:60,cool:50,regen:35}],
 ['紫金星环','一条横贯天穹的星环自海面升起。炼金炉中，多年不化的沉淀映出了紫金色的光。','e9af64',{UR:75,SSR:50,N:-40,pot:30,compat:25}],
 ['破碎之月','一道白金色裂缝切开了月亮。散开的月岩仍守在原先的位置，细小碎片绕着空隙飞行。','f4dcb5',{wound:50,repair:75,corpse:80,sprout:60,heal:-25}],
@@ -4456,9 +4618,9 @@ const heavens=[null,
 ['天外之日','一颗蓝白色恒星从群星背后显露。它只露出一角，旧日的太阳便暗成了针尖大小的金点。','8adfff',{pot:200,train:180,sprout:250,view:100,branch:180,regen:-40}],
 ['万星归墟','群星被拉成长线，接连没入同一个深渊。最后的余辉沿着深渊的边缘越转越快。','ff884e',{foe:80,raid:300,field:-70,shock:100,corpse:300,loot:250,master:200}],
 ['星辰诞生','一团玫瑰色的星云向内收缩。第一点光从尘埃中透出，随后整片天空亮起了无数新生的太阳。','ffa5db',{sprout:350,study:300,master:250,bud:200,root:150,drain:-50}],
-['绯红星海','群星同时转为绯红。明暗相间的波浪沿着银河传向远方，荒野与城邦都听见了战鼓声。','ff485d',{own:60,foe:100,spawn:200,raid:300,fight:-60,loot:300,master:300,death:100}],
+['绯红星海','群星同时转为绯红。明暗相间的波浪沿着银河传向远方，荒野与圣城都听见了战鼓声。','ff485d',{own:60,foe:100,spawn:200,raid:300,fight:-60,loot:300,master:300,death:100}],
 ['宇宙重叠','天空深处展开了另一片天空。两条银河彼此穿过，陌生太阳的光照进了这一个纪元。','af95ff',{root:[300,-60],branch:[250,-60],train:[200,-50],regen:[200,-60],own:[80,-35],foe:[-35,100],UR:[300,-70],speed:[150,-50],study:[300,-60]}]];
-const signTerms={view:'超凡者的视野',fog:'野外视野',mview:'荒野怪物的视野',med:'冥想恢复量',bud:'花苞萌发的机会',train:'训练时主干增粗的速度',study:'共同研究效率',heal:'临时精神损伤的恢复速度',field:'野外力量恢复量',regen:'力量恢复量',root:'根系生长速度',branch:'枝条生长速度',speed:'行军速度',cost:'行军力量消耗',sprout:'自然抽枝的机会',master:'获胜后的掌握度收益',repair:'训练时枝条修复效率',shock:'战斗中的精神冲击',foe:'怪物与灾厄的战力',raid:'怪物袭城的可能性',loot:'击杀怪物的素材收获',pot:'无毒魔药的主干催长效果',drain:'训练所需力量',guard:'驻防战力',tree:'圣树自然修复速度',own:'我方战力',fight:'战斗力量消耗',death:'战败后的阵亡风险',fruit:'果实孕育速度',cool:'极限能力冷却恢复速度',UR:'炼出极品魔药的机会',SSR:'炼出上乘魔药的机会',N:'炼出劣质魔药的机会',compat:'高适配魔药对训练的额外助益',wound:'交锋中的枝条损伤',corpse:'吸收尸骸所得养分',city:'圣树中心的驻防战力',team:'小队协同增益',risk:'精神濒危者每日失控的风险',flower:'极限能力提供的战力',defense:'驻防交战的力量消耗',spawn:'荒野怪物出现的机会'};
+const signTerms={view:'超凡者的视野',fog:'野外视野',mview:'荒野怪物的视野',med:'冥想恢复量',bud:'花苞萌发的机会',train:'训练时主干增粗的速度',study:'共同研究效率',heal:'临时精神损伤的恢复速度',field:'野外力量恢复量',regen:'力量恢复量',root:'根系生长速度',branch:'枝条生长速度',speed:'行军速度',cost:'行军力量消耗',sprout:'自然抽枝的机会',master:'获胜后的掌握度收益',repair:'训练时枝条修复效率',shock:'战斗中的精神冲击',foe:'怪物与灾厄的战力',raid:'怪物袭城的可能性',loot:'击杀怪物的素材收获',pot:'无毒魔药的主干催长效果',drain:'训练所需力量',guard:'驻防战力',tree:'圣树自然修复速度',own:'我方战力',fight:'战斗力量消耗',death:'战败后的阵亡风险',fruit:'果实孕育速度',cool:'极限能力冷却恢复速度',UR:'炼出极品魔药的机会',SSR:'炼出上乘魔药的机会',N:'炼出劣质魔药的机会',compat:'高适配魔药对训练的额外助益',wound:'交锋中的枝条损伤',corpse:'吸收尸骸所得养分',city:'圣城的驻防战力',team:'小队协同增益',risk:'精神濒危者每日失控的风险',flower:'极限能力提供的战力',defense:'驻防交战的力量消耗',spawn:'荒野怪物出现的机会'};
 const astralBands=[[0,0,55,2,8],[1,4,25,2,5],[5,9,11.5,2,5],[10,14,5.5,2,4],[15,21,2.2,2,4],[22,29,.8,1,3]];
 function astralCycle(w,cycle,previous,forced,days){
  const seed=atlasHash(w.mapSettings.seed,cycle,473),r=dice(seed),weights=astralBands.map(b=>b[2]*2/(b[3]+b[4]));let n=r()*weights.reduce((a,b)=>a+b,0);
@@ -4482,7 +4644,7 @@ function skyOdds(p){if(!p)return null;const tags=['UR','SSR','SR','R','N'],w=tag
  const raw=w.map(n=>n*100/sum),out=raw.map(Math.floor),order=tags.map((_,i)=>i).sort((a,b)=>raw[b]-out[b]-(raw[a]-out[a]));
  for(let i=0,left=100-out.reduce((a,b)=>a+b,0);i<left;i++)out[order[i]]++;return Object.fromEntries(tags.map((k,i)=>[k,out[i]]));}
 
-const regions=['黄金庇护区','失落郊野','无主荒原','禁忌边境','旧神遗域','现实裂隙','神弃之地','世界尽头'],bounds=[10,30,100,200,400,600,800,Infinity],cover=[0,.01,.03,.06,.1,.15,.22,.3],sizes=[[1,3,30],[4,12,28],[13,37,22],[38,91,12],[92,217,6],[218,469,1.8],[470,1261,.2]],scaleNames=['微型异常','小型奇观','中型奇观','大型奇观','巨型奇观','超巨型奇观','世界级奇观'];
+const regions=['黄金庇护区','失落郊野','无主荒原','禁忌边境','旧神遗域','现实裂隙','神弃之地','世界尽头'],bounds=[10,30,100,200,400,600,800,Infinity],cover=[0,.01,.03,.06,.1,.15,.22,.3],sizes=[[1,3,30],[4,12,28],[13,37,22],[38,91,12],[92,217,6],[218,469,1.8],[470,1261,.2]],scaleNames=['小型奇观','中型奇观','大型奇观','世界级奇观'],wonderScale=t=>scaleNames[Math.floor(t/2)];
 const lim=(x,a,b)=>Math.min(b,Math.max(a,x)),pi2=Math.PI*2;
 function atlasHash(a,b,c=0){let n=Math.imul(a,1597334677)^Math.imul(b,3812015801)^Math.imul(c,1103515245);n=Math.imul(n^n>>>16,0x7feb352d);n=Math.imul(n^n>>>15,0x846ca68b);return (n^n>>>16)>>>0;}
 function dice(seed){let n=seed;return ()=>atlasHash(++n,seed,957)/4294967296;}
@@ -4510,11 +4672,11 @@ function celestialPlate(id,seed,t){
  for(let j=0;j<4;j++){m.beginPath();m.moveTo(0,354);let d=0;for(let x=0;x<=904;x+=4){d=.83*d+r()*9-4.5;let y=284+j*17+S(x/72+j)*14-34*Math.abs(x-450)/450+d;m.lineTo(x,y)}m.lineTo(904,354);m.fillStyle=['#182036ba','#11192de0','#09131df5','#03080c'][j];m.fill();m.strokeStyle=col+'48';m.lineWidth=.9;m.stroke()}
  for(let i=0;i<120;i++){const x=r()*900,h=6+r()*25;m.fillStyle='#03080c';m.beginPath();m.moveTo(x,345-h);m.lineTo(x-h*.25,351);m.lineTo(x+h*.25,351);m.fill()}
  }
- const {pic,bg,foot}=skyCache;if(Math.abs(t-skyCache.t)<.039)return pic;skyCache.t=t;const g=pic.getContext('2d');g.drawImage(bg,0,0);g.save();const phase=rand()*tau;
+ const {pic,bg,foot}=skyCache;if(skyCache.orbs)skyCache.orbs.cursor=0;if(Math.abs(t-skyCache.t)<.039)return pic;skyCache.t=t;const g=pic.getContext('2d');g.drawImage(bg,0,0);g.save();const phase=rand()*tau;
  function line(x,y,X,Y,color,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.strokeStyle=color;g.lineWidth=w;g.stroke()}
- function planet(x,y,r,c=col,shade=false){halo(g,x,y,r*2.25,c+'55');const grad=g.createRadialGradient(x-r*.38,y-r*.45,r*.02,x,y,r);grad.addColorStop(0,shade?'#04060d':'#fffbed');grad.addColorStop(.64,shade?'#03050b':c);grad.addColorStop(.97,shade?'#080911':'#18192d');grad.addColorStop(1,c);disc(g,x,y,r,grad,c,1);if(!shade&&r>17){g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip();for(let j=0;j<65;j++){let dx=rand()*2-1,dy=rand()*2-1;disc(g,x+r*dx,y+r*dy,r*(.006+rand()*.094),'#090b1914','#ffffff17',.7)}g.restore()}}
+ function planet(x,y,r,c=col,shade=false){const bank=skyCache.orbs??=new Map(),index=bank.cursor=(bank.cursor||0)+1;const key=[index,c,r,shade].join(':');let piece=bank.get(key);if(!piece){const w=Math.ceil(r*2.3)+2;piece=paper(w*2);const g=piece.getContext('2d'),rand=dice(atlasHash(index,seed,926));let x=w,y=w;halo(g,x,y,r*2.25,c+'55');const grad=g.createRadialGradient(x-r*.38,y-r*.45,r*.02,x,y,r);grad.addColorStop(0,shade?'#04060d':'#fffbed');grad.addColorStop(.64,shade?'#03050b':c);grad.addColorStop(.97,shade?'#080911':'#18192d');grad.addColorStop(1,c);disc(g,x,y,r,grad,c,1);if(!shade&&r>17){g.save();g.beginPath();g.arc(x,y,r,0,tau);g.clip();for(let j=0;j<65;j++){let dx=rand()*2-1,dy=rand()*2-1;disc(g,x+r*dx,y+r*dy,r*(.006+rand()*.094),'#090b1914','#ffffff17',.7)}g.restore()}bank.set(key,piece)}g.drawImage(piece,x-piece.width/2,y-piece.height/2)}
  function ring(x,y,r,c=col,ratio=1,ang=0){disc(g,x,y,r,null,c,1,r*ratio,ang)}
- function swirl(x,y,r,c,rot,squash,arms=3){g.save();g.translate(x,y);g.rotate(rot);g.scale(1,squash);g.globalCompositeOperation='lighter';halo(g,0,0,r*.72,c+'40');for(let j=0;j<1150;j++){const q=rand(),a=q*5.5+j%arms*tau/arms+rand()*.55+t*.09,b=q*r*(.86+rand()*.23);disc(g,C(a)*b,S(a)*b,rand()*1.85+.35,(j%6?c:'#fafaff')+(j%3?'65':'be'))}halo(g,0,0,r*.21,'#fffedf');g.restore()}
+ function swirl(x,y,r,c,rot,squash,arms=3){const bank=skyCache.spirals??=new Map(),key=[r,c,arms].join(':');let img=bank.get(key);if(!img){const w=Math.ceil(r*1.14)+4;img=paper(2*w);const g=img.getContext('2d'),t=0,rand=dice(atlasHash(arms,seed,r));g.translate(w,w);g.globalCompositeOperation='lighter';halo(g,0,0,r*.72,c+'40');for(let j=0;j<1150;j++){const q=rand(),a=q*5.5+j%arms*tau/arms+rand()*.55+t*.09,b=q*r*(.86+rand()*.23);disc(g,C(a)*b,S(a)*b,rand()*1.85+.35,(j%6?c:'#fafaff')+(j%3?'65':'be'))}halo(g,0,0,r*.21,'#fffedf');bank.set(key,img)}g.save();g.translate(x,y);g.rotate(rot);g.scale(1,squash);g.rotate(t*.09);g.globalCompositeOperation='lighter';g.drawImage(img,-img.width/2,-img.height/2);g.restore()}
  function comet(x,y,a,len,c){const X=x+C(a)*len,Y=y+S(a)*len,gr=g.createLinearGradient(x,y,X,Y);gr.addColorStop(0,'#ffffff');gr.addColorStop(.2,c+'c0');gr.addColorStop(1,c+'00');line(x,y,X,Y,gr,1.6);halo(g,x,y,12,c+'ba');disc(g,x,y,1.8,'#ffffff')}
  if([1,10,11,22,24,25].includes(id)){
  const R=id===25?316:93,X=id===25?540:450,Y=id===25?410:160;g.save();g.translate(X,Y);halo(g,0,0,R*2.9,col+'be');g.globalCompositeOperation='lighter';for(let i=0;i<330;i++){let a=i*.067+phase+t*.03,b=a+rand()*.24,h=R*(1.01+rand()*(id===22?.84:.29))*(1+.045*S(a*12+t));g.beginPath();g.moveTo(C(a)*R*.96,S(a)*R*.96);g.quadraticCurveTo(C(a)*h,S(a)*h,C(b)*R*.97,S(b)*R*.97);g.strokeStyle=col+(i%5?'34':'9c');g.stroke()}
@@ -4545,7 +4707,7 @@ function celestialPlate(id,seed,t){
 }
 
 let atlasWorld=null,atlasCells=new Map(),siteCache=new Map(),sectorCache=new Map(),atlasEpoch=0,atlasPage=0;
-function atlasInit(){if(!G||atlasWorld===G)return;atlasWorld=G;atlasEpoch++;atlasPage=0;folio.clear();atlasCells.clear();siteCache.clear();sectorCache.clear();G.mapVisualVersion=1;ensureHeavens(G);G.worldWonders??=[];G.wonderStats??={generated:0,failed:0,retries:0,tokens:0,calls:0};for(const [i,w] of G.worldWonders.entries()){if(!Array.isArray(w.tiles)||!w.tiles.length||!Array.isArray(w.known))throw Error('奇观记录不完整');w.id=i;if(w.design)w.design=validateDesign(w.design);for(const k of w.tiles)atlasCells.set(k,w);}scheduleAtlas();}
+function atlasInit(){if(!G||atlasWorld===G)return;atlasWorld=G;reportClock=0;atlasEpoch++;atlasPage=0;folio.clear();atlasCells.clear();siteCache.clear();sectorCache.clear();G.mapVisualVersion=1;ensureHeavens(G);G.worldWonders??=[];G.wonderStats??={generated:0,failed:0,retries:0,tokens:0,calls:0};for(const [i,w] of G.worldWonders.entries()){if(!Array.isArray(w.tiles)||!w.tiles.length||!Array.isArray(w.known))throw Error('奇观记录不完整');w.id=i;if(w.design)w.design=validateDesign(w.design);for(const k of w.tiles)atlasCells.set(k,w);}scheduleAtlas();}
 function hexDisk(q,r,n,fn){for(let i=-n;i<=n;i++)for(let j=Math.max(-n,-n-i);j<=Math.min(n,n-i);j++)fn(wrapCoord(q+i),wrapCoord(r+j),i,j);}
 function cacheSet(cache,key,item,cap){if(cache.size>=cap)cache.delete(cache.keys().next().value);cache.set(key,item);return item;}
 // 87×87 sectors tile the torus exactly. Coordinates and sites are always computed before any AI request.
@@ -4591,36 +4753,36 @@ function atlasPause(){return new Promise(done=>setTimeout(done,320));}
 async function atlasRequest(world,epoch,system,content){while(G===world&&epoch===atlasEpoch&&(isBusy||turnSnapshot))await atlasPause();if(world!==G||epoch!==atlasEpoch)throw Error('已切换世界');
  const url=aiEndpoint();if(!url||(!apiConfig.key&&!apiConfig.proxy&&!/^https?:\/\/(localhost|127\.0\.0\.1)/.test(url)))throw Error('请配置接口');
  const user=JSON.stringify(content),body=aiBody([{role:'system',content:system},{role:'user',content:user}],.92,aiJsonMode,Math.min(4200,+apiConfig.maxTokens||4200));
- const data=await aiOne(url,body,Math.min(100000,aiTimeoutMs()));const msg=aiPickMessage(data);while(G===world&&epoch===atlasEpoch&&(isBusy||turnSnapshot))await atlasPause();if(G!==world||epoch!==atlasEpoch)throw Error('世界已切换');
+ const data=await aiOne(url,body,Math.min(100000,aiTimeoutMs()),2,world);const msg=aiPickMessage(data);while(G===world&&epoch===atlasEpoch&&(isBusy||turnSnapshot))await atlasPause();if(G!==world||epoch!==atlasEpoch)throw Error('世界已切换');
  const prev=G.tokenStats.total;recordTokens(data.usage,system+user,msg.content||msg.reasoning||'');G.wonderStats.tokens+=G.tokenStats.total-prev;G.wonderStats.calls++;return aiExtract(msg.content||'')||aiExtractLast(msg.reasoning||'');}
-async function runAtlas(){if(!G||atlasBusy||G.gameOver||atlasWorld!==G)return;const w=G.worldWonders.find(v=>v.state==='waiting');if(!w)return;if(isBusy||turnSnapshot||document.hidden){scheduleAtlas();return;}
- const world=G,epoch=atlasEpoch,valid=()=>world===G&&epoch===atlasEpoch&&!G.gameOver;atlasBusy=true;let reason='';
- try{const around={};hexDisk(w.q,w.r,4,(q,r)=>{const k=getBiomeInfo(q,r).name;around[k]=(around[k]||0)+1});
- const library=G.worldWonders.filter(x=>x.design).sort((a,b)=>torusHexDist(w.q,w.r,a.q,a.r)-torusHexDist(w.q,w.r,b.q,b.r)).slice(0,14).map(v=>[v.design.name,v.design.coreConcept,v.design.anomaly]);
+async function runAtlas(){if(!G||atlasBusy||G.gameOver||atlasWorld!==G)return;const w=G.worldWonders.find(v=>v.state==='waiting');if(!w)return;if(!reportClock)reportClock=Date.now();if(isBusy||turnSnapshot||document.hidden||document.querySelector('.modal-backdrop.show,#wizardScreen.show')||((dispatching.has(G)||activeAI>0)&&Date.now()-reportClock<35000)){scheduleAtlas();return;}
+reportClock=0; const world=G,epoch=atlasEpoch,valid=()=>world===G&&epoch===atlasEpoch&&!G.gameOver;atlasBusy=true;let reason='';
+ try{const around={};hexDisk(w.q,w.r,4,(q,r)=>{const k=getBiomeInfo(q,r).base||'圣城';around[k]=(around[k]||0)+1});
+ const library=G.worldWonders.filter(x=>x.design).sort((a,b)=>torusHexDist(w.q,w.r,a.q,a.r)-torusHexDist(w.q,w.r,b.q,b.r)).slice(0,8).map(v=>[v.design.name,v.design.coreConcept,String(v.design.anomaly).slice(0,50)]);
  for(let n=0;n<3&&valid();n++){
- if(n)G.wonderStats.retries++;w.tries++;let raw=await atlasRequest(world,epoch,atlasPrompt+proseHint("geo"),{背景:G.worldLore,环境:G.mapSettings,坐标:[w.q,w.r],距离:torusHexDist(w.q,w.r),区域:regions[zone(w.q,w.r)],地表:getBiomeInfo(w.q,w.r).name,周边:around,面积:w.tiles.length,规模:scaleNames[w.tier],足迹:w.tiles.filter((_,i)=>i%Math.ceil(w.tiles.length/20)===0),已有:library,调整:reason});
+ if(n)G.wonderStats.retries++;w.tries++;let raw=await atlasRequest(world,epoch,atlasPrompt+proseHint("geo"),{背景:eraBrief,环境:G.mapSettings,坐标:place(w.q,w.r),距离:torusHexDist(w.q,w.r),区域:regions[zone(w.q,w.r)],地表:landscape(w.q,w.r),周边:around,面积:w.tiles.length,规模:wonderScale(w.tier),足迹:w.tiles.filter((_,i)=>i%Math.ceil(w.tiles.length/20)===0),已有:library,调整:reason});
  if(raw?.name&&G.worldWonders.some(v=>v.design&&canon(v.design.name)===canon(raw.name))){reason='名称重复，请另创奇观';continue;}
  if(raw&&valid())raw=await editProse(raw,'geo','','勘察记录',(sys,v)=>atlasRequest(world,epoch,sys,v));
  if(!valid())return;let d;try{d=validateDesign(raw)}catch(e){reason=e.message;continue;}
  const near=nearest(d,G.worldWonders);if(near.score>=.70){reason='与已有奇观'+near.a.name+'重复，换一个完全不同的概念和构图';continue;}
  if(near.score>=.55){const result=await atlasRequest(world,epoch,'从独特视觉结构和异常规律判断两者是否实质不同。换名或换色算重复。只返回JSON {"distinct":true} 或 {"distinct":false}',[d,near.a]);if(!valid())return;if(result?.distinct!==true){reason='核心概念过近，请彻底重新设计';continue;}}
  if(!valid()||w.tiles.some(k=>atlasCells.get(k)!==w)||nearest(d,G.worldWonders).score>=.70)continue;
- w.design=d;w.state='ready';G.wonderStats.generated++;addLog('◆ 【奇观发现】'+w.by+' 在（'+w.known.join('，')+'）发现了【'+d.name+'】。','mystic');break;
+ w.design=d;w.state='ready';G.wonderStats.generated++;addLog('◆ 【奇观发现】'+w.by+' 在'+place(...w.known)+'发现了【'+d.name+'】。','mystic');break;
  }
  }catch(e){reason='勘察未完成，请检查网络与接口。'}finally{
- while(valid()&&(turnSnapshot||isBusy))await atlasPause();atlasBusy=false;if(valid()){if(!w.design){w.state='failed';w.reason=reason||'创意相似，等待重新勘察';G.wonderStats.failed++;}saveGame(false);renderHexInspector();drawMap();renderMiniMap();if(rightTab==='wonders'||rightTab==='log')renderRight();}scheduleAtlas();}}
+ while(valid()&&(turnSnapshot||isBusy))await atlasPause();atlasBusy=false;if(valid()){if(!w.design){w.state='failed';w.reason=reason||'创意相似，等待重新勘察';G.wonderStats.failed++;}saveGame(false);queuePaint('hex','map');if(rightTab==='wonders'||rightTab==='log')queuePaint('right');}scheduleAtlas();}}
 function retryWonder(id){const w=G.worldWonders[id];if(!w||w.state!=='failed')return;w.state='waiting';w.reason='';G.wonderStats.retries++;scheduleAtlas();saveGame(false);renderRight();renderHexInspector();}
 
 function knownArea(w){return w.tiles.reduce((n,k)=>n+(G.explored[k]?1:0),0);}
-function sitePanel(w,compact=false){const d=w.design,n=knownArea(w);return `<div class="relic"><strong>◇ ${esc(d?.name||'未定名异象')}</strong><small>${scaleNames[w.tier]} · 已探明 ${n} / ${w.tiles.length} 格</small>${d?(compact?"":`<p>${esc(d.anomaly)}</p>`):w.state==='failed'?'<p>勘察中断</p>':'<p>勘察中</p>'}<button onclick="openSite(${w.id})">查阅勘察记录</button> ${w.state==='failed'?`<button onclick="retryWonder(${w.id})">重新勘察</button>`:''}</div>`;}
+function sitePanel(w,compact=false){const d=w.design,n=knownArea(w);return `<div class="relic"><strong>◇ ${esc(d?.name||'未定名异象')}</strong><small>${wonderScale(w.tier)} · 已探明 ${n} / ${w.tiles.length} 格</small>${d?(compact?"":`<p>${esc(d.anomaly)}</p>`):w.state==='failed'?'<p>勘察中断</p>':'<p>勘察中</p>'}<button onclick="openSite(${w.id})">查阅勘察记录</button> ${w.state==='failed'?`<button onclick="retryWonder(${w.id})">重新勘察</button>`:''}</div>`;}
 function locateSite(i){const w=G.worldWonders[i];if(!w)return;closeModal('siteModal');mSwitch('map');focusHex(...w.known);}
-function siteNotes(w){const d=w.design,n=knownArea(w),size=w.tiles.length,rows=[['发现记录','第 '+w.day+' 天 · '+w.by],['已知坐标','（'+w.known.join('，')+'） · '+regions[zone(...w.known)]],['探索进度',n+' / '+size+' 格 · '+scaleNames[w.tier]]];
+function siteNotes(w){const d=w.design,n=knownArea(w),size=w.tiles.length,rows=[['发现记录','第 '+w.day+' 天 · '+w.by],['已知坐标',place(...w.known)+' · '+regions[zone(...w.known)]],['探索进度',n+' / '+size+' 格 · '+wonderScale(w.tier)]];
  if(!d)return [...rows,['状态',w.state==='failed'?'勘察中断':'勘察中']];
  rows.push(['类别',d.category],['异常现象',d.anomaly]);for(const [pct,label,key] of [[25,'实地见闻','description'],[50,'周边变化','environment'],[100,'历史痕迹','historyHint']]){if(n*100<size*pct){rows.push(['下阶段',pct+'% · '+label]);break;}rows.push([label,d[key]]);}return rows;}
 function copySite(i){const w=G.worldWonders[i];document.getElementById('mdModalTitle').textContent='奇观档案';document.getElementById('mdTextarea').value='# '+(w.design?.name||'未知地点')+'\n\n'+siteNotes(w).map(a=>'**'+a[0]+'**\n\n'+a[1]).join('\n\n');closeModal('siteModal');openModal('mdModal');}
 function openSite(i){const w=G.worldWonders[i];if(!w)return;const d=w.design;document.getElementById('siteTitle').textContent=d?.name||'未定名异象';document.getElementById('siteBody').innerHTML=(d?'<canvas id="plateView" width="620" height="300"></canvas>':'')+siteNotes(w).map(a=>'<div class="fieldNote"><small>'+a[0]+'</small>'+esc(a[1])+'</div>').join('');document.getElementById('siteFoot').innerHTML=`<button onclick="locateSite(${i})">地图定位</button><button onclick="copySite(${i})">复制档案</button>`+(w.state==='failed'?`<button onclick="closeModal('siteModal');retryWonder(${i})">重新勘察</button>`:'');openModal('siteModal');
  if(d){const g=document.getElementById('plateView').getContext('2d'),n=Math.sqrt(w.tiles.length)*.97,sc=132/Math.max(.87,n);g.save();g.translate(310,150);g.beginPath();for(const k of w.tiles){if(!G.explored[k])continue;const [q,r]=k.split(',').map(Number),dr=shortestDelta(r,w.r),x=1.732*sc*(shortestDelta(q,w.q)+dr/2),y=1.5*sc*dr;for(let j=0;j<6;j++){let a=j*Math.PI/3-Math.PI/6;g[j?'lineTo':'moveTo'](x+sc*Math.cos(a),y+sc*Math.sin(a))}g.closePath();}g.strokeStyle='#ae965764';g.stroke();g.clip();g.fillStyle=d.colors[1];g.fillRect(-310,-150,620,300);g.drawImage(artPlate(w),-132,-132,264,264);g.restore();}}
-function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=sizes.map((_,i)=>rows.filter(w=>w.tier===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>地 理 志　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>异常地理志　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w,true)}<button onclick="locateSite(${w.id})">定位（${w.known.join('，')}）</button></section>`).join(''):'')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
+function atlasList(el){const rows=G.worldWonders.slice().reverse(),counts=scaleNames.map((_,i)=>rows.filter(w=>Math.floor(w.tier/2)===i&&w.design).length),done=counts.reduce((a,b)=>a+b,0),pages=Math.max(1,Math.ceil(rows.length/16));atlasPage=lim(atlasPage,0,pages-1);el.innerHTML=`<div class="atlasIntro"><small>奇 观　／　${regions[zone(selectedHex.q,selectedHex.r)]}</small><h2>奇观　${done}</h2>已探明 ${done} 处 · 待辨识 ${rows.length-done} 处<div class="tiers">${counts.map((n,i)=>'<span>'+scaleNames[i]+' '+n+'</span>').join('')}</div></div>`+(rows.length?rows.slice(atlasPage*16,atlasPage*16+16).map(w=>`<section class="archiveEntry"><small>第 ${w.day} 天　·　${regions[zone(...w.known)]}　·　${esc(w.by)}</small>${sitePanel(w,true)}<button onclick="locateSite(${w.id})">定位${place(...w.known)}</button></section>`).join(''):'')+(pages>1?`<button onclick="atlasPage--;renderRight()">上一页</button> ${atlasPage+1} / ${pages} <button onclick="atlasPage++;renderRight()">下一页</button>`:'');}
 
 /* 18 · 地图画面、动态环境与小地图 */
 
@@ -4651,8 +4813,8 @@ function focusHex(q, r) {
   cam.centerR = wrapCoord(r);
 
   selectedHex = { q: cam.centerQ, r: cam.centerR };
-  renderAll();
-  renderMiniMap();
+  queuePaint('all','mini');
+  
 }
 
 function hexPoly(cx, cy, r) {
@@ -4692,7 +4854,7 @@ function inkTile(type,variation,base){const key=type+variation+base;if(tileBook.
  if(variation%5===2&&!water){g.save();g.translate(7,-4);g.rotate(-.14);pen(g,dark,1,[-4,7,-4,-7,1,-10,5,-8,4,7],cool);pen(g,lit,.85,[-3,5,-3,-7,1,-9,4,-7]);pen(g,dark,1,[-2,-4,2,-2,-1,1,1,4]);g.restore();}
  return cacheSet(tileBook,key,im,180);
 }
-function terrainTile(t){const {q,r,x,y,s,h,type}=t;const c=ctx,base=inkMix(artColors[type]||'#283532',getBiomeInfo(q,r).fill,.13);c.save();hexPoly(x,y,s+.55);c.clip();c.translate(x,y);const v=h%variants[type];c.drawImage(inkTile(type,v,base),-s,-s,s*2,s*2);
+function terrainTile(t){const {q,r,x,y,s,h,type}=t;const c=ctx,base=inkMix(artColors[type]||'#283532',getBiomeInfo(q,r).fill,.13);c.save();hexPoly(x,y,s+.55);c.clip();c.translate(x,y);const terrain=getBiomeInfo(q,r).ground||type,v=h%variants[terrain];c.drawImage(inkTile(terrain,v,artColors[terrain]||base),-s,-s,s*2,s*2);
  const gold=lim(1-torusHexDist(q,r)/10,0,1)**2;if(gold){c.globalAlpha=gold*.48*treeHealth();c.fillStyle='#edb351';c.fillRect(-s,-s,s*2,s*2);c.globalAlpha=1;}
  if(s>12)for(let i=0;i<6;i++){
   const [a,b]=HEX_DIRS[i],next=getTerrainKeyAt(wrapCoord(q+a),wrapCoord(r+b)),water=/ocean|coast/.test(type);
@@ -4701,6 +4863,41 @@ function terrainTile(t){const {q,r,x,y,s,h,type}=t;const c=ctx,base=inkMix(artCo
   else if(type===next){if(type==='mountain'){pen(c,'#171920aa',8,[0,0,29,4,52,0]);pen(c,'#92897099',1.5,[0,0,29,4,52,0]);}else if(type==='rift'){pen(c,'#100f1c',4,[0,0,31,-5,52,0]);pen(c,'#df9ae5',1,[0,0,31,-5,52,0]);}else if(/forest|jungle/.test(type))for(let n=-2;n<=2;n++)disc(c,49,n*9,7,base,'#5c80634d',1);else if(water)pen(c,'#8cc6cd29',1,[25,1,37,3,52,0]);}
   else if(artColors[next])halo(c,56,0,38,artColors[next]+'b0');c.restore();}
  c.restore();}
+function ruins(t){const {q,r,s,h,x,y,type}=t,b=getBiomeInfo(q,r),g=ctx;if(!q&&!r)return;
+ g.save();hexPoly(x,y,s*.995);g.clip();g.translate(x,y);g.scale(s/50,s/50);const rng=dice(h),ink='#090e14',light='#e6c989',tone=stain[b.om],size=b.intensity;
+ g.fillStyle=tone+(size===4?'52':size===3?'43':size===2?'31':'24');g.fillRect(-51,-51,102,102);
+ function box(x,y,w,h,c){g.fillStyle=c;g.fillRect(x,y,w,h)}function stroke(c,n,...pts){pen(g,c,n,pts)}
+ if(b.dir!==undefined){g.fillStyle=b.fill+'b8';g.fillRect(-50,-50,100,100);if(s<9)disc(g,0,0,20,light);else{
+ function block(x,y,w,l,col){box(x-w/2+4,y-l+3,w+2,l+1,'#0308099c');box(x-w/2,y-l,w,l,ink);box(x-w/2+1,y-l,w*.62,l-2,col);box(x-w/2,y-l,w,3,'#d1c3a7');if(s>18)for(let j=6;j<l-3;j+=5)for(let k=2;k<w-2;k+=4)box(x-w/2+k,y-l+j,2,2,rng()>.86?'#ffdd8f':'#17202a')}
+ if(type==='metropolis'||type==='town'||type==='village'){
+ const big=type==='metropolis',small=type==='village';if(small)for(let j=-42;j<45;j+=7)stroke('#b6a26188',3,-46,j,45,j-20);
+ stroke('#151d23',7,-44,25,48,-22);if(!small)stroke('#17191f',6,-15,-49,15,49);
+ for(let j=0;j<(big?10:small?3:6);j++){const X=(j%3-1)*21+rng()*10-5,Y=small?10:-12+Math.floor(j/3)*18;block(X,Y,14,big?12+rng()*27:11,big?'#787e85':'#a68568');if(!big)pen(g,ink,1,[X-10,Y-10,X,Y-19,X+10,Y-10],'#ad6552')}
+ }else if(type==='industrial'){for(let j=-1;j<2;j++){block(j*20,13,18,22,'#816653');disc(g,j*20,18,9,'#6d6d62',ink,1,6);box(j*20-4,-30,7,24,'#642f27');box(j*20-4,-25,7,4,'#dbbc91')}stroke('#ccb895',2,-38,23,14,23,14,34,32,34)}
+ else if(type==='harbor'){box(-42,-12,90,34,'#213c52');for(let j=-1;j<=1;j++){box(j*24-6,-18,11,42,'#9c8c6f');stroke('#f3b963',3,j*24,0,j*24,-32,j*24+18,-26,j*24,-21);stroke(ink,1,j*24+17,-26,j*24+17,-13)}pen(g,ink,1,[-28,18,24,18,14,28,-17,28],'#885044')}
+ else if(type==='airport'){g.save();g.rotate(-b.dir*Math.PI/3);box(-52,-10,104,20,'#18202a');for(let j=-45;j<51;j+=12)box(j,-1,7,2,'#d6cbac');block(21,30,19,13,'#69747e');pen(g,ink,1,[-19,-5,-6,-6,3,-25,7,-25,5,-6,19,-4,23,0,5,1,7,19,4,19,-6,2,-20,2,-24,7,-27,6,-25,-11,-22,-11],'#e2e5d4');g.restore()}
+ else{for(let n=0;n<6;n++){const [dq,dr]=HEX_DIRS[n],other=getBiomeInfo(q+dq,r+dr);if(other.dir===undefined)continue;g.save();g.rotate(-n*Math.PI/3);box(-5,-8,55,16,ink);if(b.dir){for(let p=2;p<46;p+=8)box(p,-7,3,14,'#976e49');for(const y of [-4,4])box(0,y,49,1.7,'#e7d7ba')}else for(let p=0;p<48;p+=12)box(p,-1,7,2,'#f0cf78');g.restore()}box(-6,-4,12,7,'#9a6145')}
+ }}
+ if(s>9){g.globalAlpha=.59+.085*size;const a=b.om;
+ for(let i=0;i<size+1;i++){const X=rng()*56-28,Y=rng()*54-27;g.save();g.translate(X,Y);switch(a){
+ case 0:case 15:g.rotate(rng()*6);stroke(ink,5,-18,-12,-4,-8,4,2,8,21);stroke(tone,3,-18,-12,-4,-8,4,2,8,21);stroke(tone,2,3,2,13,-3,16,-10);if(!a)disc(g,1,2,5,'#bb4148',ink,1.3,7);break;
+ case 1:g.rotate(rng()*3);stroke(tone,3,0,-17,0,17);for(let j=-10;j<=10;j+=6)for(let d of [-1,1])stroke(tone,1.8,0,j,d*10,j-2,d*13,j+3);break;
+ case 2:pen(g,'#f1eaff',1,[0,-18,7,-6,4,9,-6,10,-8,-4],'#8378b7');stroke(tone,2,0,-18,1,8);break;
+ case 3:box(-1,-6,3,15,light);disc(g,0,-7,10,'#878c42',ink,2,6);disc(g,0,-8,5,tone,null,0,2);break;
+ case 4:halo(g,0,0,29,tone+'bd');for(let j=0;j<6;j++)disc(g,rng()*20,rng()*14,1.6,tone);break;
+ case 5:halo(g,0,0,20,'#f56c28af');pen(g,tone,2,[-7,5,-3,-6,0,-2,4,-17,8,4,0,9],'#ed653b');disc(g,0,2,3,'#ffdd83');break;
+ case 6:for(let j=0;j<10;j++)box(rng()*28-14,rng()*22-11,4,3,j%2?tone:'#282728');break;
+ case 7:pen(g,tone,1,[0,-12,9,0,0,12,-9,0],'#8bdef37a');stroke('#ecffff',1,-4,3,3,-4);break;
+ case 8:stroke('#160c29',7,-7,19,5,2,-5,-3,8,-19);stroke(tone,2,-7,19,5,2,-5,-3,8,-19);break;
+ case 9:disc(g,0,0,11,'#dda84044',tone,1.7);stroke(tone,2,5,3,0,0,0,-8);break;
+ case 10:disc(g,0,12,9,'#0009',null,0,3);pen(g,tone,1,[-9,-8,0,-13,9,-10,2,1,-4,0],'#746987');break;
+ case 11:halo(g,0,0,13,tone+'99');disc(g,0,-6,3,tone);pen(g,tone,1,[-4,9,0,-2,5,7],tone+'9c');break;
+ case 12:disc(g,0,0,11,ink,tone,3,6,rng()*3);break;
+ case 13:stroke(tone,2,16,16,16,3,0,3);star(g,0,0,11,9,'#4d6272',tone,1,.66);disc(g,0,0,4,ink);break;
+ case 14:disc(g,0,0,11,'#c99f71','#5b201e',2,6);disc(g,0,0,5,'#ec823d');disc(g,0,0,2,ink,null,0,5);disc(g,2,-2,1.5,'#fff');break}g.restore()}}
+ g.restore()}
+function cityRing(x,y,s){const g=ctx;g.save();g.translate(x,y+s*.27);const k=treeHealth();disc(g,0,0,s*.81,'#292425','#b99c5c',s*.09,s*.43);for(let j=0;j<18;j++){const a=j*Math.PI/9,X=Math.cos(a)*s*.63,Y=Math.sin(a)*s*.33;g.fillStyle='#72543b';g.fillRect(X-s*.06,Y-s*.2,s*.12,s*.21);pen(g,'#39271c',.7,[X-s*.09,Y-s*.19,X,Y-s*.31,X+s*.09,Y-s*.19],'#b59562');disc(g,X,Y-s*.12,s*.025,k>.25?'#ffea87':'#a25931')}halo(g,0,-s*.15,s*1.2,'#ffd56155');g.restore()}
+
 const mats=['#9c9789','#dbd4b6','#879ba4','#dbaf51','#9eddd7','#372e47','#95664c','#bfddea','#a64950','#171421','#44859a','#879298'];
 function etch(c,l,d,seed){const r=dice(seed),index=vocab.indexOf(l.form),m=media.indexOf(l.material),dark='#100f16',color=inkMix(d.colors[0],mats[m],.56),light=inkMix(d.colors[2],'#fff4c9',.36);c.save();c.lineCap='round';c.lineJoin='round';
  const line=(...p)=>pen(c,light,.052,p),poly=(...p)=>pen(c,dark,.075,p,color),oval=(x,y,w,h=w,fill=color)=>disc(c,x,y,w,fill,light,.045,h);
@@ -4760,13 +4957,13 @@ function drawMap(){if(!G||!canvas.width||!canvas.height)return;atlasInit();const
  const R=Math.round(cam.centerR)+j,Q=Math.round(cam.centerQ-j*.5)+i,r=wrapCoord(R),q=wrapCoord(Q),x=W/2+s*Math.sqrt(3)*(Q-cam.centerQ+(R-cam.centerR)/2),y=H/2+s*1.5*(R-cam.centerR);if(x< -s*2||y< -s*2||x>W+s*2||y>H+s*3)continue;
  const k=q+','+r,vis=visibleSet.has(k),known=G.explored[k]||vis,h=atlasHash(q,r,G.mapSettings.seed),t={q,r,x,y,s,k,vis,h};if(!q&&!r)origin=t;if(q===selectedHex.q&&r===selectedHex.r)selected=t;
  if(!known){hexPoly(x,y,s);g.strokeStyle='#4b586122';g.lineWidth=.8;g.stroke();if(h%19===0)disc(g,x,y,.6,'#9aafba4c');continue;}
- t.type=getTerrainKeyAt(q,r);t.site=atlasCells.get(k);tiles.push(t);terrainTile(t);if(t.site)wonderPaint(t);
+ t.type=getTerrainKeyAt(q,r);t.site=atlasCells.get(k);tiles.push(t);terrainTile(t);ruins(t);if(t.site)wonderPaint(t);
  if(!vis){hexPoly(x,y,s+.4);g.fillStyle='#0508108d';g.fill();}
  hexPoly(x,y,s-.4);g.strokeStyle=vis?'#d0c8a82e':'#9d9f9615';g.lineWidth=.85;g.stroke();
  if(vis&&HEX_DIRS.some(([a,b])=>!G.explored[hexKey(q+a,r+b)])){t.mist=true;halo(g,x,y,s*1.24,'#a8bcd120');}if(t.site||t.mist||vis&&h%3===0)fx.push(t);
  }
 if(sky){g.fillStyle=sky===15?'#01040b95':[9,10,24,26].includes(sky)?'#08051a66':'#08081724';g.fillRect(0,0,W,H);g.fillStyle='#'+heavens[sky][2]+(sky===15?'08':'13');g.fillRect(0,0,W,H);}
- if(origin)treeEngraving(origin.x,origin.y,s);
+if(origin){cityRing(origin.x,origin.y,s);treeEngraving(origin.x,origin.y,s);}
  const vig=g.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.hypot(W,H)/2);vig.addColorStop(.3,'#00000000');vig.addColorStop(1,'#02050788');g.fillStyle=vig;g.fillRect(0,0,W,H);
  drawOrders(W,H,s);const bosses=new Map(G.bosses.map(b=>[hexKey(b.q,b.r),b]));
  for(const t of tiles){if(!t.vis)continue;const {k,x,y}=t,occupants=units.get(k)||[],boss=bosses.get(k),m=boss||G.monsters[k];if(m)monsterEtch(t,m,!!boss,strength,occupants.length);if(boss){t.boss=true;fx.push(t);}
@@ -4800,6 +4997,7 @@ function paintAir(t){const f=skyFrame;if(!f||f.world!==G)return;const {W,H,s,sky
  for(const p of fx){const {x,y,type,h,site}=p,a=t+h%125;if(p.mist){halo(g,x+Math.sin(a*.44)*s*.45,y,s*1.2,'#8494a12b');}if(p.boss){g.globalAlpha=.45+Math.sin(a*2)*.25;disc(g,x,y,s*.68,null,'#ec3145',2);g.globalAlpha=1;}
  if(site){const d=site.design,phase=a*(d?.speed||.35),col=d?.colors[2]||'#c8b9db';g.globalAlpha=(p.vis?.42:.18)*(.77+.22*Math.sin(phase*4));const f=motions.indexOf(d?.motion);if(f===0||f===3)disc(g,x,y+s*(f===0?.6-(phase%1):Math.sin(phase)*.38),s*.16,col,null,0,1);else if(f===2||f===4)star(g,x,y,s*.34,f===2?3:4,null,col,1,.4,phase);else if(f===5)disc(g,x,y,s*(phase%1)*.7,null,col,1);else halo(g,x,y,s*(.6+.15*Math.sin(phase*5)),col+'a6');g.globalAlpha=1;}
  if(!p.vis||s<13)continue;
+const env=getBiomeInfo(p.q,p.r);if(env.intensity>=2){const color=stain[env.om];g.save();g.globalAlpha=.28+.16*Math.sin(a*1.8);if(env.om===14){disc(g,x,y,5,'#e9c688',null,0,3);disc(g,x+Math.sin(a)*2,y,1.6,'#16131d')}else if([3,4,5,10,11,6].includes(env.om))disc(g,x+s*.15*Math.sin(a),y+s*(.4-a*.21%1),1.8,color);else halo(g,x,y,s*.69,color+'99');g.restore()}
  if(type==='rift'){g.globalAlpha=.28+.13*Math.sin(a);star(g,x,y,s*.33,5,null,'#dc96ed',1,.45,a*.25);g.globalAlpha=1;}
  if(type==='ocean'||type==='coast'){disc(g,x+Math.sin(a*.28)*s*.3,y,s*.26,'#08101c77',null,0,s*.11);disc(g,x,y,s*(.3+.15*Math.sin(a)),null,'#b5e9ff55',.85,s*.07);}
  if(type==='snow'||type==='tundra')for(let i=0;i<5;i++)disc(g,x+Math.sin(i+a*.3)*s*.57,y+s*((a*.28+i*.42)%1-.5),1,'#eff9ff88');
@@ -4823,7 +5021,7 @@ function renderMiniMap() {
     const r = Math.round(((py / H) - 0.5) * WORLD_SPAN);
     for (let px = 0; px < W; px += step) {
       const q = Math.round(((px / W) - 0.5) * WORLD_SPAN);
-      const k=hexKey(q,r);miniCtx.fillStyle=G.explored[k]?(artColors[getTerrainKeyAt(q,r)]||'#283532'):'#0c1216';
+      const k=hexKey(q,r);miniCtx.fillStyle=G.explored[k]?(getBiomeInfo(q,r).fill||'#283532'):'#0c1216';
 
       miniCtx.fillRect(px, py, step, step);
     }
@@ -4858,6 +5056,7 @@ function viewChar(id) {
 }
 
 function addLog(text, type = "normal") {
+ text=String(text).replace(/[（(]0\s*[,，]\s*0[）)]/g,'圣城');
   text=String(text).replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').replace(/\*\*/g,'').trim();if(/^(已将当前纪元写入|已读取存档|还有 .*单位未用完|已切换到)/.test(text)){pushEventPopup(text,type);return;}
   if(currentReport&&!/【(?:失控|精神固化|能力丧失|失控临界|极度危险|精神不稳|固化临界)】/.test(text)){currentReport.push({text,type});if(/极限能力|余震/.test(text))try{pushEventPopup(text,type)}catch{}return;}
   G.logs.unshift({ day: G.day, type, text });
@@ -4883,9 +5082,9 @@ function buildMotherMarkdown() {
     : G.mother.inheritedFruits.map(f => `${f.name}：${f.desc}`).join("；");
   const mats = G.mother.materials.length === 0 ? "无"
     : G.mother.materials.map(m => `${m.name}${m.source?"（"+m.source+"）":""}`).join("，");
-  return `# 城邦圣树状态
+  return `# 黄金圣树状态
 
-**所在坐标：** 0, 0
+**所在位置：** 圣城
 **圣树耐久：** ${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}
 **尸骸养分：** ${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}
 **库存圣树果实：** ${G.mother.initialFruits}
@@ -4963,7 +5162,7 @@ function buildCharMarkdown(c) {
     "# 个人信息",
     "",
     "**姓名：** " + mdSafe(c.name),
-    "**当前坐标：** (" + c.q + ", " + c.r + ") 第 " + torusHexDist(c.q, c.r, 0, 0) + " 圈层",
+    "**当前位置：** " + place(c.q,c.r) + (c.q||c.r?" 第 " + torusHexDist(c.q,c.r) + " 圈层":""),
     "",
     "**精神土壤：** " + mdSafe(c.soil),
     "",
@@ -5003,7 +5202,7 @@ function buildCharMarkdown(c) {
 function showMarkdownModal(type) {
   const ta = document.getElementById("mdTextarea");
   if (type === "mother") {
-    document.getElementById("mdModalTitle").textContent = "5.1 城邦圣树状态标准模板";
+    document.getElementById("mdModalTitle").textContent = "5.1 黄金圣树状态标准模板";
     ta.value = buildMotherMarkdown();
   } else {
     const c = G.chars.find(x => x.id === (G.archiveCharId || G.selectedCharId));
@@ -5038,8 +5237,8 @@ function renderLeft() {
         <button class="btn-gold" onclick="absorbCorpses()" ${G.mother.corpses<=0?'disabled':''}><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L15 9L22 12L15 15L12 22L9 15L2 12L9 9Z"/></svg> 吸收尸骸 (${G.mother.corpses})</button>
       </div>
       <div class="doc-box">
-        <h1>城邦圣树状态</h1>
-        <div class="doc-row"><span class="doc-label">所在坐标：</span>0, 0</div>
+        <h1>黄金圣树状态</h1>
+        <div class="doc-row"><span class="doc-label">所在位置：</span>圣城</div>
         <div class="doc-row"><span class="doc-label">圣树耐久：</span>${fmt(G.mother.hp)} / ${fmt(G.mother.maxHp)}</div>
         <div class="doc-row"><span class="doc-label">尸骸养分：</span>${fmt(G.mother.nutrients)} / ${fmt(G.mother.nextFruitCost)}</div>
         <div class="doc-row"><span class="doc-label">库存圣树果实：</span>${G.mother.initialFruits}</div>
@@ -5110,23 +5309,23 @@ function renderRight() {
   if (rightTab === "log") {
     const visibleBosses = G.bosses.filter(b => visibleSet.has(b.q + "," + b.r));
     const hidden = G.bosses.length - visibleBosses.length;
-    let html = G.worldLore?'<details class="san"><summary>城邦旧史</summary><div class="ritualText">'+esc(G.worldLore)+'</div></details>':'';
+let html='<details class="san"><summary>旧纪元</summary><div class="ritualText" style="white-space:pre-line;line-height:1.95">'+esc(priorEra.slice(0,-3))+'<strong style="color:#c8a666">圣城。</strong></div></details>';
     if (G.bosses.length > 0) {
       html += '<div class="doc-box" style="border-color:var(--accent-blood);">' +
         '<h1 style="color:#ff8787;"><svg class=sig aria-hidden=true viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.65 stroke-linejoin=round stroke-linecap=round><path d="M12 2L22 20H2ZM12 9V14M12 17V18"/></svg> 灾厄动向</h1>' + (hidden?'迷雾中另有 '+hidden+' 尊。':'') +
 
         (visibleBosses.length
-          ? visibleBosses.map(bs => '<div class="doc-row"><b>' + esc(bs.name) + '</b> · (' + bs.q + ', ' + bs.r + ') 距圣树 ' + torusHexDist(bs.q, bs.r, 0, 0) + ' 格 · 战力 ' + fmt(calcTotalCP(bs)) + ' · <a href="javascript:void(0)" style="color:#8be8b9" onclick="focusHex(' + bs.q + ',' + bs.r + ')">定位</a></div>').join("")
+          ? visibleBosses.map(bs => '<div class="doc-row"><b>' + esc(bs.name) + '</b> · ' + place(bs.q,bs.r) + ' · 战力 ' + fmt(calcTotalCP(bs)) + ' · <a href="javascript:void(0)" style="color:#8be8b9" onclick="focusHex(' + bs.q + ',' + bs.r + ')">定位</a></div>').join("")
           : '<div class="doc-row" style="color:var(--text-muted);">视野内无灾厄。</div>') +
         '</div>';
     }
     html += G.logs.length
       ? G.logs.map((l,i) => {
           const cls = l.type === "danger" ? "log-danger" : l.type === "good" ? "log-good" : l.type === "mystic" ? "log-mystic" : "";
-          return (i===0||G.logs[i-1].day!==l.day?'<div class="journalDay">第 '+l.day+' 天</div>':'')+'<div class="log-item ' + cls + '">' + esc(l.text) + '</div>';
+          return (i===0||G.logs[i-1].day!==l.day?'<div class="journalDay">第 '+l.day+' 天</div>':'')+'<div class="log-item ' + cls + '">' + esc(String(l.text).replace(/(?:中心)?城\u90a6/g,'圣城').replace(/[（(]0\s*[,，]\s*0[）)]/g,'圣城').replace(/(?:异常|失落)?地理\u5fd7/g,'奇观')) + '</div>';
         }).join("")
       : '<div class="doc-box">编年史尚为空白。</div>';
-    el.innerHTML = html;
+const keepLore=el.querySelector('details.san')?.open,keepY=el.scrollTop;el.innerHTML=html;if(keepLore){const lore=el.querySelector('details.san');if(lore)lore.open=true;el.scrollTop=keepY}
     return;
   }
 
@@ -5229,7 +5428,7 @@ function renderRight() {
     <div class="doc-box">
       <h1>个人信息</h1>
       <div class="doc-row"><span class="doc-label">姓名：</span>${esc(c.name)} </div>
-      <div class="doc-row"><span class="doc-label">当前坐标：</span>${c.q}, ${c.r} 距圣树 ${dist0} 格</div>
+<div class="doc-row"><span class="doc-label">当前位置：</span>${place(c.q,c.r)}${dist0?" 距圣城 "+dist0+" 格":""}</div>
       <div class="doc-row"><span class="doc-label">精神土壤：</span>${esc(c.soil)}</div>
       <div class="doc-row"><span class="doc-label">播种仪式：</span>${esc(c.ritual)}</div>
       <hr class="hr-sep">
@@ -5274,7 +5473,8 @@ function renderHexInspector() {
   }
 
   const bio = getBiomeInfo(wq, wr);
-  let html = `<div><strong>坐标 (${wq}, ${wr}) · 【${esc(bio.name)}】</strong> ${isVis ? '<span class="tag" style="color:#79e2b0">当前可见</span>' : '<span class="tag">旧勘察记录</span>'}</div>`;
+  let html = `<div><strong>${esc(bio.name)}</strong> ${isVis ? '<span class="tag" style="color:#79e2b0">当前可见</span>' : '<span class="tag">旧勘察记录</span>'}</div>`;
+ if(bio.base)html+='<div class="doc-row">'+bio.base+' · '+bio.odd+'<br>'+place(wq,wr)+' · 距圣城 '+torusHexDist(wq,wr)+' 格</div>';
   if (bio.desc) html += `<div style="color:var(--text-muted);font-size:11.5px;">${esc(bio.desc)}</div>`;
 
   if (isVis) {
@@ -5294,14 +5494,14 @@ function renderHexInspector() {
     html += `<div style="color:var(--text-muted);margin-top:3px;">此处暂无守望者，近况不明。</div>`;
   }
 
-  if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}const relic=atlasCells.get(k);html='<small style="color:#c7b183">'+regions[zone(wq,wr)]+'</small>'+html;
+  if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}const relic=atlasCells.get(k);if(wq||wr)html='<small style="color:#c7b183">'+regions[zone(wq,wr)]+'</small>'+html;
   html=routeControl(wq,wr)+html+(relic?sitePanel(relic):'');
 
   el.innerHTML = html;
 }
 
 function renderAll() {
-  if (!G) return;
+  if (!G) return;frameBits.delete('all');
 atlasInit();syncSky();
   var safe = function (fn, name) { try { fn(); } catch (e) { console.error("渲染失败: " + name, e); } };
   document.getElementById("dayNum").textContent = G.day;
@@ -5384,8 +5584,8 @@ function selectUnit(type, id) {
     var c = G.chars.filter(function (x) { return x.id === id; })[0];
     if (c) focusHex(c.q, c.r);
   }
-  renderAll();
-  renderMiniMap();
+  queuePaint('all','mini');
+  
 }
 
 function focusUnit() {
@@ -5427,7 +5627,7 @@ function renderMapRoster() {
                  : ('◇ ' + c.name + ' · 行动力 ' + unitAP(c) + ' · 视野 ' + calcCharVision(c) + ' 格');
   const route=(sq||c).travel;
   const onRoad=runningRoute(sq||c)&&!(sq&&sq.pending)&&!(c&&c.squadId);
-  if(onRoad){const eta=marchInfo(sq||c,route);label+=' · 行军至（'+route.q+'，'+route.r+'） · 约剩 '+(eta?.days||'—')+' 日';}
+  if(onRoad){const eta=marchInfo(sq||c,route);label+=' · 行军至'+place(route.q,route.r)+' · 约剩 '+(eta?.days||'—')+' 日';}
   qk.innerHTML = '<div class="q-line">' + esc(label) + '</div><div class="q-btns">' +
     orderButtons(mode,!!sq?.pending) +
 
@@ -5510,7 +5710,7 @@ function applyWorld(d){
  if(!d||d.version!==2||!Number.isInteger(d.day)||!d.mother||!d.mapSettings||!d.monsters||!d.worldArt||!d.tokenStats||!Array.isArray(d.chars)||!Array.isArray(d.bosses)||!Array.isArray(d.logs)||!Array.isArray(d.mother.materials)||!d.chars.every(c=>c.trunk&&Array.isArray(c.branches)))throw Error('存档格式不兼容或数据不完整');
  const old=G;
  try{prepareWorld(d);foldedSkills.clear();G=d;ensureDifficulty();rebuildVision();
- selectedMats=[];previewOdds=null;squadPicks=[];pendingFeed={potId:null,charId:null};centerMap();renderAll();renderMiniMap();
+ selectedMats=[];previewOdds=null;squadPicks=[];pendingFeed={potId:null,charId:null};centerMap();renderAll();renderMiniMap();startReports();
  }catch(e){G=old;if(G){rebuildVision();renderAll();}throw e;}
 }
 
