@@ -1348,7 +1348,7 @@ function baseSan(c){return 5000*structureRatio(c.trunk.diameter,c.trunk.height);
 function effectiveSan(c){
   if(!c)return 0;
   const permanent=lim(Number(c.permStabPct)||0,0,.75);
-  return baseSan(c)*(1-stabPenalty(c))*(1-permanent);
+  return baseSan(c)*(1-stabPenalty(c))*(1-permanent)-(c.toxinLoss||0);
 }
 function createBranch(type,code,position,source,stability,maxLeaves,extra={}){
   const length=extra.length??.3;
@@ -1403,7 +1403,9 @@ function prepareWorld(world){
     if(!/^m\d+$/.test(item.uid)||ids.has(item.uid))item.uid='m'+(++store.itemSeq);
     ids.add(item.uid);
   }
+for(const p of store.potions||[])toxin(p);
   for(const c of world.chars){
+initRoot(c,world);toxin(c.activePotion);
     normalizeHistory(c);
     for(const b of c.branches){
       if(masteryEligible(b))setMastery(b,masteryPct(b));
@@ -1522,33 +1524,59 @@ function leafCostBase(c) {
   var cap = Math.max(30, totalLeafCap(c));
   return Math.max(1, Math.round(4 * Math.pow(cap / 30, 0.68)));
 }
-function rootTick(c) {
-  if (!c || !c.root) return;
-  var h = Math.max(1, Number(c.trunk.height) || 1);
-  var dmax = 30 + 0.055 * h;
-  var d = Math.max(1, Number(c.root.depth) || 10);
-  if (d < dmax) c.root.depth = Number(Math.min(dmax, d + Math.max(0.02, (dmax - d) * 0.012)).toFixed(2));
+function toxin(p){
+ if(p?.grade!=='N')return 0;
+ const h=p.hidden??={};const raw=Number(h.dailySan)||Math.abs(Number(h.daily_height_delta))||.8;
+ h.dailySan=+Math.min(1.2,Math.max(.5,raw)).toFixed(4);h.daily_height_delta=0;p.toxic=true;
+ p.usage='成药具有毒性，服用会持续损伤心神。建议回炉。';p.pharmacopoeia='瓶底积有灰绿色毒渣，蚀损心神。';return h.dailySan;
 }
-function leafRegenRate(c) {
-  var d = Math.max(1, Number(c.root && c.root.depth) || 10);
-  var rate = 0.026 + 0.23 * Math.exp(-d / 60);
-  var city = (c.q === 0 && c.r === 0);
-  return totalLeafCap(c) * rate * (city ? 1 : 0.9);
+function initRoot(c,w){
+ const r=c.root??={depth:10};if(!Number.isFinite(r.depth))r.depth=10;
+ if(!(r.talent>=.9&&r.talent<=1.1)){let h=0;for(const ch of String(c.id))h=(Math.imul(h,31)+ch.charCodeAt(0))|0;
+ r.talent=.9+.2*atlasHash(h,w.mapSettings.seed,178)/4294967296;}
+ c.toxinLoss??=0;
 }
-function regenLeaves(c, amount) {
-  if (!c || !c.branches || amount <= 0) return 0;
-  var list = c.branches.filter(function (b) { return b.leaves < b.maxLeaves; });
-  if (!list.length) return 0;
-  var share = amount / list.length;
-  var total = 0;
-  list.forEach(function (b) {
-    var add = Math.max(1, Math.round(share));
-    var before = b.leaves;
-    b.leaves = Math.min(b.maxLeaves, b.leaves + add);
-    total += (b.leaves - before);
-  });
-  return total;
+function rootGoal(c,L=totalLeafCap(c)){return (5+2.5*Math.sqrt(Math.max(1,c.trunk.height))+.65*Math.sqrt(L))*(c.root?.talent||1)}
+function rootTick(c,wave=.85+.3*Math.random(),L){
+ if(c.root)c.root.depth+=Math.max(0,rootGoal(c,L)-c.root.depth)*.03*wave;
 }
+function leafRegenRate(c,L=totalLeafCap(c)){
+ const d=Math.max(0,c.root?.depth??10);
+ return L*.4/(1+Math.sqrt(L/1000))*(.90+.20*d/(d+30))*(c.q===0&&c.r===0?1:.9);
+}
+function regenLeaves(c,amount){
+ const rows=[];let missing=0;
+ for(const b of c?.branches||[]){const n=b.maxLeaves-b.leaves;if(n>0){rows.push({b,n});missing+=n;}}
+ const budget=Math.min(missing,Math.round(amount));if(!(budget>0))return 0;
+ let left=budget;for(const row of rows){const weight=budget*row.n;row.frac=weight%missing;const n=Math.floor(weight/missing);row.b.leaves+=n;left-=n;}
+ rows.sort((a,b)=>b.frac-a.frac);for(let i=0;i<left;i++)rows[i].b.leaves++;return budget;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function checkUsurpationAndStability(c,atDusk=false) {
   if (!G.chars.find(x => x.id === c.id)) return false;
@@ -1688,7 +1716,7 @@ async function trainTick(c) {
   consumeLeaves(c, need);
   c.trainingRemainder=thirds%3;
   /* 训练成效由当前魔药的适配度决定：越契合，锤炼越扎实 */
-  var compat = (c.activePotion && c.activePotion.appliedCompat) ? c.activePotion.appliedCompat : null;
+  var compat = (c.activePotion?.grade!=='N' && c.activePotion && c.activePotion.appliedCompat) ? c.activePotion.appliedCompat : null;
   var fac = 0.6;
   if (compat) fac = trainingFactor(c.activePotion.grade, Number(compat.score) || 0);
   /* 维持稳定所需的直径增量 = 直径 × 当日长高量 ÷ 高度；factor 1.0 即刚好持平 */
@@ -1715,6 +1743,7 @@ async function trainTick(c) {
 
 
   }
+return true;
 }
 
 async function maybeSproutNatural(c) {
@@ -1729,7 +1758,7 @@ async function maybeSproutNatural(c) {
   setBusy(true,c.name+"正在研习新能力……");
   try {
     var lf = totalLeaves(c);
-    var planType = pickBranchType(c.activePotion ? "impure" : null);
+    var planType = pickBranchType(c.activePotion && c.activePotion.grade!=='N' ? "impure" : null);
     const prePlace=branchPlacement(c,planType,parent);
     var parentTxt = prePlace.parent
       ? ("本条新枝将从【" + prePlace.parent.code + " " + prePlace.parent.name + "】上分出，因此必须是该枝条能力的细化、延伸或补强，绝不能另起一套不相关的能力。")
@@ -1738,7 +1767,7 @@ async function maybeSproutNatural(c) {
     var res = await callAI(
       '判断成长、力量储备、SAN、距离上次领悟的间隔是否足够。α延伸固有能力；β来自杂质或异质环境，初始掌握度零。仅处理指定类型。拒绝雷同，已有能力：'+(siblingTxt||'无')+'。返回 JSON：{"sprout":true,"name":"能力名","desc":"具体效果"}',
       "本次抽枝类型：" + planType + "（α 自然衍生 / β 杂质催生）。" + parentTxt + "\n" +
-      "\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，SAN值 " + san(c) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion ? c.activePotion.name : "无") + "。",
+      "\n超凡者：" + c.name + "，主干：" + c.trunk.name + "，高度 " + fmt(c.trunk.height) + "，SAN值 " + san(c) + "，叶片 " + lf.cur + "/" + lf.max + "，现有枝条 " + c.branches.length + " 条，距上次抽枝 " + (G.day - (Number(c.lastSproutDay) || 0)) + " 天，当前魔药：" + (c.activePotion && c.activePotion.grade!=='N' ? c.activePotion.name : "无") + "。",
       0.8,'ability');
     if (res && res.sprout) {
       var bType = planType;
@@ -2678,7 +2707,7 @@ async function confirmSeed() {
       ritual: cleanNoBracket(res.ritual),
       root: {
         source: cleanNoBracket(res.rootSource),
-        depth: randNonRound(10.25, 25.60),
+depth:randNonRound(10.25,25.60),
         cost: cleanNoBracket(res.rootCost)
       },
       trunk: {
@@ -2694,6 +2723,7 @@ async function confirmSeed() {
       activePotion: null,
       pastPotions: []
     };
+initRoot(ch,G);ch.root.depth=Math.min(ch.root.depth,rootGoal(ch));
     G.rites=riteHistory(G);G.rites.push(ch.ritual);
     G.chars.push(ch);
     ch.ap = calcCharSpeed(ch);
@@ -2858,12 +2888,12 @@ async function handleBrewPotion() {
   setBusy(true,"正在炼制魔药……");
   try {
     const sys = `你是城邦的炼金师。成药限定为【${rolledGrade}】级。${gradeGuide[rolledGrade]}
-等级铁律（药性只作用于主干高度，不改动粗度）：
+等级铁律（除N级外药性只作用于主干高度，不改动粗度）：
 - UR：极品神药，主干拔升极快，近乎无副作用。
 - SSR：上乘灵药，主干稳定拔升，偶有轻微异变。
 - SR：精良魔药，中规中矩地拔升主干。
 - R：粗劣魔药，拔升缓慢，杂质明显。
-- N：纯副作用劣药，主干不但不长，反而萎缩。
+- N：只有持续损伤心神的毒性，不提供正面效果，主干高度不变。
 你只需写出名称、配方、用法与药性描述；每日数值由系统按等级裁定，不要输出任何数值字段。
 返回 JSON：
 {
@@ -2900,7 +2930,7 @@ async function handleBrewPotion() {
     if(stock.some(m=>!G.mother.materials.includes(m)))throw Error("库存已有变化");
     if(stock.some(x=>!x))throw Error('素材库存不足');
     G.mother.potions.unshift(pot);
-    if(rolledGrade==='N'){pot.toxic=true;pot.usage='成药具有毒性，服用会持续削弱力量。建议回炉。';pot.pharmacopoeia=pot.pharmacopoeia||'瓶底积有灰绿色毒渣。';}
+toxin(pot);
     G.mother.materials=G.mother.materials.filter(m=>!stock.includes(m));
     selectedMats=[];previewOdds=null;
     addLog(` 炼金出炉：投入【${usedNames.join("、")}】调配出 **${rolledGrade} 级**魔药【${pot.name}】。`, rolledGrade === "N" ? "danger" : "mystic");
@@ -3032,7 +3062,7 @@ async function confirmFeedExecution(potId, charId) {
   const idx = G.mother.potions.findIndex(p => p.id === potId);
   const c = G.chars.find(x => x.id === charId);
   if (idx < 0 || !c) return;
-  if(G.mother.potions[idx].grade==='N'&&!confirm('该药有毒，服用期间主干高度会持续降低。仍要让'+c.name+'服用吗？'))return;
+  if(G.mother.potions[idx].grade==='N'&&!confirm('该药有毒，服用期间心神会持续受损。仍要让'+c.name+'服用吗？'))return;
   const pot = G.mother.potions.splice(idx, 1)[0];
   const compat = pot.compatibilityCache[c.id] || { score: 50 };
   pot.appliedCompat = compat;
@@ -3061,6 +3091,7 @@ async function confirmFeedExecution(potId, charId) {
 }
 
 async function triggerAIPotionMutation(c, pot, isInitialDose = false) {
+ if(pot.grade==='N')return;
   setBusy(true,c.name+" · 观察服药反应……");
   try {
     const sys = `你是《黄金圣树》服药异变推演器。超凡者正在施用魔药，请根据魔药等级、适配度与超凡者现状，生成服药后超凡者产生的客观变化！
@@ -3267,15 +3298,38 @@ function flowerBudget(total, enemy, own) {
   const ratio=enemy/Math.max(1,own);
   return Math.floor(total*(ratio<.3?0:ratio<.5?.1:ratio<.8?.3:1));
 }
+let foughtToday=new WeakSet();
+function winChance(a,b){
+ if(![a,b].every(x=>Number.isFinite(x)&&x>=0))throw Error('战力数据异常');
+ if(!a)return 0;if(!b)return 1;
+ return 1/(1+Math.pow(b/a,Math.log(99)/Math.log(3)));
+}
+function localResult(cp,power,roll=Math.random(),second=Math.random()){
+ const p=winChance(cp,power);if(!cp&&!power)return 'stalemate';
+ if(roll<p){const r=cp/power;return second<(r<1?.50:r<1.5?.65:r<2?.75:r<3?.85:r<5?.95:1)?'kill':'monster_flee';}
+ const r=power/cp;return second<(r<.5?.01:r<1?.02:r<1.5?.05:r<2?.10:r<3?.20:r<5?.35:r<10?.55:.8)?'char_dead':'char_flee';
+}
 async function adjudicate({members,team,enemy,isBoss,cp,enemyPower,limit,open}) {
-  const lead=members[0];
-  const sys=`请根据双方实际战力、地形、移速、能力克制和可用极限能力裁定一次交锋。小队协同已计入战力，仍要考虑成员配合。胜方占明显优势时通常击杀或迫使对手脱逃；不敌且缺乏保命手段时可以战死。四种结局：kill 击杀；monster_flee 敌人逃走，只可能遗落可脱落的标本；char_flee 我方重伤返程；char_dead 我方一人阵亡，勿指定姓名。极限能力最多施展 ${limit} 次，敌方战力达到我方八成时优先使用，低于三成时禁用。只输出 JSON：{"outcome":"kill|monster_flee|char_flee|char_dead","flowerUse":0,"diameterPenaltyRatio":${team ? .06 : .08},"droppedMaterialOnFlee":false,"battleNarrative":"与结果相符的一段战报"}`;
+ const lead=members[0];let outcome=localResult(cp,enemyPower);
+ const next=outcome==='monster_flee'?escapeCell(enemy):null;
+ if(outcome==='monster_flee'&&!next)outcome='stalemate';
+ const result={outcome,next,flowerUse:limit,diameterPenaltyRatio:team ? .06 : .08,droppedMaterialOnFlee:outcome==='monster_flee'&&looseDrop(enemy)&&Math.random()<.35};
+ const sys='只按已确定的交战结果写一段战报。只描写给定的行动和实际施展的能力，不可更改胜负、伤亡、消耗或掉落，不点名阵亡者，不虚构战果。只返回 JSON {"battleNarrative":"战报正文"}。';
+
+
   const facts={地形:getBiomeInfo(lead.q,lead.r).name,我方:team?.name||lead.name,战力:cp,移速:team?squadSpeed(team):calcCharSpeed(lead),视野:team?squadVision(team):calcCharVision(lead),协同:team?.ai?.verdict,可用次数:open,
-    人员:members.map(m=>({姓名:m.name,能力:fieldSkills(m),战力:calcTotalCP(m),力量:totalLeaves(m).cur,极限能力:m.branches.filter(canBloomInBattle).map(b=>b.flowerSpecies?.name||b.flowerName)})),
+    人员:members.map(m=>({姓名:m.name,能力:fieldSkills(m),战力:calcTotalCP(m),力量:totalLeaves(m).cur,极限能力:[]})),
     敌方:{名称:enemy.name,说明:isBoss?'失控灾厄':enemy.desc,战力:enemyPower}};
-  const result=await callAI(sys,JSON.stringify(facts),.85,'battle');
-  if (!result) throw Error('战报缺少有效结局');
-  if (!['kill','monster_flee','char_flee','char_dead'].includes(result.outcome)) result.outcome=cp>=enemyPower?'kill':'char_flee';
+ facts.结果=({kill:'敌方被击杀',monster_flee:'敌方逃离一格',stalemate:'双方僵持，未能脱离',char_flee:'我方负伤返程',char_dead:'我方一人阵亡'})[outcome];
+ let left=result.flowerUse;
+ members.forEach((m,i)=>{for(const b of m.branches.filter(canBloomInBattle).sort((a,b)=>b.flowerOpen-a.flowerOpen)){
+ const n=Math.min(left,b.flowerOpen||0);if(n>0)facts.人员[i].极限能力.push({名称:b.flowerSpecies?.name||b.flowerName,次数:n});left-=n;}});
+ facts.施展次数=result.flowerUse;facts.遗落标本=result.droppedMaterialOnFlee;
+ for(;;){const prose=await callAI(sys,JSON.stringify(facts),.85,'battle');
+ if(typeof prose?.battleNarrative==='string'&&prose.battleNarrative.trim()){result.battleNarrative=prose.battleNarrative.trim();break;}
+ if(!await askRetry('战报未能生成'))throw Error('战报未能生成');}
+
+
   return result;
 }
 function payCombatCost({members,team,cp,enemyPower,limit},result) {
@@ -3296,17 +3350,26 @@ function collectSpecimen(enemy,escaped=false) {
   addMaterialToMother(enemy.dropMat,enemy.matDesc,1,enemy.name);
   addLog(escaped?`逃走的${enemy.name}遗落了「${enemy.dropMat}」。`:`【收取】从${enemy.name}的遗骸上取得「${enemy.dropMat}」。`,'good');
 }
-function escapeEnemy(enemy,drop) {
-  const next=[...HEX_DIRS].sort(()=>Math.random()-.5).map(([a,b])=>({q:wrapCoord(enemy.q+a),r:wrapCoord(enemy.r+b)})).find(p=>(p.q||p.r)&&!G.monsters[hexKey(p.q,p.r)]);
-  if (!next) return;
-  delete G.monsters[hexKey(enemy.q,enemy.r)];
-  Object.assign(enemy,next);
-  G.monsters[hexKey(next.q,next.r)]=enemy;
-  if (drop===true) collectSpecimen(enemy,true);
+function escapeCell(enemy){
+ const cells=HEX_DIRS.map(([q,r])=>({q:wrapCoord(enemy.q+q),r:wrapCoord(enemy.r+r)})).filter(p=>(p.q||p.r)&&!G.monsters[hexKey(p.q,p.r)]&&!G.bosses.some(b=>b.q===p.q&&b.r===p.r)&&!G.chars.some(c=>c.q===p.q&&c.r===p.r));
+ return cells.length?cells[randInt(0,cells.length-1)]:null;
 }
+function escapeEnemy(enemy,next,isBoss,drop){
+ if(!next)throw Error('无法脱离战场');
+ if(!isBoss)delete G.monsters[hexKey(enemy.q,enemy.r)];
+ Object.assign(enemy,next);if(!isBoss)G.monsters[hexKey(next.q,next.r)]=enemy;
+ if(drop)collectSpecimen(enemy,true);
+}
+
+
+
+
+
+
+
 let currentReport=null;
 function combatRecord(battle,result){
- const {team,members,enemy}=battle;const names={kill:'击杀',monster_flee:'目标脱逃',char_flee:'负伤返程',char_dead:'阵亡'};
+ const {team,members,enemy}=battle;const names={stalemate:'僵持',kill:'击杀',monster_flee:'目标脱逃',char_flee:'负伤返程',char_dead:'阵亡'};
  const title='【'+names[result.outcome]+'】'+(team?.name||members[0].name)+' · '+enemy.name;
  let text=String(result.battleNarrative||'').trim().replace(/^【(?:小队击杀|击杀|目标脱逃|阵亡|负伤返程)】/,'');
  if(['目标已被击杀。','目标脱离了视野。','交战中有人阵亡。','队伍撤出了战场。','交战结束。'].includes(text))text='';
@@ -3335,8 +3398,8 @@ function settleCombat(battle,result) {
     for (const m of members) applyKillShock(m,enemyPower,cp,false);
   } else if (outcome==='monster_flee') {
 
-    if (!isBoss) escapeEnemy(enemy,result.droppedMaterialOnFlee);
-  } else {
+escapeEnemy(enemy,result.next,isBoss,result.droppedMaterialOnFlee);
+ } else if(outcome==='char_flee'){
     const penalty=lim(Number(result.diameterPenaltyRatio)||(team ? .06 : .08),.03,.25);
     setOrder(team||members[0],'return');
     for (const m of members) {
@@ -3349,6 +3412,7 @@ function settleCombat(battle,result) {
   return outcome;
 }
 async function resolveCombatByAI(c,enemy,isBoss=false) {
+if(foughtToday.has(enemy))return 'stalemate';
   if(!G.chars.includes(c)) return 'char_dead';
   const {team,members}=combatParty(c);
   if(!members.length) return 'char_dead';
@@ -3358,9 +3422,9 @@ async function resolveCombatByAI(c,enemy,isBoss=false) {
   const battle={team,members,enemy,isBoss,cp,enemyPower,open,limit:flowerBudget(open,enemyPower,cp)};
   setBusy(true,(team?.name||c.name)+"与"+enemy.name+"交战中……");
   try {
-    let result;
-    try {result=await adjudicate(battle);}
-    catch(e){console.warn('战报未取得',e);return 'char_flee';}
+const result=await adjudicate(battle);foughtToday.add(enemy);
+
+
     return combatRecord(battle,result);
   } finally {setBusy(false);}
 }
@@ -3461,7 +3525,8 @@ function setUnitMode(mode){
 function replenish(m,amount){
   for(const b of m.branches)b.leaves=Math.min(b.maxLeaves,b.leaves+amount);
 }
-function exhausted(mem){return mem.every(m=>totalLeaves(m).cur<=0);}
+function exhausted(mem){return mem.some(m=>totalLeaves(m).cur<stepCost(m));}
+function canDrill(m){const lf=totalLeaves(m);return !m.lignified&&lf.max>0&&lf.cur>=Math.floor((leafCostBase(m)+(m.trainingRemainder||0))/3);}
 function setPoints(unit,n){
   unit.ap=n;
   if(unit.members)for(const m of walkers(unit))m.ap=n;
@@ -3484,11 +3549,11 @@ async function moveUnit(unit,q,r,steps){
     if(turnSnapshot&&(team||!getSquadOf(unit)))setPoints(unit,Math.max(0,unitAP(unit)-1));
     rebuildVision();
     const boss=G.bosses.find(b=>b.q===next.q&&b.r===next.r);
-    if(boss&&await resolveCombatByAI(p,boss,true)!=='kill')break;
+if(boss){const res=await resolveCombatByAI(p,boss,true);if(res!=='kill'&&res!=='monster_flee')break;}
     const monster=G.monsters[hexKey(next.q,next.r)],lead=liveMembers(unit)[0];
     if(monster&&lead){
       const result=await resolveCombatByAI(lead,monster);
-      if(result==='char_flee'||result==='char_dead')break;
+      if(result==='char_flee'||result==='char_dead'||result==='stalemate')break;
     }
   }
   const p=liveMembers(unit)[0];
@@ -3516,7 +3581,8 @@ async function unitDay(u){
   if(!p)return;
   const speed=marchSpeed(u),home=!p.q&&!p.r;
   const rest=()=>mem.forEach(m=>regenLeaves(m,leafRegenRate(m)));
-  if(u.mode==='explore'&&mem.some(m=>{const a=totalLeaves(m);return a.max>0&&a.cur/a.max<.2;})){
+if(u.members&&u.mode==='train'&&!mem.every(canDrill)){setOrder(u,'meditate');u.resumeTrain=true;}
+if(u.mode==='explore'&&(exhausted(mem)||mem.some(m=>{const a=totalLeaves(m);return a.max>0&&a.cur/a.max<.2;}))){
     setOrder(u,'meditate');u.resumeHunt=true;
     addLog(`【力量告急】${u.name}暂停狩猎，转入冥想。`,'danger');
   }
@@ -3539,14 +3605,17 @@ async function unitDay(u){
   }else if(u.mode==='meditate'||(u.mode==='idle'&&home)){
     rest();
     const ready=f=>mem.every(m=>{const lf=totalLeaves(m);return lf.max>0&&lf.cur/lf.max>=f;});
-    const next=u.resumeHunt&&ready(.8)?'explore':u.resumeTrain&&ready(.6)?'train':null;
+    const next=u.resumeHunt&&ready(.8)?'explore':u.resumeTrain&&ready(.6)&&mem.every(canDrill)?'train':null;
     if(next)setOrder(u,next);
   }else if(u.mode==='guard'){
     if(u.members)u.guardDays=(u.guardDays||0)+1;
     for(const m of mem){m.guardDays=(m.guardDays||0)+1;replenish(m,home?6:3);}
   }else if(u.mode==='train'){
-    if(u.members)u.trainBonus=Math.min(6,(u.trainBonus||0)+.02);
-    for(const m of mem)if(G.chars.includes(m))await trainTick(m);
+let success=true;
+for(const m of mem)if(!G.chars.includes(m)||!await trainTick(m))success=false;
+if(u.members){if(success)u.trainBonus=Math.min(6,(u.trainBonus||0)+.02);
+ if(!liveMembers(u).every(canDrill)){setOrder(u,'meditate');u.resumeTrain=true;}}
+
   }else if(u.mode==='explore'){
     const t=huntTarget(u,p,speed);await moveUnit(u,t.q,t.r,speed);
   }
@@ -3629,19 +3698,26 @@ function marchInfo(u,dest){
  const mem=walkers(u),p=mem[0];if(!p)return null;
  const dist=torusHexDist(p.q,p.r,dest.q,dest.r),speed=marchSpeed(u);
  if(!dist)return null;
- let days=Math.ceil(dist/speed);
- const supplies=mem.map(m=>{const cost=stepCost(m);return {m,cost,steps:Math.ceil(totalLeaves(m).cur/cost)};});
- let available=Math.max(...supplies.map(x=>x.steps));
- if(available<dist){
-  const rest=Math.max(...supplies.map(({m,cost})=>{
-   const copy={...m,q:dest.q,r:dest.r,branches:m.branches.map(b=>({...b,leaves:0}))};
-   if(copy.q===0&&copy.r===0)copy.q=1;
-   return Math.ceil(regenLeaves(copy,leafRegenRate(copy))/cost);
-  }));
-  if(!rest)return null;
-  const left=dist-available,full=Math.floor((left-1)/rest);
-  days=Math.ceil(available/speed)+full*(1+Math.ceil(rest/speed))+1+Math.ceil((left-full*rest)/speed);
+const sims=mem.map(m=>({trunk:m.trunk,root:{...m.root,depth:m.root?.depth??10},cost:stepCost(m),...totalLeaves(m)}));
+ if(sims.some(s=>s.max<s.cost))return null;
+ let days=0,left=dist;const path=marchPath(p,dest);
+ while(left>0){days++;const pos=path[dist-left];let strides=Math.min(left,speed);
+ for(const s of sims){rootTick(s,1,s.max);strides=Math.min(strides,Math.floor(s.cur/s.cost));}
+ if(strides>0){left-=strides;for(const s of sims)s.cur-=strides*s.cost;}
+ else for(const s of sims){s.q=pos.q;s.r=pos.r;const n=Math.round(leafRegenRate(s,s.max));if(!n&&s.cur<s.cost)return null;s.cur=Math.min(s.max,s.cur+n);}
  }
+
+
+
+
+
+
+
+
+
+
+
+
  const label='派遣'+u.name+'前往（'+dest.q+'，'+dest.r+'），需'+days+'日';
  return {p,mem,dist,days,label};
 }
@@ -3662,7 +3738,7 @@ function cancelMarch(){
 function mapChoice(){renderHexInspector();drawMap();}
 function routeControl(q,r){
  const u=marchUnit(),info=marchInfo(u,{q,r});
- if(!info)return '';
+if(!info)return runningRoute(u)&&u.travel.q===q&&u.travel.r===r?'<button onclick="cancelMarch()">取消行军</button>':'';
  if(runningRoute(u)&&u.travel.q===q&&u.travel.r===r)return '<button onclick="cancelMarch()">取消行军 · 还需约 '+info.days+' 日</button>';
  return '<button class="btn-primary" onclick="issueMarch(marchUnit(),'+q+','+r+')">'+esc(info.label)+'</button>';
 }
@@ -3930,7 +4006,7 @@ async function squadDaily(sq) {
     for (var ri = 0; ri < mem.length; ri++) {
       var rm = mem[ri];
       if (rm.q === wrapCoord(sq.rally.q) && rm.r === wrapCoord(sq.rally.r)) continue;
-      if(totalLeaves(rm).cur<=0){regenLeaves(rm,leafRegenRate(rm));continue;}
+      if(exhausted([rm])){regenLeaves(rm,leafRegenRate(rm));continue;}
       await moveUnit(rm, sq.rally.q, sq.rally.r, calcCharSpeed(rm));
     }
     mem=squadMembers(sq);if(!mem.length)return;
@@ -3953,7 +4029,21 @@ async function squadDaily(sq) {
 
 }
 
-/* 16 · 日结与灾厄 */
+async function siege(enemy,isBoss){
+ const defenders=combatUnits(0,0),power=isBoss?calcTotalCP(enemy):enemy.power;
+ if(defenders.length){const res=await resolveCombatByAI(defenders[randInt(0,defenders.length-1)],enemy,isBoss);
+ if(['kill','monster_flee','stalemate'].includes(res))return;}
+ if(!Number.isFinite(power)||power<0)throw Error('战力数据异常');
+ const dmg=+Math.max(1,power*.45).toFixed(2);G.mother.hp=Math.max(0,+(G.mother.hp-dmg).toFixed(2));
+ addLog(' 【袭城】「'+enemy.name+'」撞碎在圣树根须上，圣树耐久 -'+fmt(dmg)+'。','danger');
+ if(isBoss)G.bosses=G.bosses.filter(b=>b!==enemy);else delete G.monsters[hexKey(enemy.q,enemy.r)];
+          if (G.mother.hp <= 0) {
+            G.gameOver = true;
+            document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
+            document.getElementById("endContent").innerHTML = "<p>第 " + G.day + " 天，袭城的怪物啃断了圣树最后一条主根。本局累计消耗 " + G.tokenStats.total.toLocaleString() + " Tokens。</p>";
+            openModal("endModal");
+          }
+}
 async function advanceDay() {
   if (!G || G.gameOver || isBusy) return;
   if (!canAdvance()) {
@@ -3970,6 +4060,7 @@ async function advanceDay() {
   }
   saveGame(false);
   turnSnapshot=JSON.stringify(G);
+foughtToday=new WeakSet();
   setBusy(true,"正在整理第 "+(G.day+1)+" 天的记录……");
 
   try {
@@ -4056,9 +4147,10 @@ async function advanceDay() {
         }
         p.daysLeft = Math.max(0, p.daysLeft - 1);
         if (!p.hidden) p.hidden = {};
+ if(p.grade==='N'){c.toxinLoss=+((c.toxinLoss||0)+toxin(p)).toFixed(4);if(!checkUsurpationAndStability(c))continue;}else{
         let hdBase = Number(p.hidden.daily_height_delta);
         if (!isFinite(hdBase) || hdBase === 0) {
-          hdBase = ({ UR: 4.0, SSR: 2.5, SR: 1.4, R: 0.45, N: -0.8 })[p.grade];
+          hdBase = ({ UR: 4.0, SSR: 2.5, SR: 1.4, R: 0.45 })[p.grade];
           if (!isFinite(hdBase)) hdBase = 1.0;
           p.hidden.daily_height_delta = hdBase;
         }
@@ -4069,6 +4161,7 @@ async function advanceDay() {
         if (c.activePotion===p&&p.daysUsed % 5 === 0) {
           await triggerAIPotionMutation(c, p, false);
         }
+}
         if (c.activePotion===p&&p.daysLeft <= 0) {
           closeCourse(c,p,'exhausted');
           c.activePotion = null;
@@ -4098,6 +4191,8 @@ async function advanceDay() {
       { try { await maybeSproutNatural(c); } catch (e) {} }
       if (!checkUsurpationAndStability(c)) continue;
 
+    }
+    for(const c of charSnap){if(!G.chars.includes(c))continue;
       const squad=getSquadOf(c);
       if(squad){
         if(!actedSquads.has(squad.id)&&squad.leaderId===c.id){
@@ -4116,7 +4211,9 @@ async function advanceDay() {
     for (const mk of mKeys) {
       const m = G.monsters[mk];
       if (!m) continue;
-      if (m.raid) continue; // 袭城中的怪物只朝城邦走
+if(foughtToday.has(m))continue;
+const here=combatUnits(m.q,m.r)[0];if(here&&(m.q||m.r)){await resolveCombatByAI(here,m,false);continue;}
+if(m.raid)continue;
       const mVis = Math.max(0, Number(m.vision) || 0);
 
       const wanderOne = () => {
@@ -4192,20 +4289,20 @@ async function advanceDay() {
     const clashKeys = Object.keys(G.monsters);
     for (const ck of clashKeys) {
       const cm = G.monsters[ck];
-      if (!cm) continue;
+if(!cm||foughtToday.has(cm))continue;
       const victims=combatUnits(cm.q,cm.r);
-      for (const v of victims) {
-        if (!G.monsters[ck]) break;
+if(victims.length)await resolveCombatByAI(victims[0],cm,false);
 
-        await resolveCombatByAI(v, cm, false);
-      }
+
+
+
     }
 
     // 4.6 怪物袭城：靠近圣树的怪物有概率循着根系气味直扑 (0, 0)
     const raidKeys = [];
     for (const rk in G.monsters) {
       const rm = G.monsters[rk];
-      if (!rm) continue;
+if(!rm||foughtToday.has(rm))continue;
       const rd = torusHexDist(rm.q, rm.r, 0, 0);
       if (!rm.raid && rd <= 30 && Math.random() < 0.025) {
         rm.raid = true;
@@ -4215,29 +4312,29 @@ async function advanceDay() {
     }
     for (const rk of raidKeys) {
       const rm = G.monsters[rk];
-      if (!rm) continue;
+if(!rm||foughtToday.has(rm))continue;
       const st = (rm.q === 0 && rm.r === 0) ? { q: 0, r: 0 } : stepToroidalToward(rm.q, rm.r, 0, 0, false);
       if (st.q === 0 && st.r === 0) {
-      const defenders=combatUnits(0,0);
-        let repelled = false;
-        if (defenders.length) {
-          const res = await resolveCombatByAI(defenders[randInt(0, defenders.length - 1)], rm, false);
-          repelled = (res === "kill" || res === "monster_flee");
-        }
-        if (!repelled) {
-          const dmg = Number(Math.max(1, rm.power * 0.45).toFixed(2));
-          G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
-          addLog(" 【袭城】「" + rm.name + "」撞碎在圣树根须上，圣树耐久 -" + fmt(dmg) + "。", "danger");
-          if (G.mother.hp <= 0) {
-            G.gameOver = true;
-            document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
-            document.getElementById("endContent").innerHTML = "<p>第 " + G.day + " 天，袭城的怪物啃断了圣树最后一条主根。本局累计消耗 " + G.tokenStats.total.toLocaleString() + " Tokens。</p>";
-            openModal("endModal");
-          }
-        } else {
-          addLog(" 驻守城邦的超凡者击退了袭城的「" + rm.name + "」。", "good");
-        }
-        delete G.monsters[rk];
+await siege(rm,false);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         continue;
       }
       const sk = st.q + "," + st.r;
@@ -4245,6 +4342,7 @@ async function advanceDay() {
         delete G.monsters[rk];
         rm.q = st.q; rm.r = st.r;
         G.monsters[sk] = rm;
+const v=combatUnits(st.q,st.r)[0];if(v)await resolveCombatByAI(v,rm,false);
       }
     }
 
@@ -4253,8 +4351,9 @@ async function advanceDay() {
     // 5. 失控灾厄 Boss 游走与攻城 AI
     const bossSnap = [...G.bosses];
     for (const bs of bossSnap) {
-      if (!G.bosses.find(x => x.id === bs.id)) continue;
+if(!G.bosses.includes(bs)||foughtToday.has(bs))continue;
       for (const b of bs.branches) b.leaves = Math.min(b.maxLeaves, b.leaves + 8);
+const here=combatUnits(bs.q,bs.r)[0];if(here){if(!bs.q&&!bs.r)await siege(bs,true);else await resolveCombatByAI(here,bs,true);continue;}
 
       let target = { q: 0, r: 0 };
       if (Math.random() < 0.60 && G.chars.length > 0) {
@@ -4268,34 +4367,35 @@ async function advanceDay() {
       bs.q = step.q;
       bs.r = step.r;
 
-      if (bs.q === 0 && bs.r === 0) {
-        addLog(` 【城邦警报】失控灾厄「${bs.name}」循着圣树根系感应杀入了中心城邦 (0, 0)。`, "danger");
-      const defenders=combatUnits(0,0);
-        let killed = false;
-        for (const def of defenders) {
-          const res = await resolveCombatByAI(def, bs, true);
-          if (res === "kill") { killed = true; break; }
-        }
-        if (!killed && G.bosses.find(x => x.id === bs.id)) {
-          const dmg = Number((bs.trunk.height * 2.2 + 40).toFixed(2));
-          G.mother.hp = Math.max(0, Number((G.mother.hp - dmg).toFixed(2)));
-          addLog(` 城邦防线失守！圣树遭受「${bs.name}」重创（-${fmt(dmg)} 耐久）。`, "danger");
-          if (G.mother.hp <= 0) {
-            G.gameOver = true;
-            document.getElementById("endTitle").textContent = "◇ 圣树枯朽 · 城邦覆灭";
-            document.getElementById("endContent").innerHTML = `<p>在第 ${G.day} 天，失控灾厄「${esc(bs.name)}」彻底摧毁了位于 (0, 0) 的城邦圣树。本局累计消耗 ${G.tokenStats.total.toLocaleString()} Tokens。</p>`;
-            openModal("endModal");
-            break;
-          }
-        }
-        continue;
-      }
+if(!bs.q&&!bs.r){await siege(bs,true);if(G.gameOver)break;continue;}
+ const v=combatUnits(bs.q,bs.r)[0];if(v)await resolveCombatByAI(v,bs,true);
 
-      const victims=combatUnits(bs.q,bs.r);
-      for (const v of victims) {
-        if (!G.bosses.find(x => x.id === bs.id)) break;
-        await resolveCombatByAI(v, bs, true);
-      }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
     for(const person of [...G.chars]){if(checkUsurpationAndStability(person,true)){checkLowStability(person);loseMastery(person);}}
@@ -4311,7 +4411,7 @@ async function advanceDay() {
     renderAll();
     renderMiniMap();
   }catch(e){
-    if(turnSnapshot){G=JSON.parse(turnSnapshot);turnSnapshot=null;rebuildVision();renderAll();renderMiniMap();alert('本日结算未完成，已恢复至上一回合。'+e.message);}
+    if(turnSnapshot){const tokens=G.tokenStats;G=JSON.parse(turnSnapshot);G.tokenStats=tokens;turnSnapshot=null;foughtToday=new WeakSet();closeModal("endModal");atlasInit();rebuildVision();saveGame(false);renderAll();renderMiniMap();alert('本日结算未完成，已恢复至上一回合。'+e.message);}
     else alert('结算后刷新失败。'+e.message);
   } finally {
     setBusy(false);
@@ -5210,7 +5310,7 @@ function renderMapRoster() {
                  : ('◇ ' + c.name + ' · 行动力 ' + unitAP(c) + ' · 视野 ' + calcCharVision(c) + ' 格');
   const route=(sq||c).travel;
   const onRoad=runningRoute(sq||c)&&!(sq&&sq.pending)&&!(c&&c.squadId);
-  if(onRoad){const eta=marchInfo(sq||c,route);label+=' · 行军至（'+route.q+'，'+route.r+'） · 约剩 '+(eta?.days||0)+' 日';}
+  if(onRoad){const eta=marchInfo(sq||c,route);label+=' · 行军至（'+route.q+'，'+route.r+'） · 约剩 '+(eta?.days||'—')+' 日';}
   qk.innerHTML = '<div class="q-line">' + esc(label) + '</div><div class="q-btns">' +
     orderButtons(mode,!!sq?.pending) +
 
@@ -5239,7 +5339,7 @@ function saveWarning(kind,e){
   document.getElementById('saveAlertText').textContent=kind+'失败，请检查浏览器存储权限或可用空间。'+(e?.message||'');el.hidden=false;
 }
 
-function setSlots(o){try{localStorage.setItem(SAVE_SLOTS_KEY,JSON.stringify(o));return true;}catch(e){saveWarning('写入存档',e);return false;}}
+function setSlots(o){try{const data=JSON.stringify(o);localStorage.setItem(SAVE_SLOTS_KEY,data);if(localStorage.getItem(SAVE_SLOTS_KEY)!==data)throw Error("存档校验失败");return true;}catch(e){saveWarning('写入存档',e);return false;}}
 const backupEl=id=>document.getElementById(id);
 let backupName='';
 function backupNote(msg){backupEl('backupStatus').textContent=msg;}
@@ -5317,17 +5417,21 @@ function renderSaveSlots() {
   }
   document.getElementById("saveBody").innerHTML = html;
 }
-async function saveToSlot(i) {
+let slotQueue=Promise.resolve();
+function slotTask(fn){slotQueue=slotQueue.then(fn).catch(e=>saveWarning('操作存档',e));return slotQueue;}
+function saveToSlot(i){
   if(!G||isBusy)return;
-  var slots = getSlots();
+const world=G;let entry;try{entry={day:G.day,ts:Date.now(),data:JSON.stringify(G)}}catch(e){saveWarning('生成存档',e);return;}
+return slotTask(async()=>{const slots=getSlots();
   if(!slots)return;
-  try{slots[i]={day:G.day,ts:Date.now(),data:JSON.stringify(G)};}catch(e){saveWarning('生成存档',e);return;}
+slots[i]=entry;
   if(vault?!(await persistSlots(slots)):!setSlots(slots))return;
 
   renderSaveSlots();
-  addLog(" 已将当前纪元写入存档 " + i + "（第 " + G.day + " 天）。", "good");
+if(world===G)addLog(' 已将当前纪元写入存档 '+i+'（第 '+entry.day+' 天）。','good');
+});
 }
-function loadFromSlot(i) {
+function loadFromSlot(i){return slotTask(async()=>{
   var slots = getSlots();
   if(isBusy||!slots||!slots[i])return;
   try {
@@ -5337,8 +5441,8 @@ function loadFromSlot(i) {
     closeModal("saveModal");
     addLog(" 已读取存档 " + i + "（第 " + G.day + " 天）。", "good");
   } catch (e) { alert("读取失败：" + e.message); }
-}
-async function deleteSlot(i){const slots=getSlots();if(!slots||isBusy)return;delete slots[i];if(vault?await persistSlots(slots):setSlots(slots))renderSaveSlots();}
+});}
+function deleteSlot(i){if(isBusy)return;return slotTask(async()=>{const slots=getSlots();if(!slots)return;delete slots[i];if(await persistSlots(slots))renderSaveSlots();});}
 
 function saveGame(notify=false){
   if(!G||turnSnapshot)return false;
