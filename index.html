@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -328,6 +328,7 @@
 .mr-chip.active{border-color:var(--accent-tree);background:#193328;color:#fff;box-shadow:0 0 0 1px var(--accent-tree) inset}
 .mr-chip .mr-ic{font-size:12px}
 
+.mr-chip.mr-emblem{gap:6px;padding:3px 9px}.mr-squad-name{font-size:12px;max-width:112px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mr-emblem-ic{font-size:22px;line-height:1;display:inline-block}
 .mr-chip.mr-emblem{padding:2px 9px}
 
@@ -796,7 +797,7 @@ function repairSquads(){
   const living=new Map(G.chars.map(c=>[c.id,c])), assigned=new Set();
   G.squads=(G.squads||[]).filter(s=>{
     s.members=(s.members||[]).filter(id=>{if(!living.has(id)||assigned.has(id))return false;assigned.add(id);living.get(id).squadId=s.id;return true});
-if(s.members.length<2){if(s.members.length){const m=living.get(s.members[0]);releaseSolo53(s,m);assigned.delete(m.id)}return false}
+if(s.members.length<2){if(s.members.length){const m=living.get(s.members[0]);releaseSolo53(s,m);assigned.delete(m.id)}s._disbanded53=true;return false}
     if(!s.members.includes(s.leaderId))s.leaderId=s.members[0];
     if(s.pending&&!s.rally)s.pending=false;
     const leader=living.get(s.leaderId);
@@ -1178,9 +1179,9 @@ function fitsGrade(g,n){
   return g==='SR'?arcane.test(n):g==='R'&&n.length<=5&&!arcane.test(n);
 }
 function properPotionName(g,raw,ingredients){let n=cleanNoBracket(raw);if(fitsGrade(g,n))return n;let a=plainRx[g],i=atlasHash(G.day,G.mother.potions.length,ingredients.join('').length)%a.length;return a.slice(i).concat(a.slice(0,i)).find(x=>!G.mother.potions.some(p=>p.name===x))||a[i]}
-const proseGuide=`西方黑暗奇幻与宇宙恐怖。用自然中文写出可信的圣城档案、物种记录或战报。超凡者均用中国正式姓名，绝不用外文译名、代号、职业绰号。圣树是受保护的结果植物，只有赐果、播种与自身受损时可有含混反应。世界、星象、能力与胜负不归它支配。天赋树是记录精神状态的抽象结构，叙事严禁使用主干、枝条、花朵、叶片、扎根、SAN等属性术语，改用能力名、力量和实际动作，真实植物除外。只有共同战斗后研究能领悟γ。以一两项鲜明实物、观察矛盾、异常器官或不合人类常识的习性制造不安。允许留白。避免东方民俗、玄幻、翻译腔、助手口吻、空泛的不可名状、古老而神秘、仿佛、有生命般、不是而是、真正可怕的是、闭环、完美契合、无限潜力、系统、AI、程序。名称简短，像当地人沿用的俗名，避免“仍在…的…”句子式命名和名词堆叠。正文以完整的一段为主，长文只在时间地点变化时换段，句末有标点，严禁中途截断、逐句分段或每段强行反转。数值和事实以输入为准。`;
-const writingTasks={world:'仅生成五种互异标本。',beast:'博物志。猎人俗称、种属或传统专名，常用2至6字。标本名须有鲜明的秘仪、巫术或异常解剖意象，不能只用普通器官名。每件标本必须是该生物身上可摘取的器官、可剥取的异质组织或佩带物；说明取自何处和具体异常物性。',seed:'守仪人笔录。精神土壤只写当下心理，仪式只写操作流程，遵守下列仪轨约束。能力写清生效条件。扎根源头必须为完全原创的宇宙异域，严禁借用现成神话的地点与实体。',battle:'远征战报。按结果写一段，弱敌一句，险胜写具体克制。只用提供的能力，禁用失效技法、虚构伤亡和资源数值，不提前指定谁阵亡。',study:'能力鉴定笔记。只写共同战斗后研究得到的新运用，不重复原能力。',alchemy:'炼金师的试验记录。描述可见的变化，不编造额外数值和功效。',ability:'博物学院能力档案。只写现在能做的事。',geo:'勘察日志，事实与传闻分开，禁止奖励和全知结论。'};
-const abilityStyle='能力名不得是物品名或以枝、条、藤、蔓、根结尾；不写外形、生长或未来趋势，不用括号。位置和类型由程序指定。花朵和极限能力只描述目标、作用及效果，不写施术代价、反噬或使用后的副作用。';
+const proseGuide='用自然中文书写，像真实的人在记录、讲述或整理档案。具体、克制、句式有变化，避免固定开头、机械列举、重复转折、空泛总结、模板套话、助手口吻和过度工整的AI腔。依据事实，不添加无依据内容。';
+const writingTasks={world:'生成五件互不重复、确实可从对应异类取得的素材。',beast:'写当地人使用的物种俗名、外观习性、真实取材部位和异常性质。',seed:'简洁记录心理和仪式步骤；源头是与核心能力相关的原创高阶异域，禁止现有神话地点与神名。',battle:'依据裁定结果写实际交锋，不虚构伤亡、技能、资源或结局。',study:'记录共同战斗后发现的一种新能力用法。',alchemy:'写可观察的材料变化和药性，不增加数值或功效。',ability:'像档案一样写能力当前能做什么。',geo:'写可观察的布局、异常规律、周边影响和历史证据。'};
+const abilityStyle='只写名称和实际效果；位置与类型由程序指定，不写施术代价或副作用。';
 const fieldRules={rootSource:'原创高阶异域名称，禁用现有作品、神话的地名和神名',rootDescription:'完整原创的高阶异域，与核心能力同源，不得使用已有神话地名、神名及其变体。',soil:'一种性格配一项行为证据，不堆近义词',ritual:'只写秘仪的操作、次序、禁忌和终止动作。不得讲述缘起、果实、人物经历或事后结果',trunkDesc:'从作用和条件写起，不复述姓名或技能名',branchDesc:'比核心能力新增对象、条件、用途或限制，不能只是转述',flowerDesc:'只写能力的目标、范围与实际效果，不加代价、反噬或使用后果',matDesc:'补充器官物性和取材方式，不复述物品名',recipe:'仅写材料与成药物性',usage:'仅写施用注意事项',pharmacopoeia:'写既往案例或出处，勿重复用法配方',battleNarrative:'只写具体交锋和关键动作，不报技能清单，不复述标题的胜负、撤离或死亡',description:'写空间与实地观察',anomaly:'仅写异常规律',environment:'写周边生态受到的影响',historyHint:'只给历史证据'};
 const themes=['低语','凝视','倒影','影子','钟声','遗忘','祷文','地下','教堂','手稿','失踪','梦境','呼吸','眼球','仪式','祭坛','星历','尸体','解剖','观测'];
 function summaryOf(t){return [...new Set(themes.filter(w=>t.includes(w)))].join('、')}
@@ -1281,55 +1282,55 @@ function __terrainRaw(q, r) {
 }
 
 const priorEra=`人类曾拥有一个空前繁盛的时代。
-
 他们以钢铁与混凝土筑起直插云霄的城，教道路横穿荒原，令桥梁飞架于江河与海峡之上。列车昼夜不息地往返于大陆两端，数以万计的飞行器掠过云层，环绕星球的卫星将遥远彼岸的声音与影像送进千家万户。
-
 那时的人们预知风暴的来临，窥见数十亿年前诞生的星辰，甚至改写构成生命的遗传密码。他们早已习惯了灯火长明的夜晚，习惯了笃信：世间的一切，终有一日都将得到解释。
-
 直到黑潮降临。
-
 最早的异常记录出自一座滨海城市。凌晨四时十七分，海岸监测站发现近海水域出现大片的黑色沉积物。当地政府将之定性为一场严重的工业污染事故，随即封锁了附近的港口与海滩。
-
 三天之后，负责清理污染物的那批人，尽数失踪。
-
 随后，远隔海岸数千公里的内陆腹地，出现了同样的黑色物质。它们自地下水井中涌出，沿着河床向上游蔓延，渗入土壤、岩层与建筑物的每一道缝隙。无人说得清它们从何而来，世间更无任何手段能将它们彻底清除。
-
 人们将这场灾难称作黑潮。
-
 被黑潮浸染的生命，开始发生无可解释的异变。森林里的树木一夜之间长出类乎血肉的组织，失踪的牲畜以全然陌生的形态回到村庄。越来越多从未见诸任何记录的生物，自黑暗中涌现。它们有的还保留着原物种的轮廓，有的仿佛自诞生之初便不属于这个世界。
-
 黑潮仍在扩散。
-
 最先陷落的是沿海城市，继而是工业区、交通枢纽与人口稠密的内陆都市。大规模的疏散持续了数月，通往安全区的公路被抛锚的车辆塞得水泄不通。医院不再收治伤员，发电设施接连瘫痪，最后一批仍在运转的卫星，也陆续失去了地面的回应。
-
 某一天，幸存者照例打开收音机，所有频段再没有传出人类的声音。
-
 旧纪元最后一份联合观测报告，止于那个冬天。
-
 此后究竟又过去多少年，已无人能够说清。
-
 幸存的人类离开了被黑潮吞没的故土。他们穿过藤蔓覆满的高架道路，在废弃的车站与倾塌的村舍间搜寻食物，沿着残存的铁路，向尚未被黑暗笼罩的远方迁徙。那支曾经多达数万人的逃亡队伍，在漫长的跋涉中一天天缩减，最终只剩下数百人。
-
 他们一度以为，世上已不存在真正安全的地方。
-
 直到某一天，探路的人在远方的群山之间，望见了一缕金色的光。
-
 幸存者循着那缕光芒翻过群山，在平原的中央，发现了一棵巨大的黄金圣树。它的枝叶散发着柔和的金辉，树冠之下，悬挂着两枚金色的果实。
-
 一名幸存者壮起胆子走到树下，伸手触碰了其中一枚果实。
-
 指尖与果实相触的刹那，那枚果实化作一道金光，没入他的体内。
-
 随后，潮水般的禁忌知识涌入他的脑海。
-
 在同伴的帮助下，他依照这些知识完成了一场邪异的仪式，成为第一名超凡者。人类终于重新握住了建立文明的力量。
-
 幸存者围着黄金圣树，建起了一座城市。
-
 他们将它命名为——
-
-圣城。`;
-const eraBrief='旧纪元是毁于全球黑潮和异变怪物的现代文明。幸存者触碰黄金圣树的果实，让它化光入体，依禁忌知识完成邪性仪式，成为超凡者。圣城围绕圣树建立。其余聚落均为旧纪元废墟。';
+**圣城**。`;
+const eraBrief=`人类曾拥有一个空前繁盛的时代。
+他们以钢铁与混凝土筑起直插云霄的城，教道路横穿荒原，令桥梁飞架于江河与海峡之上。列车昼夜不息地往返于大陆两端，数以万计的飞行器掠过云层，环绕星球的卫星将遥远彼岸的声音与影像送进千家万户。
+那时的人们预知风暴的来临，窥见数十亿年前诞生的星辰，甚至改写构成生命的遗传密码。他们早已习惯了灯火长明的夜晚，习惯了笃信：世间的一切，终有一日都将得到解释。
+直到黑潮降临。
+最早的异常记录出自一座滨海城市。凌晨四时十七分，海岸监测站发现近海水域出现大片的黑色沉积物。当地政府将之定性为一场严重的工业污染事故，随即封锁了附近的港口与海滩。
+三天之后，负责清理污染物的那批人，尽数失踪。
+随后，远隔海岸数千公里的内陆腹地，出现了同样的黑色物质。它们自地下水井中涌出，沿着河床向上游蔓延，渗入土壤、岩层与建筑物的每一道缝隙。无人说得清它们从何而来，世间更无任何手段能将它们彻底清除。
+人们将这场灾难称作黑潮。
+被黑潮浸染的生命，开始发生无可解释的异变。森林里的树木一夜之间长出类乎血肉的组织，失踪的牲畜以全然陌生的形态回到村庄。越来越多从未见诸任何记录的生物，自黑暗中涌现。它们有的还保留着原物种的轮廓，有的仿佛自诞生之初便不属于这个世界。
+黑潮仍在扩散。
+最先陷落的是沿海城市，继而是工业区、交通枢纽与人口稠密的内陆都市。大规模的疏散持续了数月，通往安全区的公路被抛锚的车辆塞得水泄不通。医院不再收治伤员，发电设施接连瘫痪，最后一批仍在运转的卫星，也陆续失去了地面的回应。
+某一天，幸存者照例打开收音机，所有频段再没有传出人类的声音。
+旧纪元最后一份联合观测报告，止于那个冬天。
+此后究竟又过去多少年，已无人能够说清。
+幸存的人类离开了被黑潮吞没的故土。他们穿过藤蔓覆满的高架道路，在废弃的车站与倾塌的村舍间搜寻食物，沿着残存的铁路，向尚未被黑暗笼罩的远方迁徙。那支曾经多达数万人的逃亡队伍，在漫长的跋涉中一天天缩减，最终只剩下数百人。
+他们一度以为，世上已不存在真正安全的地方。
+直到某一天，探路的人在远方的群山之间，望见了一缕金色的光。
+幸存者循着那缕光芒翻过群山，在平原的中央，发现了一棵巨大的黄金圣树。它的枝叶散发着柔和的金辉，树冠之下，悬挂着两枚金色的果实。
+一名幸存者壮起胆子走到树下，伸手触碰了其中一枚果实。
+指尖与果实相触的刹那，那枚果实化作一道金光，没入他的体内。
+随后，潮水般的禁忌知识涌入他的脑海。
+在同伴的帮助下，他依照这些知识完成了一场邪异的仪式，成为第一名超凡者。人类终于重新握住了建立文明的力量。
+幸存者围着黄金圣树，建起了一座城市。
+他们将它命名为——
+**圣城**。`;
 function place(q,r){return !Number(q)&&!Number(r)?'圣城':'（'+q+'，'+r+'）'}
 const landKeys='ocean coast grassland plains forest desert tundra snow mountain metropolis town village road airport industrial harbor'.split(' '),landNames='深海 浅海 草原 平原 森林 荒漠 冻土 冰原 山脉 都市 小镇 乡村 道路 机场 工业区 港口'.split(' '),omens='血肉增生 白骨沉积 晶化 菌丝寄生 瘴雾弥漫 永燃 灰化 镜像 空间折叠 时间停滞 重力失序 灵体滞留 光蚀 机械活化 眼眸繁殖 活体根须'.split(' ');
 const landTitles=`深渊胃囊 鲸神葬场 蓝晶王座 孢海母巢 无息之渊 海底炼狱 沉烬之海 第二片天空 无底回廊 凝固洋流 悬海深井 溺亡者归宿 无星之渊 沉机墓海 沉睡者的凝视 世界根底
@@ -1378,9 +1379,9 @@ function omenZone(q,r){const i=Math.floor((q+1000)*157/2001),j=Math.floor((r+100
  return found}
 function getBiomeInfo(q,r){groundReset();q=wrapCoord(q);r=wrapCoord(r);const k=q*2048+r;if(landCache.has(k))return landCache.get(k);if(!q&&!r)return {key:'sanctuary',name:'圣城',fill:'#1e4a35',desc:'黄金圣树扎根于城市中央。幸存者围绕它修筑了城墙与住所，温暖的金色光芒笼罩着街道。'};
  const ground=natural(q,r),e=dryGround(ground)&&!oldGround.has(hexKey(q,r))?estate(q,r):null,i=e?.t??landKeys.indexOf(ground==='jungle'?'forest':ground),key=landKeys[i],h=atlasHash(q,r,envSeed+123),oldRift=oldGround.has(hexKey(q,r))&&torusHexDist(q,r)>2&&!['ocean','coast'].includes(ground)&&torusFBM(q,r,11.5,envSeed+99)>.79,om=oldRift?8:(i>=9&&atlasHash(q>>2,r>>2,envSeed)%10===0?([9,13][(q>>2)%2?0:1]):omenZone(q,r)),name=landTitles[i][om],intensity=h%100<45?1:h%100<80?2:h%100<95?3:4;
- return rememberLand(landCache,k,{key,ground,base:landNames[i],om,odd:omens[om],intensity,name,dir:e?.dir,fill:inkMix(i>=9?'#'+estateColors[i-9]:DEFAULT_PALETTE[key].fill,stain[om],.09*intensity),desc:specialScenes[name]||surfaces[i]+'间，'+traces[om]+'。'})}
+ return rememberLand(landCache,k,{key,ground,base:landNames[i],om,odd:omens[om],intensity,name,dir:e?.dir,fill:inkMix(i>=9?'#'+estateColors[i-9]:DEFAULT_PALETTE[key].fill,stain[om],.09*intensity),desc:specialScenes[name]||surfaces[i]+'。'+({血肉增生:'肉质血管沿地表缝隙舒张，深处传来沉闷搏动',白骨沉积:'巨大肋骨刺穿地层，灰白碎屑积在骨缝间',晶化:'透明晶簇沿地表裂隙生长，将周围景象折进棱面',菌丝寄生:'夜光菌丝缠过地表凹陷，孢子随阴影起伏',瘴雾弥漫:'黄绿色雾粒贴着低处游移，缓慢聚向活物',永燃:'无燃料火焰沿地表燃烧，火光没有暖意',灰化:'地表外壳轻触便化为细灰',镜像:'地面倒影在无人经过时仍自行移动',空间折叠:'远处路径重叠，近处地貌轮廓断开',时间停滞:'飞散物与尘埃停在灾变发生的瞬间',重力失序:'碎石悬在地表投影上方',灵体滞留:'苍白身影反复走过同一路径',光蚀:'阳光接近边缘便消失，影子向外延伸',机械活化:'锈铁抽出铜线，断电机器重新运转',眼眸繁殖:'成排瞳孔从孔隙中睁开并循声转动',活体根须:'异质根须绞紧地表与周围物体'})[omens[om]]||traces[om]+'。'})}
 function getTerrainKeyAt(q,r){return getBiomeInfo(q,r).key}
-function landscape(q,r){const b=getBiomeInfo(q,r);return b.base?b.name+'（'+b.base+'·'+b.odd+'）':b.name}
+function landscape(q,r){const b=getBiomeInfo(q,r);return b.base?b.name+'（'+b.base+'）':b.name}
 
 
 
@@ -1504,18 +1505,9 @@ const abyssSites=[
 const knownRealm=/阿布霍斯|诺登斯|多维普拉|伊斯种族|拉莱耶|印斯茅斯|冷原|撒托古亚|哈斯塔|奈亚拉托提普|无名之城|黑星湖|哈利湖|卡寇沙|卡尔科萨|达贡|萨纳斯|阿卡姆|米斯卡托尼克|Ulthar|Kuranes|Hali|lengplateau|plateauofleng|Sarnath|Rlyeh|kadath|innsmouth|arkham|miskatonic|lengmonastery|伊斯遗迹|伊斯城|大衮|疯狂山脉|塞雷尼亚|伊斯伟大种族|乌撒|幻梦之境|海德拉|撒达赫格拉|纳斯之谷|dunwich|shubniggurath|celep[h]?ais|pnakotus|yhoundeh|atlachnacha|nyogtha|tsathoggua|黄衣之主|拉耶|匍匐之混沌|卡尔克萨|冷之高原|塞勒菲斯|幻梦之地|乌撒城|Kadath|Carcosa|克苏鲁|克苏路|克苏露|拉[莱雷赖]耶|拉莱[叶耶]|阿撒托斯|阿萨托斯|阿撒索斯|奈亚|奈雅拉|尼亚拉|犹格|尤格|优格|索托斯|索托[斯思]|莎布|纱布尼|尼古拉丝|黑山羊|卡达斯|卡达思|幻梦境|梦幻境|伊斯[族人]|伊斯之|深潜者|尤格斯|诺弗刻|伊波兹特尔|克苏加|纳克特|伦格|兰格高原|萨尔纳斯|卡达什|伟大种族|普纳科|皮纳科|夏盖|尼约格|奈克特|恩凯|恩盖|黄衣之王|卡寇萨|印茅斯|印斯口|米斯卡托|密斯卡托|敦威治|伊格|诺德斯|阿布霍|兰多夫|伦道夫|廷达洛斯|修格斯|米戈|拜亚基|伊塔库亚|克图格亚|撒托古阿|格赫罗斯|阿撒托|外神之庭|rlyeh|cthulhu|azathoth|yogso|nyarlath|carcosa|hastur|dagon|niggurath|shoggoth|yuggoth|dreamlands/i;
 function foreignMyth(v){return knownRealm.test(String(v??'').normalize('NFKC').replace(/[^\p{L}]/gu,''))}
 function domain53(c){const k=(c.trunk?.name||'')+' '+(c.trunk?.desc||'');return abyssSites.find(s=>s[0].test(c.trunk?.name||''))||abyssSites.find(s=>s[0].test(k))}
-function source53(c,used){const r=c.root??={},slot=domain53(c),id=starHash(c,'realm'),h=atlasHash(id,752,13),bank=slot||abyssSites[11];let n=String(r.source||'').trim(),d=String(r.description||'').trim(),t=String(r.cost||'');const original={source:n,description:d,cost:t};const save=()=>{r.before53??=original};
- if(!d&&n.length>26){save();const p=n.split(/[：。；，]/);if(p.length>1){d=p.slice(1).join('，');n=p[0]}}
- const duplicate=used.has(n),bad=foreignMyth(n+d+t)||/旧日支配者|外神|神话中|现有作品/.test(n+d)||/^(?:一座|一个)?(?:废弃|地下|古老的)?(?:医院|实验室|村庄|观测站|教堂|遗迹|图书馆|都市|小镇)$/.test(n)||/黄金圣树|黑潮本身|神秘的地方|未知领域/.test(n)||n.length<5||n.length>30||!/[庭海殿台塔宫库渊廊环城界坛井星墓窟巢宇堂域阙园洞崖境阶峰陵室河原阁谷门岸垣炉座冢场床岛池轴厅席所院馆层港舰狱桥笼堡墟穴]/.test(n)||!/(神|古老|原初|星|宇宙|万界|诸界|界外|异维|异域|彼界|亿万|虚空|无垠|诸天|世界之外|不可名状|现实之外)/.test(n+d);
- if(bad||duplicate){save();const names=[bank[1],bank[4],bank[5]];let pick=names.find(x=>!used.has(x));let j=0;while(!pick||used.has(pick)){pick=names[(h+j)%3]+'·'+['沉降','逆悬','无钟','空相','黯潮','裂辉','失重','无弦','悬光','暮蚀'][j%10]+['内廷','圣座','星室','断廊','祷坛','禁门','回殿','环阶','天井','穹阁'][Math.floor(j/10)%10]+(j>=100?'第'+j+'层':'');j++}n=pick;d=bank[2];if(!t||foreignMyth(t))t=bank[3]}
- if(!d||d.length<20){save();d=slot?bank[2]:'这处异域位于层层星穹之外。栖居其间的古老意志将法则刻在空间的内侧，遥远的回声经由精神根系传入此世。'}
- const skill=String(c.trunk?.name||'').slice(0,16);if((bad||duplicate||!r.description||(!r.realm53&&slot&&!slot[0].test(d)))&&skill&&!foreignMyth(skill)&&!d.includes(skill))d+='「'+skill+'」正是这一法则在现世的投影。';
- r.realm53=true;r.source=n;r.description=d;r.cost=t||bank[3];used.add(n)}
-function onlyEffects(v){const src=String(v||'').trim().replace(/(?:【|\[)(?:使用)?(?:代价|反噬|副作用)(?:】|\])[^。！？]*(?:。|$)/g,'').replace(/(?:，|；|,|;)?(?:作为代价|代价是|代价为|其代价为|使用代价[:：]|副作用[:：]|但需付出|但代价是|其代价是)[^。！？]*(?:。|$)/g,(m,i,s)=>i&&!/[。！？]/.test(s[i-1])?'。':'');let out='';
- const cost=/^(?:但|且|而|随后|同时|不过|作为交换|作为代价)?(?:每次|一次)?(?:施术|使用|施放|释放|发动|施展|触发|燃尽|爆发|结束)?(?:该能力|此能力|能力|花朵|此术)?(?:后|时|结束后|消散后|耗尽后|过后|完毕后)?(?:的?代价|反噬|副作用|须付出|需付出|需消耗|将消耗|以.+为代价|(?:施术者|使用者|施法者|自身|持有者|发动者|本人|施展者|其自身)(?:自己|也|则|将|会|须|必须|需|短暂|暂时|永久|随即|陷入|承受|受到|短时间|被迫|事后|一度|不得不|要|在.{1,8}内){0,5}(?:失明|失聪|虚弱|眩晕|耳鸣|失忆|反噬|诅咒|昏迷|剧痛|疲惫|痛苦|遗忘|失去|损伤|出血|丧失|损失|付出|献出|消耗|承受|遭受|流血|沉睡|麻痹|无法|不能|瘫痪|崩溃|寿命|记忆|受伤|死亡|感官|暂失|忘记|陷入|永久性))/;
- const marker=/^(?:每次|一次)?(?:施术|使用|施放|释放|发动|施展|触发|燃尽|爆发|能力|效果|领域|术式|此术)(?:该能力|此能力|后|结束|消散|完毕|时|耗尽){0,3}[，,]$/;
- for(const raw of src.match(/[^。！？；;\n]+[。！？；;\n]?/g)||[]){const keep=[];for(const x of raw.match(/[^，,]+[，,]?/g)||[]){if(cost.test(x.trim())&&!/(无法|不能)被|无法受到|免受|免疫/.test(x)){if(marker.test((keep[keep.length-1]||'').trim()))keep.pop();break}keep.push(x)}out+=keep.join('').replace(/[，,]$/,'。')}
- return out.trim().replace(/[，；,;]$/,'。')}
+function namespacedUnique53(base,used){let candidate=String(base||'异域圣庭'),i=0;while(used.has(candidate)){i++;candidate=String(base)+'·'+['回声','倒悬','无钟','暮潮','裂辉','失序','空相','沉降','逆鳞','盲星'][i%10]+(i>10?'第'+i+'层':'')}used.add(candidate);return candidate}
+function source53(c,used){const r=c.root??={},slot=domain53(c),h=atlasHash(starHash(c,'realm'),752,13),bank=slot||abyssSites[11],original={source:String(r.source||''),description:String(r.description||''),cost:String(r.cost||'')};let n=original.source.trim(),d=original.description.trim(),t=original.cost.trim();const save=()=>{r.before53??={...original}};const bad=foreignMyth(n+d+t)||/旧日支配者|外神|神话中|现有作品/.test(n+d)||n.length<5||n.length>30||!/[庭海殿台塔宫库渊廊环城界坛井星墓窟巢宇堂域阙园洞崖境阶峰陵室河原阁谷门岸垣炉座冢场床岛池轴厅席所院馆层港舰狱桥笼堡墟穴]/.test(n)||!/(古老|原初|星|宇宙|诸界|界外|异维|异域|虚空|诸天|现实之外)/.test(n+d),duplicate=used.has(n);if(!d&&n.length>26){const p=n.split(/[：。；，]/);if(p.length>1){save();n=p[0].trim();d=p.slice(1).join('，').trim()}}if(bad||duplicate){save();const choices=[bank[1],bank[4],bank[5]],base=choices.find(x=>!used.has(x))||choices[h%3];n=namespacedUnique53(base,used);d=bank[2];if(!t||foreignMyth(t))t=bank[3]}if(!d||d.length<20){save();d=slot?bank[2]:'这处异域位于层层星穹之外。栖居其间的古老意志将法则刻在空间的内侧，遥远的回声经由精神根系传入此世。'}if((bad||!original.description)&&c.trunk?.name&&!foreignMyth(c.trunk.name)&&!d.includes(c.trunk.name))d+='「'+String(c.trunk.name).slice(0,16)+'」正是这一法则在现世的投影。';r.realm53=true;r.source=n;r.description=d;r.cost=t||bank[3]}
+function onlyEffects(v){let src=String(v||'').trim();const cost=/(?:施术者|施法者|使用者|发动者|自身|本人|持有者|每次使用|作为代价|代价是|副作用|反噬).{0,24}(?:失去|丧失|损失|失明|失聪|失忆|虚弱|受伤|损伤|流血|疲惫|剧痛|遗忘|沉睡|寿命|记忆|感官|承受|遭受)|(?:失去|丧失|损失|失明|失聪|失忆|虚弱|受伤|损伤).{0,20}(?:施术者|施法者|使用者|自身|本人|寿命|记忆|感官)|(?:使用后|施术后|结束后).{0,12}(?:代价|反噬|副作用)/;return src.split(/(?<=[。！？；\n])/).map(sentence=>{if(!cost.test(sentence))return sentence;let keep=[];for(const clause of sentence.split(/(?<=[，,])/)){if(cost.test(clause))break;keep.push(clause)}let out=keep.join('').replace(/[，,]+$/,'');return out&&!/[。！？；]$/.test(out)?out+'。':out}).join('').trim()}
 function tidyBloom(b){const clean=(o,k)=>{if(o?.[k]){const t=onlyEffects(o[k]);if(t!==o[k]){o.beforeEffect53??=o[k];o[k]=t||onlyEffects(b.desc)||'将原有能力集中施展于目标区域。'}}};clean(b,'flowerDesc');clean(b.flowerSpecies,'desc')}
 function branchTree(list){const index=new Map(),top=[];const nodes=list.map(b=>({b,children:[]}));for(const n of nodes)index.set(n.b.code,n);for(const n of nodes){const parent=index.get(parentCodeOf(n.b.code));(parent&&parent!==n?parent.children:top).push(n)}return top}
 function branchFlat(nodes,depth=0){return nodes.flatMap(n=>[{b:n.b,depth},...branchFlat(n.children,depth+1)])}
@@ -2131,7 +2123,7 @@ var dsc=onlyEffects(cleanNoBracket(res?.desc));
 if(!dsc){
 dsc=onlyEffects(b.flowerDesc)||onlyEffects(b.desc)||'以目标为中心展开力场，使其中的运动和感知同时迟滞。';
     }
-    b.flowerSpecies = { name: nm, desc: dsc, ai: true };b._descFix=true;
+    b.flowerSpecies = { name: nm, desc: dsc, ai: true };b._descFix=true;tidyBloom(b);
   } catch (e) {
 b.flowerSpecies=b.flowerSpecies||{name:(b.name||'能力')+'·终式',desc:onlyEffects(b.flowerDesc||b.desc)||'凝聚力场，短暂封锁范围内的行动。'};tidyBloom(b);
   }
@@ -2687,7 +2679,7 @@ tileList=[...new Map(tileList.filter(t=>(t.q||t.r)&&!G.monsters[hexKey(t.q,t.r)]
     : G.mapSettings.chaos === "chaotic"
     ? "诡谲随机：整体趋势近处相对温和、远处相对凶险，但必须打破机械递增，允许显著随机起伏与异常"
     : "温和起伏：距离越近整体越安全，但带有明显随机波动";
-const samplePool=materialSet(G);
+const samplePool=G._spawnMaterialPool53||materialSet(G);G._spawnMaterialPool53=samplePool;
   const sys = `你是《黄金圣树》的生态怪物与炼金素材生成器。
 根据每个格子的【地形名称】与【距圣城距离（0~1000圈）】，生成完全符合该地形生态风格的独特怪物与专属掉落炼金素材。
 规则：根据形态、栖地、异常规律和独门习性反推标本，取材位置必须符合形态。每件描述写具体的提取方式及可观察、可复现的独特物性。每批避免同名、相似词尾和雷同性质。轮换方向：${sampleKinds}。避免近期名称：${[...samplePool.names].slice(-12).join('、')}。
@@ -2749,7 +2741,7 @@ if(!t||G.monsters[hexKey(t.q,t.r)])continue;
     }
   } catch (e) {
     console.warn("AI 生态生成异常:", e);
-  }
+  } finally { G.sampleHistory=samplePool.memory.slice(-48);G._spawnMaterialPool53=null; }
 }
 
 /* 10 · 播种与姓名 */
@@ -2760,8 +2752,8 @@ async function aiGenerateKeywords() {
   setBusy(true,"正在抽取谶词……");
   try {
     const res = await callAI(
-      `你是诡秘奇幻概念设计师。请随机生成 3 个极具画面感、彼此反差强烈又可融合的中文名词或意象作为超凡播种关键词（每个词 2~4 个字，无括号，每次风格要完全不同，涵盖自然、器物、解剖、天象、抽象概念等）。返回 JSON：{"keywords":["词1","词2","词3"]}`,
-      `当前纪元第 ${G.day} 天，随机种子 ${Math.random()}，请生成 3 个全新关键词。`,
+      '只抽取三个常见、具体、易懂的中文词语，可为名词、动词或形容词，例如“剑、月亮、火”“刺穿、拳击”“黑色、华丽”。不用生僻术语、抽象概念、典故、成语、临时造词、外语或句子。只返回 JSON：{"keywords":["词一","词二","词三"]}',
+      '只给三个日常词语，不加解释或修饰。',
       1.0
       ,'ability');
     if (Array.isArray(res?.keywords) && res.keywords.length >= 3) {
@@ -2932,17 +2924,16 @@ function collectPicks(mats,ids){const used=new Set();for(let id of ids){const hi
 const specimens=[['尸灯蛾','尸灯磷囊','取自尸灯蛾腹部，靠近遗骸时透出一层淡黄的冷光。'],['灰海歌妖','溺声珠','从歌妖喉囊剥出的灰珠，遇水便传出错落的和声。'],['缚灵蛛','缚灵丝','从缚灵蛛的纺器上取下，丝线每到日落便自行收紧。'],['夜魇兽','梦囊','从夜魇兽颅底取出，囊液表面常浮现陌生的街景。'],['啼骨鸦','鸣骨','取自啼骨鸦喉间。风穿过骨孔时，能听见两声相隔甚远的鸦啼。'],['窃面人','窃面蜕膜','自窃面人颈后剥离的薄膜，铺平后偶尔会眨眼。'],['苍鳞蜥','逆生喉刺','自苍鳞蜥喉部取下，离体后仍会追随日照转动。']];
 function starterKit(rows){selectedMats=[];previewOdds=null;aiComboNote='';G.mother.materials=[];const used=new Set();for(const x of [...(Array.isArray(rows)?rows:[]),...specimens.map(([source,name,desc])=>({source,name,desc}))]){if(typeof x?.source!=="string"||!x.source||!x.name||!x.desc||/标本名|异类本名|原创炼金素材/.test(x.name+x.source)||!physical(x.name,x.desc)||used.has(canon(x.name)))continue;used.add(canon(x.name));addMaterialToMother(x.name,x.desc,1,x.source);if(used.size===5)break;}}
 const sourceParts53=[
-'右手食指的关节 口角的缝合线 耳垂背面 颈前的环骨 左眼窝 胸口的挂带 腰间的钥匙环 耳道深处 后颈的裂口 手腕内侧 上颌末端 腋下的腺簇',
-'鼓动的腹腔 鼻腔顶端 前足肉垫 肩部骨槽 舌根 吻部的须丛 喉部 背脊的长鬃 内耳迷腔 肝脏下缘 后蹄外壁 下颌齿龈',
-'尾端的育卵室 后翅边缘 腹下的茧囊 口器正中 腹部纺器 两节触须之间 复眼基部 翅下的蛹衣 上颚内侧 发光的尾部 甲壳内缘 腹部蜜腺',
-'消散后留下的烛痕 缠绕手臂的旧布 胸前衣襟 垂落的颈饰 消散后留下的盐痕 凝固的泪迹 轮廓崩散后的灰堆 腰间铜铃 面部薄纱 身后剥落的瓷层 消散处的灰痕 指节的残影',
-'花药内壁 破裂的茎皮 果梗末端 菌盖底部 菌丝结节 主根分岔处 花冠底部 叶柄基部 树皮外侧 横断面 顶端卷须 寄生菌落底部',
-'鳃盖下方 内耳腔 鱼鳔外层 腹面腕足 口缘 肢体末端 喷墨囊 吻须根部 发光表皮 侧身管束 口腔前缘 滤食器内壁',
-'幼眼表面 瞳孔外缘 眼睑边缘 眼底盲区 视神经根部 上眼睑内侧 眼球外层 虹膜后方 眼窝基底 眼框背侧 晶状体周围 眼球内部',
-'凝固的外层 分裂处 体内凝块 胶泡表面 囊团中心 腐蚀性黏层 油状浮层 拉长的边缘 冷凝层底部 脱落的沉积物 外膜渗孔 乳白内层',
-'掌背祭痕 头部冠冕 喉咙深处 覆面薄箔 胸腔骨架 指节之间 随身印章 背部残翅 祭袍接缝 身上的经页 面部甲片 腕部念珠串',
-'腹部转轴 发声器底座 内层线圈 熔断盒 主计时器 记录舱 读写头 动力管道 储能盒 观测组件 背部铆接板 胸前的卡槽'
-].map(x=>x.split(' '));
+'咬合肌后腱,颈侧褶皱,耳垂背面,颈前环骨,左眼窝,胸前挂带扣环,腰间钥匙环,耳道深处,后颈裂口,手腕内侧,上颌末端,腋下腺簇',
+'鼓动腹腔,鼻腔顶端,前足肉垫,肩部骨槽,舌根,吻部须丛,喉部,背脊长鬃,内耳迷腔,肝脏下缘,后蹄外壁,下颌齿龈',
+'育卵室外鞘,后翅边缘,腹下茧囊,口器内缘,腹部纺器,两节触须之间,复眼基部,翅下蛹衣,上颚内侧,发光尾节,甲壳内缘,腹部蜜腺',
+'燃尽凝成的蜡痕,残留旧布,胸前衣襟,垂落颈饰,凝结盐壳,临终泪痕,形体消散处,腰间铜铃,遗留面纱,脱落瓷层,崩解灰烬,指节残影',
+'花药内壁,破裂茎皮,果梗末端,菌盖底部,菌丝结节,主根分岔处,花冠底部,叶柄基部,树皮外侧,横断面,顶端卷须,寄生菌落底部',
+'鳃盖下方,内耳腔,鱼鳔外层,腹面腕足,口缘,肢体末端,喷墨囊,吻须根部,发光表皮,侧身管束,口腔前缘,滤食器内壁',
+'幼眼表面,瞳孔外缘,眼睑边缘,眼底盲区,视神经根部,上眼睑内侧,眼球外层,虹膜后方,眼窝基底,眼眶背侧,晶状体周围,眼球内部',
+'凝固外层,分裂处,体内凝块,胶泡表面,囊团中心,腐蚀黏层,油状浮层,拉长边缘,冷凝层底部,脱落沉积物,外膜渗孔,乳白内层',
+'掌背祭痕,头部冠冕,喉部,覆面薄箔,胸腔骨架,指节之间,随身印章,背部残翅,祭袍接缝,经页皮层,面部甲片,腕部念珠',
+'腹部转轴,发声器底座,内层线圈,熔断盒,主计时器,记录舱,读写头,动力管道,储能盒,观测组件,背部铆接板,胸前卡槽'].map(x=>x.split(','));
 const extraTraits53='贴近布料时，会在另一面留下湿润的轮廓。|放在水面，倒影会比实物先一步下沉。|它会使同一抽屉里的纸张逐日卷向北方。|每过一夜，表面便多出一道同心细纹。|黑暗中传来极细的刮擦声，点灯即止。|接触铁器后，金属表面会浮现旧日的指印。|隔着玻璃，能让远处的字迹短暂翻转。|满月时会把周围的细沙排成一圈螺线。|附近的水凝固时，内部会传出细碎的歌声。|它触及的墨水会在纸上沿原笔画缓慢退回。|握在手中，附近的钟声会被拖成长音。|靠近火焰时，它的影子反而伸向光源。'.split('|');
 const specimenFamilies=[
 '逆纹指套 缄口缝线 狂笑耳垂 祈声喉结 夜巡义眼 空名胸牌 守门铜钥 隔梦耳塞 无面蜕皮 吊钟腕骨 录梦牙冠 冷香汗腺',
@@ -2958,17 +2949,12 @@ const specimenFamilies=[
 const sampleActs=[['捏住两端时，中段会传来第二种脉搏。','遇到体温便缓慢长出浅红色细管。'],['埋入土中后，表面会长出一排乳齿。','压在纸上会留下缺少一根肋骨的印痕。'],['折射出的光束总是少了一种颜色。','透过它可以看见物体裂开后的断面。'],['在暗处会长出模仿宿主轮廓的菌落。','沾水后，细丝会主动缝合附近的裂口。'],['密封时，瓶外会凝起一圈苦味黄雾。','附近有活物呼吸时，表面会结出绿色露滴。'],['浸入冷水，水底会升起细小的火苗。','能将纸上的墨迹烧尽，却不损伤纸纤维。'],['留下的灰痕沿着来时的轨迹慢慢退去。','落在上面的尘土会排成微小的脚印。'],['镜中的轮廓比实物多出一道细缝。','翻到背面，能看见上一位接触者的指纹。'],['两端相距越远，测得的长度反而越短。','包裹它的纸张，内侧总比外侧多出一角。'],['敲击后，响声总在下一次敲击前传来。','靠近钟表时，秒针会重复刚才的动作。'],['放在秤盘里，砝码越多它就越轻。','从它上面滑落的水珠会向上飘去。'],['封入瓶中仍能听到宿主最后的呼吸。','靠近遗物时会复述一声陌生的称呼。'],['在强光下只投出一块比周围更亮的影子。','熄灯时，原有的阴影仍能留在墙上。'],['靠近废弃机器时会重复其最后一次振动。','断电后可令铜线短暂记住上次电流的方向。'],['无人注视时，表面细纹会转向门口。','放入水中会映出观察者背后的景象。'],['在石板上静置，底面会长出向下钻探的细须。','向切口滴水，远端会蜷成根结。']];
 const sampleKinds='特化器官 神经组织 分泌物 表皮组织 骨质结构 感知结构 寄生组织 繁衍组织 特殊体液 植物组织 真菌组织 矿化组织 机械结构 佩带物 灵性凝聚物 筑巢产物';
 function physical(n,d){return typeof n==='string'&&typeof d==='string'&&n.trim().length>=2&&n.length<=22&&d.trim().length>=10&&!/^(?:恐惧|梦境|绝望|记忆|方向感|乡愁|灵魂|痛苦|未知|无)$/.test(n.trim())&&/(取自|取下|附着|脱落|摘|采集|拆下|割下|携带|佩[戴带]|蜕|剥|刮|脱离|从.{1,12}中|骨|膜|囊|器官|残留|结成|凝成|体内|体表|血|腺|鳞|眼|孢|菌|肢|轴承|内衬|储罐|针|佩饰)/.test(d+n)}
-function coreMaterial(n){return String(n||'').replace(/[\s·「」的]/g,'').match(/晶核|核心|碎片|结晶|残片|之眼|骨片|血晶|精华|灵魂|獠牙|鳞片|凝珠|甲壳|眼球|.{1,2}$/g)?.[0]||String(n).slice(-2)}
-function materialSet(world){let memory=world.sampleHistory??=Object.values(world.monsters||{}).filter(x=>x?.dropMat).slice(-32).map(x=>({n:x.dropMat,s:coreMaterial(x.dropMat),p:propTag(x.matDesc)}));const names=new Set([...(world.mother.materials||[]).map(v=>v.name),...memory.map(v=>v.n)]);return {memory,names,local:new Set(),patterns:new Set(memory.slice(-24).map(v=>v.p))}}
-function propTag(d){return String(d).replace(/[\s，。！？；、]/g,'').slice(-10)}
-function specimenFor(sp,t,pool){const b=getBiomeInfo(t.q,t.r),om=b.om??0,hash=atlasHash(t.q,t.r,G.mapSettings.seed+G.day),n=cleanNoBracket(sp.dropMat),d=cleanNoBracket(sp.matDesc),stem=coreMaterial(n),familiar=pool.memory.slice(-16).filter(v=>v.s===stem).length;
- let chosen={dropMat:n,matDesc:d};if(!physical(n,d)||pool.names.has(n)||familiar>=2||pool.patterns.has(propTag(d))||/散发诡异气息|蕴含未知力量|仅仅微微发光/.test(d)){
- const mechanical=/机械|机体|金属|铜线|锈铁|电缆|齿轮|引擎/.test((sp.name||'')+(sp.desc||''));let kind=mechanical?9:(Number.isInteger(sp.iconKind)&&sp.iconKind>=0&&sp.iconKind<=8?sp.iconKind:([0,1].includes(landKeys.indexOf(b.key))?5:1));const bank=specimenFamilies[kind].split(' '),act=sampleActs[om],alts=[];
-
- for(let k=0;k<12;k++){const label=bank[(hash+k)%12];for(let j=0;j<3;j++){const index=(hash+k)%12,property=j===2?extraTraits53[index]:act[(hash+k+j)%2],origin=sourceParts53[kind][index];const action=/汁|液|脂|胶|浆|蜜|血清|凝乳|露|粉|盐|烬|屑|浮渣/.test(label)?'采集':kind===9?'拆下':'取下';const detail='从'+String(sp.name||'异类')+'的'+origin+action+'。'+property;const rank=(pool.memory.slice(-8).some(v=>v.n===label)?90:0)+(pool.local.has(label)?500:0)+(pool.names.has(label)?60:0)+(pool.patterns.has(propTag(property))?12:0)+pool.memory.slice(-12).filter(v=>v.s===coreMaterial(label)).length*6+k*.05+(j===2?1:j*.01);alts.push({label,detail,rank})}}
- const best=alts.sort((a,b)=>a.rank-b.rank)[0];chosen={dropMat:best.label,matDesc:best.detail}}
- const mark={n:chosen.dropMat,s:coreMaterial(chosen.dropMat),p:propTag(chosen.matDesc)};pool.local.add(mark.n);pool.names.add(mark.n);pool.patterns.add(mark.p);pool.memory.push(mark);if(pool.memory.length>48)pool.memory.splice(0,pool.memory.length-48);return chosen}
-
+function coreMaterial(n){return String(n||'').replace(/[\s·「」的]/g,'').match(/晶核|核心|碎片|结晶|残片|之眼|骨片|血晶|精华|灵魂|獠牙|鳞片|凝珠|甲壳|眼球/)?.[0]||String(n||'').slice(-2)}
+function words53(s){return(String(s||'').toLowerCase().match(/[\p{L}\p{N}]{2,}/gu)||[]).filter(w=>!['这是','一个','一种','附近','会在','之后','可以','能够','取自','附近的','它的','这个','这种','正在','随后','同时','之间','仍然','逐渐','物性','表面'].includes(w))}
+function overlap53(a,b){const x=new Set(words53(a)),y=new Set(words53(b));if(!x.size||!y.size)return 0;let n=0;for(const w of x)if(y.has(w))n++;return n/Math.min(x.size,y.size)}
+function propTag(d){return[...new Set(words53(d))].sort().join('|')}
+function materialSet(world){const old=Array.isArray(world.sampleHistory)?world.sampleHistory:[],live=Object.values(world.monsters||{}).filter(x=>x?.dropMat).slice(-48).map(x=>({n:x.dropMat,s:coreMaterial(x.dropMat),p:propTag(x.matDesc)})),memory=[...old,...live];world.sampleHistory=memory.slice(-48);return{memory:world.sampleHistory,names:new Set([...(world.mother.materials||[]).map(v=>v.name),...memory.map(v=>v.n)]),local:new Set(),patterns:new Set(memory.slice(-24).map(v=>v.p))}}
+function specimenFor(sp,t,pool){const bio=getBiomeInfo(t.q,t.r),om=bio.om??0,hash=atlasHash(t.q,t.r,G.mapSettings.seed+G.day),name=cleanNoBracket(sp.dropMat),desc=cleanNoBracket(sp.matDesc),stem=coreMaterial(name),near=pool.memory.some(v=>overlap53(v.n+' '+v.p,name+' '+desc)>.82);if(physical(name,desc)&&!pool.names.has(name)&&pool.memory.filter(v=>v.s===stem).length<2&&!near&&!/散发诡异气息|蕴含未知力量|仅仅微微发光/.test(desc)){const row={n:name,s:stem,p:propTag(desc)};pool.memory.push(row);pool.names.add(name);pool.local.add(name);return{dropMat:name,matDesc:desc}}const kind=Number.isInteger(sp.iconKind)&&sp.iconKind>=0&&sp.iconKind<9?sp.iconKind:1,bank=specimenFamilies[kind]||specimenFamilies[1],parts=sourceParts53[kind]||sourceParts53[1],act=sampleActs[om]||sampleActs[0],alts=[];for(let k=0;k<12;k++){const ix=(hash+k)%12,label=bank.split(' ')[ix],part=parts[ix],property=act[(hash+k)%2],liquid=/液|脂|胶|浆|蜜|血清|凝乳|露|粉|盐|烬|屑|浮渣/.test(label),action=liquid?'采集':kind===9?'拆下':'取下',detail='从'+String(sp.name||'异类')+'的'+part+action+'。'+property,sim=pool.memory.reduce((m,v)=>Math.max(m,overlap53(v.n+' '+v.p,label+' '+detail)),0),score=(pool.names.has(label)?10000:0)+sim*500+pool.memory.filter(v=>v.s===coreMaterial(label)).length*40+k*.01;alts.push({label,detail,score})}alts.sort((x,y)=>x.score-y.score);const chosen=alts[0],row={n:chosen.label,s:coreMaterial(chosen.label),p:propTag(chosen.detail)};pool.memory.push(row);pool.names.add(row.n);pool.local.add(row.n);if(pool.memory.length>48)pool.memory.splice(0,pool.memory.length-48);return{dropMat:row.n,matDesc:chosen.detail}}
 function looseDrop(e){const name=e.dropMat||'';if(/心|脑|髓|腺|肝|肾|肺|肠|颅|胃|内脏|胆|囊|眼|瞳|脊|舌|器官|神经|喉|卵巢|晶核|核心|结石|骨|肉|血管|血肉|血晶|血石/.test(name))return false;return /鳞|羽|毛|绒|齿|牙|蜕|脱皮|血液|鲜血|黏液|粘液|唾液|涎|泪|蛛丝|毒液|戒指|项链|护符|圣徽|面具|吊坠|饰品|挂坠|胸针/.test(name)&&!/心脏|体内取|颅内|内脏|脑髓/.test(e.matDesc||'')}
 
 
@@ -3055,11 +3041,6 @@ async function aiFindBestCombo() {
     const list = mats.map(m => ({ name: m.name, uid:m.uid,source:m.source, grade: m.grade || null, desc: m.desc || "" }));
     const res = await callAI(sys, "当前素材库：" + JSON.stringify(list), 0.85,'alchemy');
     const picks=collectPicks(mats,Array.isArray(res.picks)?res.picks:[]);
-    if (picks.length < 2) throw new Error("没有找到合用的配方，请再试一次");
-    selectedMats = picks;
-    previewOdds = null;
-    aiComboNote = "【配方建议】" + cleanNoBracket(res.reason || "") + "（预判 " + (res.expected || "高等级") + " 概率最高）";
-
     renderLeft();
     await evaluateSelectedMaterialsOdds();
   } catch (e) {
@@ -3736,12 +3717,7 @@ function consumeLeaves(c, amount) {
 }
 
 /* 单位指令。返程仅由战斗结算触发，不是手动指令。 */
-const manualOrders = {
-  explore: ['狩猎','M2 12H6M18 12H22M12 2V6M12 18V22M6 18L10 10L18 6L14 14Z','⌖'],
-  meditate:['冥想','M2 9Q12 21 22 9M5 12L3 16M9 15L8 19M15 15L16 19M19 12L21 16','◌'],
-  train:['训练','M9 4L14 9L4 20L2 18L12 7M12 2L22 12L18 16L8 6Z','+'],
-  guard:['驻防','M3 4L12 2L21 4V11Q20 18 12 22Q4 18 3 11ZM12 3V20','◇']
-};
+const manualOrders={explore:['狩猎','M2 12H6M18 12H22M12 2V6M12 18V22M6 18L10 10L18 6L14 14Z','⌖'],scout:['侦查','M2 12H6M18 12H22M12 2V6M12 18V22M4 4L10 10L18 6L14 14Z','◎'],meditate:['冥想','M2 9Q12 21 22 9M5 12L3 16M9 15L8 19M15 15L16 19M19 12L21 16','◌'],train:['训练','M9 4L14 9L4 20L2 18L12 7M12 2L22 12L18 16L8 6Z','+'],guard:['驻防','M3 4L12 2L21 4V11Q20 18 12 22Q4 18 3 11ZM12 3V20','◇']};
 function orderLabel(mode){return manualOrders[mode]?.[0] || (mode==='return'?'负伤返程':'原地待命');}
 function orderButtons(mode,locked){
   return Object.entries(manualOrders).map(([key,[label,path]])=>
@@ -3773,37 +3749,10 @@ function setPoints(unit,n){
   if(unit.members)for(const m of walkers(unit))m.ap=n;
 }
 function liveMembers(unit){return unit.members?walkers(unit):G.chars.includes(unit)?[unit]:[];}
-async function moveUnit(unit,q,r,steps){
-  const team=!!unit.members;const startedWith=team?walkers(unit):[];
-  unit.guardDays=0;
-  for(const m of walkers(unit))m.guardDays=0;
-  for(let i=0;i<steps;i++){
-    const mem=liveMembers(unit),p=mem[0];
-    if(!p||exhausted(mem)||(p.q===wrapCoord(q)&&p.r===wrapCoord(r)))break;
-    const next=marchStep(unit,p,q,r);
-    if(next.q===p.q&&next.r===p.r)break;
-    for(const m of mem){
-      m.q=next.q;m.r=next.r;
-      consumeLeaves(m,stepCost(m));
-    }
-    if(team){unit.q=next.q;unit.r=next.r;}
-    if(turnSnapshot&&(team||!getSquadOf(unit)))setPoints(unit,Math.max(0,unitAP(unit)-1));
-    rebuildVision();
-    const boss=G.bosses.find(b=>b.q===next.q&&b.r===next.r);
-if(boss){const res=await resolveCombatByAI(p,boss,true);if(res!=='kill'&&res!=='monster_flee')break;}
-    const monster=G.monsters[hexKey(next.q,next.r)],lead=liveMembers(unit)[0];
-    if(monster&&lead){
-      const result=await resolveCombatByAI(lead,monster);
-      if(result==='char_flee'||result==='char_dead'||result==='stalemate')break;
-    }
-  }
-  const p=liveMembers(unit)[0];
-  if(!p){if(team){const survivor=startedWith.find(m=>G.chars.includes(m)&&m.detached53===G.day&&m.q===unit.q&&m.r===unit.r);if(survivor)await populateMonstersNear(survivor.q,survivor.r,Math.min(6,calcCharVision(survivor)+2))}return;}
-  if(team)syncSquad(unit);
-  await populateMonstersNear(p.q,p.r,Math.min(6,unitVision(unit)+2));
-}
+async function moveUnit(unit,q,r,steps){const team=!!unit.members,startedWith=team?walkers(unit):[],expected=team?[...unit.members]:[];unit.guardDays=0;for(const m of walkers(unit))m.guardDays=0;for(let i=0;i<steps;i++){if(team&&!squadIsCurrent53(unit,expected))break;const mem=liveMembers(unit),p=mem[0];if(!p||exhausted(mem)||(p.q===wrapCoord(q)&&p.r===wrapCoord(r)))break;const next=marchStep(unit,p,q,r);if(next.q===p.q&&next.r===p.r)break;for(const m of mem){m.q=next.q;m.r=next.r;consumeLeaves(m,stepCost(m))}if(team){unit.q=next.q;unit.r=next.r}if(turnSnapshot&&(team||!getSquadOf(unit)))setPoints(unit,Math.max(0,unitAP(unit)-1));if(team&&!squadIsCurrent53(unit,expected))break;rebuildVision();const boss=G.bosses.find(b=>b.q===next.q&&b.r===next.r);if(boss){const res=await resolveCombatByAI(p,boss,true);if(team&&!squadIsCurrent53(unit,expected))break;if(res!=='kill'&&res!=='monster_flee')break}const monster=G.monsters[hexKey(next.q,next.r)],lead=liveMembers(unit)[0];if(monster&&lead){const result=await resolveCombatByAI(lead,monster);if(team&&!squadIsCurrent53(unit,expected))break;if(result==='char_flee'||result==='char_dead'||result==='stalemate')break}}if(team&&!squadIsCurrent53(unit,expected)){for(const m of startedWith)if(G.chars.includes(m)&&m.detached53===G.day)await populateMonstersNear(m.q,m.r,Math.min(6,calcCharVision(m)+2));return}const p=liveMembers(unit)[0];if(!p)return;if(team)syncSquad(unit);await populateMonstersNear(p.q,p.r,Math.min(6,unitVision(unit)+2))}
 function unitVision(u){return u.members?squadVision(u):calcCharVision(u);}
 function stepCost(m,ahead=0){return skyInt(m,Math.max(1,Math.round(leafCostBase(m)*.02)),'cost',1,ahead)}
+function scoutTarget(u,p){const R=Math.min(18,Math.max(4,unitVision(u)+4)),cells=[];for(let dq=-R;dq<=R;dq++)for(let dr=-R;dr<=R;dr++){if(Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))>R)continue;const q=wrapCoord(p.q+dq),r=wrapCoord(p.r+dr),k=hexKey(q,r);if(G.explored[k])continue;const d=torusHexDist(p.q,p.r,q,r);if(d)cells.push({q,r,d})}if(!cells.length)return null;cells.sort((a,b)=>a.d-b.d);return cells[0]}
 function huntTarget(u,p,speed){
   const vision=unitVision(u),cp=u.members?squadPower(u):calcTotalCP(u);
   let nearest=null,best=Infinity;
@@ -3857,7 +3806,7 @@ for(const m of mem){if(u.members&&!G.squads.includes(u))return;if(!G.chars.inclu
 if(u.members&&G.squads.includes(u)){if(success)u.trainBonus=Math.min(6,(u.trainBonus||0)+.02);
  if(!liveMembers(u).every(canDrill)){setOrder(u,'meditate');u.resumeTrain=true;}}
 
-  }else if(u.mode==='explore'){
+  }else if(u.mode==='scout'){const target=scoutTarget(u,p);if(!target){addLog('【侦查完成】'+u.name+' 周边已无未探索区域。','normal');setOrder(u,'idle');return;}await moveUnit(u,target.q,target.r,speed)}else if(u.mode==='explore'){
     const t=huntTarget(u,p,speed);await moveUnit(u,t.q,t.r,speed);
   }
 }
@@ -4040,26 +3989,10 @@ function syncSquad(sq) {
   if (m.length) { sq.q = m[0].q; sq.r = m[0].r; }
   return m;
 }
-function removeMemberFromSquad(sq, charId) {
-  if (!sq) return;
-  sq.members = (sq.members || []).filter(function (id) { return id !== charId; });
-  var c = G.chars.filter(function (x) { return x.id === charId; })[0];
-  if (c) c.squadId = null;
-  if (sq.leaderId === charId) sq.leaderId = sq.members[0] || null;
-if(sq.members.length<2){if(sq.members.length)releaseSolo53(sq,G.chars.find(c=>c.id===sq.members[0]));G.squads=G.squads.filter(s=>s.id!==sq.id);if(G.selectedSquadId===sq.id)G.selectedSquadId=null;}
-}
-function disbandSquad(id) {
-  var sq = (G.squads || []).filter(function (s) { return s.id === id; })[0];
-  if (!sq) return;
-  /* 解散同样耗尽当日行动力，避免“解散—单走—再组队”刷行动力 */
-  squadMembers(sq).forEach(function (m) { m.squadId = null; m.ap = 0; m.travel=null; });
-  G.squads = G.squads.filter(function (s) { return s.id !== id; });
-  if (G.selectedSquadId === id) G.selectedSquadId = null;
-  addLog(" 小队「" + sq.name + "」已解散。", "normal");
-  saveGame(false);
-  queuePaint('all','mini');
-  if (document.getElementById("squadModal").classList.contains("show")) openSquadModal();
-}
+function detachSquadMember53(sq,id,opts={}){if(!sq)return;const c=G.chars.find(x=>x.id===id),pending=!!sq.pending;sq.members=(sq.members||[]).filter(x=>x!==id);if(c){c.squadId=null;c.ap=0;if(pending){c.mode='idle';c.travel=null}else if(c.mode==='idle')c.travel=runningRoute(c)?{...c.travel}:null}if(sq.leaderId===id)sq.leaderId=sq.members[0]||null;if(sq.members.length<2){if(sq.members.length)releaseSolo53(sq,G.chars.find(x=>x.id===sq.members[0]));G.squads=G.squads.filter(x=>x.id!==sq.id);sq._disbanded53=true;sq.pending=false;sq.ap=0;if(G.selectedSquadId===sq.id){G.selectedSquadId=null;if(c)G.selectedCharId=c.id}}if(opts.noRepeat&&turnSnapshot&&c)c.detached53=G.day;return c}
+function squadIsCurrent53(sq,expected){return !!sq&&G.squads.includes(sq)&&!sq._disbanded53&&sq.members?.length>=2&&(!expected||expected.every(id=>sq.members.includes(id)))}
+function removeMemberFromSquad(sq,id){detachSquadMember53(sq,id,{noRepeat:true})}
+function disbandSquad(id){const sq=G.squads.find(s=>s.id===id);if(!sq)return;for(const m of squadMembers(sq)){m.squadId=null;m.ap=0;m.travel=null;if(turnSnapshot)m.detached53=G.day}G.squads=G.squads.filter(s=>s.id!==id);sq._disbanded53=true;sq.members=[];sq.pending=false;sq.ap=0;if(G.selectedSquadId===id){G.selectedSquadId=null;G.selectedCharId=G.chars.find(c=>!c.squadId)?.id??null}addLog('小队「'+sq.name+'」已解散。','normal');saveGame(false);queuePaint('all','mini');if(document.getElementById('squadModal').classList.contains('show'))openSquadModal()}
 
 var SQUAD_EMBLEMS = ["♚","♔","♛","♕","♜","♖","♝","♞","♘","♙","✿","❀","❁","❅","❆","✵","✷","✶","✮","✭","✬","✫","✪","✯","✡︎","✩","★","☆","✦","✧","❄︎","✸","❉","✹","✼","✺","✽","✻","❊","✱","❈","✲","✴︎","✾","✳︎","❃","❋","※","☾","✢","☽","✣","☼","✤","✥"];
 var pendingRenameId = null, pendingEmblem = "◇";
@@ -4171,13 +4104,13 @@ async function createSquadFromPicks() {
   };
   mem.forEach(function (c) {
     var old = getSquadOf(c);
-    if(old){old.members=old.members.filter(id=>id!==c.id);c.squadId=null;}
+    if(old)detachSquadMember53(old,c.id,{noRepeat:true});
     c.squadId = sq.id;
     c.mode = "idle";
     /* 已经在同一格才直接归位；异地图要自己走过去集结，不能瞬移 */
     if (!offGrid.length) { c.q = sq.q; c.r = sq.r; }
   });
-  G.squads.push(sq);repairSquads();
+  G.squads.push(sq);repairSquads();if(!G.squads.includes(sq)){squadPicks=[];return alert("转队后旧队已解散，行动力不会返还。")}if(!G.squads.includes(sq)){squadPicks=[];return alert("转队后旧队已解散，行动力不会返还。")}
   /* 组队会耗尽当日行动力：防止反复组队/解散刷出无限行动力 */
   sq.ap = 0;
   mem.forEach(function (c) { c.ap = 0;c.travel=null; });
@@ -4243,35 +4176,7 @@ function openSquadModal() {
   openModal("squadModal");
 }
 
-async function squadDaily(sq) {
-  var mem = syncSquad(sq);
-  if (sq.pending) {
-    /* 集结阶段：成员各自赶路，全部到齐才算成队 */
-    for (var ri = 0; ri < mem.length; ri++) {
-if(!G.squads.includes(sq))return;      var rm = mem[ri];
-      if (rm.q === wrapCoord(sq.rally.q) && rm.r === wrapCoord(sq.rally.r)) continue;
-      if(exhausted([rm])){regenLeaves(rm,leafRegenRate(rm));continue;}
-      await moveUnit(rm, sq.rally.q, sq.rally.r, calcCharSpeed(rm));
-    }
-if(!G.squads.includes(sq))return;    mem=squadMembers(sq);if(!mem.length)return;
-    var left = mem.filter(function (m) { return m.q !== wrapCoord(sq.rally.q) || m.r !== wrapCoord(sq.rally.r); });
-    if (!left.length) {
-      sq.pending = false;
-      sq.q = wrapCoord(sq.rally.q); sq.r = wrapCoord(sq.rally.r);
-      sq.ap = 0;
-      mem.forEach(function (m) { m.ap = 0; m.travel = null; });
-      addLog(" 【集结完毕】小队「" + sq.name + "」在 " + place(sq.q,sq.r) + " 汇合。", "good");
-      await aiEvaluateSquad(sq);
-    }
-    return;
-  }
-  if (mem.length) sq.days = (Number(sq.days) || 0) + 1;
-  if (!mem.length) { G.squads = (G.squads || []).filter(function (s) { return s.id !== sq.id; }); return; }
-  for(const m of mem)m.mode=sq.mode;
-  await unitDay(sq);
-  syncSquad(sq);
-
-}
+async function squadDaily(sq){if(!squadIsCurrent53(sq))return;let mem=syncSquad(sq);if(sq.pending){for(let ri=0;ri<mem.length;ri++){if(!squadIsCurrent53(sq))return;const rm=mem[ri];if(rm.q===wrapCoord(sq.rally.q)&&rm.r===wrapCoord(sq.rally.r))continue;if(exhausted([rm])){regenLeaves(rm,leafRegenRate(rm));continue}await moveUnit(rm,sq.rally.q,sq.rally.r,calcCharSpeed(rm));if(!squadIsCurrent53(sq))return}mem=squadMembers(sq);if(mem.length<2)return;const left=mem.filter(m=>m.q!==wrapCoord(sq.rally.q)||m.r!==wrapCoord(sq.rally.r));if(!left.length){sq.pending=false;sq.q=wrapCoord(sq.rally.q);sq.r=wrapCoord(sq.rally.r);sq.ap=0;mem.forEach(m=>{m.ap=0;m.travel=null});addLog('【集结完毕】小队「'+sq.name+'」在 '+place(sq.q,sq.r)+' 汇合。','good');if(!squadIsCurrent53(sq))return;await aiEvaluateSquad(sq)}return}sq.days=(Number(sq.days)||0)+1;for(const m of mem)m.mode=sq.mode;if(!squadIsCurrent53(sq))return;await unitDay(sq);if(squadIsCurrent53(sq))syncSquad(sq)}
 
 async function siege(enemy,isBoss){
  const defenders=combatUnits(0,0),power=skyMod('foe')*(isBoss?calcTotalCP(enemy):enemy.power);
@@ -5632,7 +5537,6 @@ function openModal(id) {
         <div class="doc-row"><span class="doc-label">本局请求次数：</span><strong>${ts.calls}</strong> 次</div>
         <div class="doc-row"><span class="doc-label">输入 Token：</span>${ts.prompt.toLocaleString()}</div>
         <div class="doc-row"><span class="doc-label">输出 Token：</span>${ts.completion.toLocaleString()}</div>
-        <div class="doc-row">其中奇观推演　${G.wonderStats?.tokens||0} Tokens · ${G.wonderStats?.calls||0} 次返回</div>
         <hr class="hr-sep">
         <div class="doc-row" style="font-size:15px;"><span class="doc-label">本局总计消耗 Token：</span><strong style="color:var(--accent-gold)">${ts.total.toLocaleString()}</strong></div>
       </div>
@@ -5694,7 +5598,7 @@ function renderMapRoster() {
     if (!mem.length) return;
     var act = G.selectedSquadId === sq.id;
     chips += '<div class="mr-chip mr-emblem ' + (act ? "active" : "") + '" title="' + esc(sq.name + ' · ' + mem.length + ' 人 · 战力 ' + Math.round(squadPower(sq))) + '" onclick="selectUnit(&quot;squad&quot;,&quot;' + sq.id + '&quot;)">' +
-      '<span class="mr-emblem-ic" style="' + (act ? "color:#d4a24c" : "color:#dfeee7") + '">' + (sq.emblem || "♚") + '</span></div>';
+      '<span class="mr-emblem-ic" style="' + (act ? "color:#d4a24c" : "color:#dfeee7") + '">' + (sq.emblem || "♚") + '</span><span class="mr-squad-name">' + esc(sq.name) + '</span></div>';
   });
   G.chars.forEach(function (c) {
     if (getSquadOf(c)) return;
