@@ -724,6 +724,7 @@ function randNonRound(min, max) {
 const fmt = n => Number(n || 0).toFixed(2);
 const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const cleanNoBracket = s => String(s ?? "").replace(/[（）()\[\]【】]/g, "").replace(/正在逐渐|未来将|高阶时/g, "").trim();
+const cleanSkillName = s => { let t = cleanNoBracket(s || '').replace(/^[「『“\"'\s]+|[」』”\"'\s]+$/g, '').trim(); t = t.replace(/^(?:能力名?称|名称|花名|主干名|名字|技能名)\s*[:：]\s*/, ''); t = t.split(/[：:\n\r]/)[0].trim(); t = t.split(/[。！？!?]/)[0].trim(); t = t.replace(/[，,、；;]+$/, '').trim(); return t.slice(0, 24).trim(); };
 
 /* ==================== 无缝四维环面噪声（地球是圆的，边界零接缝） ==================== */
 function hash4(x, y, z, w, seed) {
@@ -1026,6 +1027,7 @@ function transportAI(url, bodyObj, timeoutMs) {
 async function callAI(systemPrompt,userPrompt,temperature=.88,task=''){
  const original=systemPrompt;if(task)systemPrompt+=proseHint(task);
   const url = aiEndpoint();
+  aiStats.lastUrl = url;
   if (!url) throw new Error("未填写 API 接口地址");
   if (!apiConfig.key && !(apiConfig.proxy || "").trim() && !/^https?:\/\/(127\.0\.0\.1|localhost)/i.test(url)) {
     throw new Error("尚未配置 API Key：请在「API 设置」里填写 Key，或填写代理地址（Key 放服务器端）");
@@ -1413,7 +1415,7 @@ function baseSpeed(c){
   return Math.min(33, Math.max(1, 1 + Math.floor(32 * Math.pow(ratio, 0.72) * aff)));
 }
 
-function calcCharVision(c){return skyInt(c,baseView(c),(c.q||c.r)&&skyMod('fog')!==1?'fog':'view')}
+function calcCharVision(c){return skyInt(c,baseView(c),(c.q!==0||c.r!==0)&&skyMod('fog')!==1?'fog':'view')}
 function baseView(c){
   const h = c.trunk.height;
   if (h < 30) return 1; // 低级别严格为 1
@@ -1487,8 +1489,8 @@ function createBranch(type,code,position,source,stability,maxLeaves,extra={}){
   const length=extra.length??.3;
   const b={type,code,position,length,diameter:+(length*stability/100).toFixed(4),
     stabTarget:stability,lenMul:.58+Math.random()*.14,leaves:maxLeaves,maxLeaves,
-    name:cleanNoBracket(source.name||'未命名能力'),desc:cleanNoBracket(source.desc||''),
-    flowerName:cleanNoBracket(source.flowerName||'极限能力'),
+    name:cleanSkillName(source.name)||'未命名能力',desc:cleanNoBracket(source.desc||''),
+    flowerName:cleanSkillName(source.flowerName)||'极限能力',
     flowerDesc:cleanNoBracket(source.flowerDesc||source.desc||''),
     fruitState:'无',fruitDaysLeft:0,fruitCount:0,...extra};
   if(masteryEligible(b))b.masteryPct=0;
@@ -1542,8 +1544,12 @@ for(const p of store.potions||[])toxin(p);
 const usedOrigins=new Set();
   for(const c of world.chars){
 initRoot(c,world);toxin(c.activePotion);source53(c,usedOrigins);
+    if(c.trunk&&c.trunk.name)c.trunk.name=cleanSkillName(c.trunk.name)||c.trunk.name;
     normalizeHistory(c);
     for(const b of c.branches){
+      if(b.name)b.name=cleanSkillName(b.name)||b.name;
+      if(b.flowerName)b.flowerName=cleanSkillName(b.flowerName)||b.flowerName;
+      if(b.flowerSpecies&&b.flowerSpecies.name)b.flowerSpecies.name=cleanSkillName(b.flowerSpecies.name)||b.flowerSpecies.name;
       if(masteryEligible(b))setMastery(b,masteryPct(b));
       ensureFlowerFields(b);tidyBloom(b);
     }
@@ -1807,7 +1813,7 @@ async function fixBranchText(c, b) {
     var res = await callAI(
       '将原条目改成当前可施展的能力，保留作用和限制，80字以内。返回 JSON：{"name":"能力名称","desc":"能力效果"}',
       "原名称：" + b.name + "\n原描述：" + b.desc, 0.6,'ability');
-    if (res && res.name) b.name = cleanNoBracket(res.name);
+    if (res && res.name) b.name = cleanSkillName(res.name) || b.name;
     if (res && res.desc) b.desc = cleanNoBracket(res.desc);
 
   } catch (e) {}
@@ -2060,7 +2066,7 @@ async function flowerDraft(c,b){try{
       "枝条：" + b.code + " " + b.name + "（" + b.desc + "）；超凡者：" + c.name + "，主干：" + c.trunk.name,
       0.85,'ability');return res;}catch{return null}}
 function finishFlower(c,b,res){try{if(!res)throw Error('未取得花种');
-    var nm = cleanNoBracket((res && res.name) || "");
+    var nm = cleanSkillName((res && res.name) || "");
     var used = {};
     (c.branches || []).forEach(function (x) { if (x !== b && x.flowerSpecies && x.flowerSpecies.name) used[x.flowerSpecies.name] = 1; });
     if (!nm || used[nm]) nm = (b.name || "能力") + "·终式";
@@ -2757,7 +2763,7 @@ async function buildSeedChar(res) {
   const height = rand4(10.15, 13.85);
   const initStab = randNonRound(1.35, 2.35);
   const bStab = randNonRound(1.38, 2.32);
-  const maxLeaves = randInt(28, 48);
+  const maxLeaves = leafCapOf(null, {length:0.3});   /* 第一根枝条长度 0.3：按 leafCapOf 同一公式算，得 12 片 */
   const ch = {
     id: "c_" + Date.now() + "_" + randInt(10, 99),
     name: await ensureUniqueName(res.name),
@@ -2775,7 +2781,7 @@ async function buildSeedChar(res) {
       cost: cleanNoBracket(res.rootCost)
     },
     trunk: {
-      name: cleanNoBracket(res.trunkName),
+      name: cleanSkillName(res.trunkName) || cleanNoBracket(res.trunkName),
       desc: cleanNoBracket(res.trunkDesc),
       height,
       diameter: Number((height * initStab / 100).toFixed(4))
@@ -4946,7 +4952,7 @@ function buildCharMarkdown(c) {
     rows.push("  - **描述：** " + mdSafe(b.desc));
     rows.push("  - **长度：** " + mdNum(b.length));
     rows.push("  - **直径：** " + mdNum(b.diameter));
-    rows.push("  - **稳定度：** "+stabilityText(b)+" · "+branchState(b));if(masteryEligible(b))rows.push("  - **掌握度：** "+masteryPct(b)+"%");if(b.originName)rows.push("  - **共同研究：** "+b.originName);
+    rows.push("  - **稳定度：** "+stabilityText(b)+" · "+branchState(b));if(masteryEligible(b))rows.push("  - **掌握度：** "+masteryPct(b)+"%");
 rows.push('  - **战力：** '+mdNum(calcBranchCP(b)+flowerCPOf(b)));if(b.originName)rows.push('  - **共同研究：** '+mdSafe(b.originName));
     rows.push("  - **位置：** " + normalizeBranchPosition(c, b.position));
     rows.push("  - **叶片：** " + (Number(b.leaves) || 0) + " / " + (Number(b.maxLeaves) || 0));
@@ -5270,13 +5276,12 @@ function renderHexInspector() {
 
   if (!isExp && !isVis) {
     if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}
-    el.innerHTML = `<div><strong>未勘察区域 (${wq}, ${wr})</strong></div><div style="color:var(--text-muted)">尚无此地的勘察记录。</div>`;
-    el.innerHTML+=routeControl(wq,wr);
+    el.innerHTML = routeControl(wq,wr) + `<div><strong>未勘察区域 (${wq}, ${wr})</strong></div><div style="color:var(--text-muted)">尚无此地的勘察记录。</div>`;
     return;
   }
 
   const bio = getBiomeInfo(wq, wr);
-let html=`<div><strong>${esc(bio.name)}</strong></div>`;
+let html=routeControl(wq,wr)+`<div><strong>${esc(bio.name)}</strong></div>`;
 if(bio.base)html+='<div class="where">'+place(wq,wr)+' · 距圣城'+torusHexDist(wq,wr)+'格</div>';
   if (bio.desc) html += `<div style="color:var(--text-muted);font-size:11.5px;">${esc(bio.desc)}</div>`;
 
@@ -5297,7 +5302,7 @@ if(bio.base)html+='<div class="where">'+place(wq,wr)+' · 距圣城'+torusHexDis
     html += `<div style="color:var(--text-muted);margin-top:3px;">此处暂无守望者，近况不明。</div>`;
   }
   if(el.dataset.location!==k){el.dataset.location=k;el.scrollTop=0;}const relic=atlasCells.get(k);
-  html+=routeControl(wq,wr)+(relic?sitePanel(relic):'');
+  html+=(relic?sitePanel(relic):'');
 
   el.innerHTML = html;
 }
@@ -5739,7 +5744,6 @@ function mSwitch(v) {
 
   document.addEventListener("dblclick", function (e) { e.preventDefault(); }, { passive: false });
   window.addEventListener("orientationchange", function () { setTimeout(function () { resizeCanvas(); }, 250); });
-  window.addEventListener("resize", function () { setTimeout(function () { resizeCanvas(); }, 60); });
   if (document.body) mSwitch("map");
 })();
 
